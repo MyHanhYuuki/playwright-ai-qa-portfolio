@@ -1,6 +1,11 @@
 // Run ONE feature's tests in evidence mode, then rebuild that feature's evidence index.
 // Usage: npm run test:evidence -- <feature> [-g "TC-028|TC-033"] [other playwright args]
 //        npm run test:evidence -- <feature> --index-only     (only rebuild evidence/README.md, no test run)
+// API features (*-api): `api` project, README per TC with request / response summaries (masked), no screenshot.
+//   The @bad-login group is EXCLUDED by default (--grep-invert @bad-login, RB-101 TD-27: it runs once per session
+//   with test:run); add --include-bad-login to run it here anyway (counts in the session budget).
+//   The @full group (e.g. RB-102 TC-013, TC-067: ~95 requests) is EXCLUDED by default (HITL #2 item 11) unless
+//   --include-full is given or -g picks TCs explicitly. Both exclusions go into ONE --grep-invert (Playwright takes only one).
 // Works on Windows, macOS, Linux.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -16,7 +21,20 @@ if (!feature || feature.startsWith('-') || !fs.existsSync(spec)) {
 }
 
 let status = 0;
+const isApi = feature.endsWith('-api');
 const indexOnly = args.includes('--index-only');
+const includeBadLogin = args.includes('--include-bad-login');
+const includeFull = args.includes('--include-full');
+const explicitGrep = args.some((a) => a === '-g' || a === '--grep');
+for (const flag of ['--index-only', '--include-bad-login', '--include-full']) if (args.includes(flag)) args.splice(args.indexOf(flag), 1);
+if (!args.some((a) => a === '--project' || a.startsWith('--project='))) args.unshift(`--project=${isApi ? 'api' : 'chromium'}`);
+if (isApi && !indexOnly) {
+  const skip = [!includeBadLogin && '@bad-login', !includeFull && !explicitGrep && '@full'].filter(Boolean);
+  if (skip.length) {
+    args.push('--grep-invert', skip.join('|'));
+    console.log(`ℹ️  API: bỏ nhóm ${skip.join(' và ')} (@bad-login: TD-27, chạy 1 lần mỗi buổi bằng test:run; @full: HITL #2 mục 11). Thêm --include-bad-login / --include-full nếu cần.`);
+  }
+}
 if (!indexOnly) {
   // Run the Playwright CLI with Node directly, WITHOUT a shell.
   // (With a shell, Windows cmd treats | & < > as commands: -g "TC-028|TC-033" was cut at "|" and no test ran.)
@@ -65,16 +83,32 @@ if (fs.existsSync(evDir)) {
       })
     );
   const caseRow = (tc) => `| ${firstLine(caseReadme(tc))} |${hasScreens ? ` ${screenOf[tc] ?? ''} |` : ''} ${resultLine(caseReadme(tc))} | [all-cases/${tc}](all-cases/${tc}/README.md) |`;
-  const caseHead = hasScreens ? ['| Test case | Màn hình của TC | Kết quả | Thư mục |', '|---|---|---|---|'] : ['| Test case | Kết quả | Thư mục |', '|---|---|---|'];
+  const screenLabel = isApi ? 'Endpoint của TC' : 'Màn hình của TC';
+  const caseHead = hasScreens ? [`| Test case | ${screenLabel} | Kết quả | Thư mục |`, '|---|---|---|---|'] : ['| Test case | Kết quả | Thư mục |', '|---|---|---|'];
+  // Command that made the evidence: test:run passes EVIDENCE_INDEX_CMD (it only calls us with --index-only)
+  const madeBy = process.env.EVIDENCE_INDEX_CMD || (indexOnly ? `npm run test:evidence -- ${feature} --index-only` : 'npm run test:evidence');
+  const hasBadLogin = fs.readFileSync(spec, 'utf8').includes('@bad-login');
+  const hasManual = list('bugs').some((b) => list(path.join('bugs', b)).includes('manual'));
   const lines = [
     `# Evidence: ${feature}`,
     '',
-    `> Tạo tự động bởi \`npm run test:evidence\` lúc ${new Date().toISOString()}.`,
-    '> Mỗi ảnh có **khung đỏ** khoanh vùng cần xem và dòng **"Cần xem"** nói rõ phải kiểm tra gì. Test case có bug (hoặc kết quả bất thường) có thêm video.',
-    '> Thư mục `manual/` trong từng bug: ảnh **tái hiện độc lập** (script riêng `npm run repro`, không dùng code test), tách khỏi ảnh của test tự động.',
+    // --index-only run by hand: the time is the index rebuild, NOT a test run (review-executor lượt 2 N1)
+    indexOnly && !process.env.EVIDENCE_INDEX_CMD
+      ? `> Mục lục dựng lại bằng \`${madeBy}\` lúc ${new Date().toISOString()} từ evidence có sẵn (không chạy test). Thời điểm chạy của từng test case ghi trong README của nó.`
+      : `> Tạo tự động bởi \`${madeBy}\` lúc ${new Date().toISOString()}.`,
+    ...(isApi
+      ? [
+          '> Feature API: mỗi test case có README liệt kê từng bước, request / response (method, đường dẫn, mã, header chính, trích body) và dòng **"Cần xem"**. Không có ảnh / video.',
+          '> Token, cookie, Authorization, mật khẩu đã được che (`***`).' + (hasBadLogin ? ' Nhóm `@bad-login` lấy evidence từ lần chạy có nhóm này (mặc định không chạy lại ở đây, TD-27).' : ''),
+        ]
+      : [
+          '> Mỗi ảnh có **khung đỏ** khoanh vùng cần xem và dòng **"Cần xem"** nói rõ phải kiểm tra gì. Test case có bug (hoặc kết quả bất thường) có thêm video.',
+          '> Thư mục `manual/` trong từng bug: ảnh **tái hiện độc lập** (script riêng `npm run repro`, không dùng code test), tách khỏi ảnh của test tự động.',
+        ]),
+    ...(isApi && hasManual ? ['> Thư mục `manual/` trong từng bug: **tái hiện độc lập** (script riêng `npm run repro`, không dùng code test), tách khỏi evidence của test tự động.'] : []),
     '',
     '## Bug (theo ticket)',
-    hasScreens ? '| Ticket_BUG | Màn hình của TC | Nội dung | Thư mục |' : '| Ticket_BUG | Nội dung | Thư mục |',
+    hasScreens ? `| Ticket_BUG | ${screenLabel} | Nội dung | Thư mục |` : '| Ticket_BUG | Nội dung | Thư mục |',
     hasScreens ? '|---|---|---|---|' : '|---|---|---|',
     ...bugRows,
     '',

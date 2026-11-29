@@ -1,0 +1,40 @@
+# BUG-53: tái hiện độc lập (2026-11-28)
+
+**PUT /booking/:id: bỏ additionalneeds thì giá trị cũ vẫn giữ (PUT không thay toàn bộ)**
+
+Script riêng [`tests/repro/restful-booker-booking-api.repro.ts`](../../../../../../tests/repro/restful-booker-booking-api.repro.ts) (`npm run repro -- restful-booker-booking-api -g BUG-53`), **không** dùng client / spec của bộ test (`tests/api/`, `tests/specs/`): request thô qua một `APIRequestContext` **mới** cho mỗi lần chạy, quyền ghi bằng `Authorization: Basic` (bộ test dùng `Cookie: token`), không gọi `POST /auth`, dữ liệu riêng. Máy chủ: https://restful-booker.herokuapp.com. Chạy 2 lần: **2/2 lần, kết quả giống nhau** (không so số phần tử của danh sách chung: đổi theo dữ liệu người khác). Lần 1 bắt đầu 2026-11-28T12:47:10Z, lần 2 2026-11-28T12:47:16Z (UTC); không lần nào bắt đầu trong cửa sổ đặt lại dữ liệu.
+
+Ký hiệu: `<FN>` = firstname của lần chạy (`QA-RB102-REPRO-<mã>-53r<lần>`); `X`, `Y`… = id booking do script tạo; `Basic ***` = `Authorization: Basic` của tài khoản quản trị (biến môi trường `RB_ADMIN_USERNAME` / `RB_ADMIN_PASSWORD`, đã che). Các bước làm bằng tay (curl / Postman) nằm trong `defects.md`.
+
+## Kết quả (lần 2)
+
+| # | Biến thể | ✅ Mong đợi (nguồn) | Thực tế đo được | Kết luận | Lần 1 |
+|---|---|---|---|---|---|
+| 1 | PUT /booking/X JSON bỏ khóa `additionalneeds` (lastname `53-put-bo`) (X đang có `additionalneeds` `Breakfast`) | 200; không còn `additionalneeds` (không có khóa, `null` hoặc `""`) (Q8, AC-4) | 200; GET lastname `53-put-bo`, additionalneeds `"Breakfast"` | ❌ lỗi | giống |
+| 2 | PUT /booking/X JSON `"additionalneeds": null` (lastname `53-put-null`) (X đang có `additionalneeds` `Breakfast`) | 200; không còn `additionalneeds` (không có khóa, `null` hoặc `""`) (Q8, AC-4) | 200; GET lastname `53-put-null`, additionalneeds `null` | ✅ không còn lỗi | giống |
+| 3 | PUT /booking/X urlencoded bỏ `additionalneeds` (lastname `53-put-ue`; định dạng khác) (X đang có `additionalneeds` `Breakfast`) | 200; không còn `additionalneeds` (không có khóa, `null` hoặc `""`) (Q8, AC-4) | 200; GET lastname `53-put-ue`, additionalneeds `"Breakfast"` | ❌ lỗi | giống |
+| 4 | PATCH /booking/X `{"totalprice":200}` (đối chứng: `PATCH` giữ trường không gửi) | 200; giá 200, `additionalneeds` giữ `Breakfast` (AC-5) | 200; GET giá 200, additionalneeds `"Breakfast"` | ✅ đúng (đối chứng) | giống |
+
+Kết luận (tính từ bảng trên): **2/3** biến thể lỗi cho kết quả khác mong đợi (không tái hiện: PUT /booking/X JSON `"additionalneeds": null` (lastname `53-put-null`) (X đang có `additionalneeds` `Breakfast`)); đối chứng đúng 1/1.
+
+## Request đã gửi (lần 2, theo thứ tự)
+
+| # | Request | Header gửi | Body gửi | Mã | Content-Type nhận | Body nhận (trích) |
+|---|---|---|---|---|---|---|
+| 1 | `POST /booking` | Content-Type: application/json · Accept: application/json | `{"firstname":"<FN>","lastname":"53-x","totalprice":150,"depositpaid":false,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":"Breakfast"}` | **200** | application/json; charset=utf-8 | `{"bookingid":X,"booking":{"firstname":"<FN>","lastname":"53-x","totalprice":150,"depositpaid":false,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"addit… (tổng 195 ký tự)` |
+| 2 | `GET /booking/X` | Accept: application/json | (trống) | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-x","totalprice":150,"depositpaid":false,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":"Breakfast"}` |
+| 3 | `GET /booking/X` | Accept: application/json | (trống) | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-x","totalprice":150,"depositpaid":false,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":"Breakfast"}` |
+| 4 | `PUT /booking/X` | Content-Type: application/json · Accept: application/json · Authorization: Basic *** | `{"firstname":"<FN>","lastname":"53-put-bo","totalprice":150,"depositpaid":false,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"}}` | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-put-bo","totalprice":150,"depositpaid":false,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":"Breakfa… (tổng 174 ký tự)` |
+| 5 | `GET /booking/X` | Accept: application/json | (trống) | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-put-bo","totalprice":150,"depositpaid":false,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":"Breakfa… (tổng 174 ký tự)` |
+| 6 | `PUT /booking/X` | Content-Type: application/json · Accept: application/json · Authorization: Basic *** | `{"firstname":"<FN>","lastname":"53-put-null","totalprice":150,"depositpaid":false,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":null}` | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-put-null","totalprice":150,"depositpaid":false,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":null}` |
+| 7 | `GET /booking/X` | Accept: application/json | (trống) | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-put-null","totalprice":150,"depositpaid":false,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":null}` |
+| 8 | `PATCH /booking/X` | Content-Type: application/json · Accept: application/json · Authorization: Basic *** | `{"additionalneeds":"Breakfast"}` | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-put-null","totalprice":150,"depositpaid":false,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":"Break… (tổng 176 ký tự)` |
+| 9 | `PUT /booking/X` | Content-Type: application/x-www-form-urlencoded · Accept: application/json · Authorization: Basic *** | `firstname=<FN>&lastname=53-put-ue&totalprice=150&depositpaid=false&bookingdates%5Bcheckin%5D=2031-01-10&bookingdates%5Bcheckout%5D=2031-01-12` | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-put-ue","totalprice":150,"depositpaid":true,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":"Breakfas… (tổng 173 ký tự)` |
+| 10 | `GET /booking/X` | Accept: application/json | (trống) | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-put-ue","totalprice":150,"depositpaid":true,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":"Breakfas… (tổng 173 ký tự)` |
+| 11 | `PATCH /booking/X` | Content-Type: application/json · Accept: application/json · Authorization: Basic *** | `{"totalprice":200}` | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-put-ue","totalprice":200,"depositpaid":true,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":"Breakfas… (tổng 173 ký tự)` |
+| 12 | `GET /booking/X` | Accept: application/json | (trống) | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-put-ue","totalprice":200,"depositpaid":true,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":"Breakfas… (tổng 173 ký tự)` |
+| 13 | `GET /booking/X` | Accept: application/json | (trống) | **200** | application/json; charset=utf-8 | `{"firstname":"<FN>","lastname":"53-put-ue","totalprice":200,"depositpaid":true,"bookingdates":{"checkin":"2031-01-10","checkout":"2031-01-12"},"additionalneeds":"Breakfas… (tổng 173 ký tự)` |
+| 14 | `DELETE /booking/X` | Authorization: Basic *** | (trống) | **201** | text/plain; charset=utf-8 | `Created` |
+| 15 | `GET /booking?firstname=<FN>` | Accept: application/json | (trống) | **200** | application/json; charset=utf-8 | mảng 0 phần tử, không có booking của lần chạy |
+
+Số request: lần 1 **15**, lần 2 **15** (gồm dọn dẹp). Booking do script tạo / tìm thấy: lần 1 1, lần 2 1; đã xóa 2 (mỗi lần xóa: `GET` kiểm chủ sở hữu ngay trước `DELETE`); còn sót **0**.

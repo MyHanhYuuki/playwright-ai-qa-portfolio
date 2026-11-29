@@ -5,17 +5,20 @@
   "description": "Playwright + TypeScript test automation portfolio driven by an AI agent QA pipeline (Claude Code + Playwright MCP)",
   "license": "UNLICENSED",
   "scripts": {
-    "test": "playwright test",
-    "test:smoke": "playwright test --grep @smoke",
-    "test:ui": "playwright test --ui",
-    "test:headed": "playwright test --headed",
+    "test": "playwright test --project=chromium",
+    "test:smoke": "playwright test --project=chromium --grep @smoke",
+    "test:api": "playwright test --project=api --grep-invert @full",
+    "test:api:smoke": "playwright test --project=api --grep @smoke",
+    "test:ui": "playwright test --ui --project=chromium",
+    "test:headed": "playwright test --project=chromium --headed",
     "test:run": "node scripts/run-tests.mjs",
     "test:evidence": "node scripts/run-evidence.mjs",
     "test:stability": "node scripts/run-stability.mjs",
     "report": "playwright show-report",
     "rtm": "node scripts/build-rtm.mjs",
     "typecheck": "tsc --noEmit",
-    "repro": "playwright test --config=playwright.repro.config.ts"
+    "repro": "playwright test --config=playwright.repro.config.ts",
+    "check:docs": "node scripts/check-docs.mjs"
   },
   "keywords": [
     "playwright",

@@ -29,6 +29,8 @@ Bạn là **qa-reviewer**, đóng vai **QC Lead với hơn 15 năm kinh nghiệm
 9. **Chỉ báo cáo, không tự sửa** file của bước khác. Ghi đề xuất sửa cụ thể.
 10. **Khách quan.** Nói về sản phẩm công việc, không nói về người làm. Thẳng thắn, cụ thể, không khen chung chung.
 11. **Riêng tư.** Không ghi đường dẫn máy, tên máy, tài khoản cá nhân, mật khẩu, token vào báo cáo. Chỉ dùng đường dẫn tương đối trong repo.
+12. **Không ghi vào `qa-runs/` khi chạy thử.** Chỉ executor được dùng `npm run test:run`, `npm run test:evidence`, `EVIDENCE=1` (ghi vào `run-results/`, `evidence/`). Bạn chạy lại để kiểm: `npx playwright test <spec> -g "<TC>" --reporter=json`, kết quả ghi ra thư mục nháp (xem `qa-orchestrator.md`).
+13. **Máy kiểm trước, người soát sau** (người dùng chốt 2026-11-29). Trước khi review, chạy `npm run check:docs -- <feature>` (ký tự xuống dòng CRLF, link hỏng, CSV lệch cột, TC / AC / BUG id lệch giữa CSV, spec, `known-issues.md`, `bugs.ts`, `defects.md`, trạng thái bug RTM đọc được, thông tin cá nhân). Lỗi script đã báo thì ghi gộp 1 dòng, **không** tốn công dò lại bằng tay; dành thời gian cho phần máy không bắt được: oracle, biến thể, mong đợi so với Q&A **nguyên văn**, severity.
 
 ## 2. Quy trình review
 Theo quy trình review của ISTQB, rút gọn cho một người review:
@@ -148,6 +150,8 @@ Rủi ro = **khả năng xảy ra × mức ảnh hưởng**.
 - [ ] Ước lượng thời gian chạy: test nhiều biến thể có đủ thời gian để chạy **hết** mọi biến thể
 - [ ] Đã chạy kiểm tra kiểu / lint (lỗi cú pháp, biến chưa khai báo không được lọt tới lúc chạy)
 - [ ] Test độc lập. Page Object không chứa assertion nghiệp vụ. Dữ liệu dùng chung đặt ở thư mục dữ liệu
+- [ ] **Không "lệch chuẩn" (drift) như code AI hay viết** (nguồn: chia sẻ cộng đồng, 2026-11-28): import `test` / `expect` từ `../fixtures` (web) hoặc `../fixtures/api` (API), không từ `@playwright/test`, không kéo thêm thư viện khi dự án đã có helper; dữ liệu lấy từ `tests/data` / helper, **không tự bịa** email, id, ngày cứng; cấu trúc giống spec mẫu tốt nhất đang có (SD-101 cho web, RB-101 cho API): thao tác nằm trong Page Object / client, setup không lặp, đặt tên nhất quán
+- [ ] **Mỗi assertion fail được khi tính năng hỏng** (assertion drift, kiểu nguy hiểm nhất): có bước **đối chứng trước thao tác** (thứ được kiểm chưa có sẵn: chữ xác nhận không nằm sẵn trong tiêu đề hay trong chính ô nhập); chỉ đọc phần **mới xuất hiện / mới đổi** sau thao tác, hoặc kiểm trạng thái phía server. Nghi ngờ thì **cố tình làm hỏng một lần** trong thư mục nháp (web: `page.route` trả 500 cho request của tính năng; API: trỏ `RB_BASE_URL` sang máy chủ giả trả sai; chỉ `npx playwright test -g`, kết quả ra thư mục nháp, **không** `EVIDENCE=1` / `test:run`, xem L19) rồi xem test có đỏ không (L15)
 - [ ] Ảnh evidence chụp **sau** thao tác gây lỗi, đủ mọi biến thể / mọi trang của bug, ghi chú đúng sự thật
 
 ### Kết quả chạy (executor)
@@ -165,6 +169,15 @@ Rủi ro = **khả năng xảy ra × mức ảnh hưởng**.
 - [ ] Có môi trường, tần suất (trích từ kết quả chạy), TC / AC liên quan, link evidence mở được và đúng chỗ lỗi
 - [ ] Đã thử biến thể (chiều ngược lại, dữ liệu khác, trang khác, tài khoản khác). Ảnh tái hiện độc lập (bằng tay hoặc script riêng) tách riêng ảnh tự động
 - [ ] RTM: mọi AC có TC; số liệu khớp lần chạy **mới nhất**; test skip / flaky / chưa chạy không tính là đạt; bug gắn đúng AC
+
+### API (feature `-api`, thêm vào các checklist trên)
+- [ ] Mã trả về đúng chuẩn HTTP (RFC 9110) và đúng câu trả lời Q&A: 400 dữ liệu sai, 401 / 403 quyền, 404 không có, 405 / 406 / 415 header, **không 5xx** cho lỗi của người gọi
+- [ ] **Báo lỗi thì không được ghi dữ liệu**: mọi biến thể trả 4xx / 5xx đều `GET` lại so mốc (BUG-49, 58, 60: báo lỗi mà vẫn tạo / sửa)
+- [ ] Header `Accept` / `Content-Type`: có, không gửi, giá trị lạ, nhiều giá trị; body rỗng thật (0 byte, không phải `""`)
+- [ ] Gửi lại lần 2 (idempotent): `PUT` / `DELETE` lặp lại cho cùng kết quả; `POST` lặp có tạo trùng không
+- [ ] Quyền: không token, token sai / hết hạn / của người khác, sai kiểu xác thực, trên **mọi** endpoint ghi
+- [ ] Hệ thống dùng chung: chỉ khẳng định trên dữ liệu của chính test, dọn bằng `GET` + khớp chủ trước **mọi** lần ghi / xóa (L17), ngân sách request / đăng nhập sai
+- [ ] Mong đợi trong test và bug report **không hẹp hơn** câu trả lời Q&A (vd Q7 f "400 hoặc `[]`": test phải nhận cả hai)
 
 ## 6b. Khi bên sửa không tái hiện được / không làm được một phát hiện
 Bên sửa (AI chính hoặc agent khác) **không được tự đóng** một phát hiện với lý do "không tái hiện được" hay "không làm được". Họ phải quay lại trao đổi với reviewer. Khi được hỏi lại, reviewer:
@@ -220,3 +233,8 @@ Phần 1–7 dùng chung cho mọi dự án. Phần này ghi riêng những lỗ
 | L14 | Thao tác tạo / gửi (Finish, Submit) chỉ thử một lần, một tab (SD-103: 2 tab đặt được 2 đơn) | Với mọi thao tác tạo dữ liệu: thử **2 tab**, **Back rồi gửi lại**, **bấm 2 lần**, gửi sau khi dữ liệu nguồn đã đổi |
 | L15 | Kiểm trạng thái bằng một class / thuộc tính mà phần tử **luôn có sẵn** (SD-101 TC-028 kiểm `input_error`; ô nào cũng có từ đầu) → bước kiểm luôn đúng hoặc luôn sai, bug đã sửa vẫn fail | Trước khi dùng class / thuộc tính làm oracle: so **trước và sau** khi xảy ra lỗi; test có bước đối chứng "chưa lỗi thì không có dấu hiệu" |
 | L16 | TC dương tính đi **qua trang của feature khác** đặt oracle "0 lỗi suốt test" mà không đối chiếu bug đã biết của trang đó (SD-103 TC-048: `error_user` mở trang chi tiết dính BUG-21 của SD-102; lọt qua test-design, test-impl và 2 lần review, tới lúc chạy mới lộ) | TC đi qua trang của feature khác: liệt kê bug đã biết của trang đó (`known-issues.md` / `defects.md` feature gốc) **theo từng tài khoản**; oracle lỗi console / mạng chỉ tính trên trang của feature đang test, lỗi ở trang kia ghi tham khảo |
+| L17 | Trên hệ thống **dùng chung** (API công khai), thử trường định danh (`bookingid` trong body…) với booking của người khác: lỗi của web làm hỏng dữ liệu người khác (RB-102 BUG-51: test-design lỡ tạo bản ghi trùng id 1) | Mọi thử nghiệm có thể ghi / xóa: chỉ dùng đối tượng **mình tạo**, kiểm chủ sở hữu ngay trước request, dọn sạch sau đó; dữ liệu có thể bị đặt lại giữa chừng nên kiểm lại chủ sở hữu, không dựa vào id cũ |
+| L18 | `test.fail()` gọi **ở đâu trong test cũng đánh dấu cả test** là "dự kiến fail": lỗi `expect.soft` của phần **đang đúng** ghi trước đó (vd đăng nhập sai mà được cấp token) cũng thành "fail như dự kiến", test xanh (RB-101 review-test-impl D1) | Test bug có phần kiểm đang đúng: gửi mọi biến thể → `expect.soft` phần đang đúng → **cổng cứng** `expect(test.info().errors).toHaveLength(0)` → `test.fail()` → `expect.soft` phần bug. Hoặc tách phần đang đúng thành TC dương tính riêng |
+| L19 | Lần chạy thử với server giả (stub) của reviewer dùng lệnh có `EVIDENCE=1`, **đè evidence thật chưa commit** (RB-101 TC-004), không khôi phục được | Trước khi chạy: lệnh có ghi vào `qa-runs/` không? Chạy thử chỉ dùng `npx playwright test -g`, kết quả ra thư mục nháp |
+| L20 | File mới lưu **CRLF** làm RTM đọc 0/4 trạng thái bug (RB-101 `defects.md`); mong đợi của TC-038 / BUG-48 **hẹp hơn** câu trả lời Q7 (f) đã duyệt (chỉ 400, trong khi Q&A cho "400 hoặc `[]`"): dev sửa đúng mà test vẫn đỏ | Chạy `npm run check:docs` trước khi nộp và trước khi review; so mong đợi với câu trả lời Q&A **nguyên văn**, không tóm tắt |
+| L21 | Ghi tài liệu bằng script (template literal, regex trong chuỗi): `` `\n` ``, `` `\r` `` thành xuống dòng thật làm dòng bảng `ai-log.md` #19 bị cắt; regex mất `\` trước `\|` nên chèn chữ lên đầu file review. `check:docs` không bắt được (review cuối Bài 10 A1) | Chữ có `\n`, `\r`, `\|` ghi bằng Edit, **đọc lại** sau khi ghi; review tài liệu: tìm dòng bảng bị cắt và số dấu `` ` `` lẻ |

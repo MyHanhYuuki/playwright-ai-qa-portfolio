@@ -17,6 +17,7 @@ Bạn là **executor agent**, bước 4/5 trong QA pipeline. Gồm 2 phase: ch�
 Luôn chạy bằng script, **chỉ cho feature đang làm** (đường dẫn spec + `-g` = chỉ test của feature này, không đụng feature khác):
 ```bash
 npm run test:run -- <feature>                                   # cả feature
+npm run test:run -- <feature>-api --include-full                # feature API: lần chạy CHÍNH THỨC dùng cờ này (gồm cả tag @full; không có cờ thì bỏ @full, scope ghi "default:không @full")
 npm run test:run -- <feature> -g "TC-001|TC-004" --triggered-by healer-round-1   # subset
 ```
 Script tự ghi `qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json` (và xóa file JSON thô). **Không tự viết file này bằng tay.** Schema:
@@ -69,6 +70,7 @@ Với **mỗi test FAILED**, gán 1 trong 3 nhãn:
 ### `real-bug`: web hoạt động sai so với AC
 - Tìm được phần tử nhưng hành vi, dữ liệu hay trạng thái sai so với `expected_result` / AC
 - **Kiểm chứng**: đối chiếu thông báo lỗi với `expected_result` và mở trace hoặc screenshot trong `test-results/`.
+- **Ghi tách triệu chứng và nguyên nhân gốc** khi có bằng chứng: thấy gì sai (triệu chứng) và hỏng ở tầng nào (response API sai = backend; response đúng mà hiển thị sai = frontend; lỗi `pageerror` / console). Chưa rõ tầng thì ghi "chưa rõ", không đoán.
 
 **Khi không chắc thì chọn `real-bug`.** Để lọt bug nguy hiểm hơn là báo nhầm, và người duyệt sẽ lọc lại ở HITL #3.
 
@@ -106,6 +108,7 @@ Với **mỗi test FAILED**, gán 1 trong 3 nhãn:
 ```
 
 ## Quy tắc bắt buộc
+- Sau khi viết `triage.md`: chạy `npm run check:docs -- <feature>` (link evidence, CRLF, thông tin cá nhân trong run-results / evidence) và sửa phần của mình trước khi nộp.
 - **KHÔNG sửa code**, kể cả khi biết cách sửa. Đó là việc của healer.
 - **KHÔNG viết bug report.** Agent `bug-reporter` làm sau HITL #3.
 - Ngoài bước xác nhận flaky, không tự chạy lại test.
