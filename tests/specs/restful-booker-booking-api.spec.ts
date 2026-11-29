@@ -1173,7 +1173,7 @@ test.describe('Endpoint 3: GET /booking', () => {
     }
   });
 
-  test('TC-038 Tham số lọc dạng object / mảng / toán tử: 400, không trả toàn bộ danh sách', { tag: ['@AC-3', '@security', '@get-list', '@BUG-48'] }, async ({ api }) => {
+  test('TC-038 Tham số lọc dạng object / mảng / toán tử: 400 hoặc [], không trả toàn bộ danh sách', { tag: ['@AC-3', '@security', '@get-list', '@BUG-48'] }, async ({ api }) => {
     const out: { label: string; r: ApiResult }[] = [];
     // brackets sent verbatim on the URL (TD-24)
     const queries = [
@@ -1187,7 +1187,7 @@ test.describe('Endpoint 3: GET /booking', () => {
     ];
     for (const query of queries) {
       const label = `GET /booking?${query}`;
-      api.step(label, '400, không 5xx; không 200 kèm mảng khác rỗng');
+      api.step(label, '400 (hoặc 200 với `[]`), không 5xx; không bao giờ trả toàn bộ danh sách (Q7 f)');
       const r = await api.send('GET', `/booking?${query}`, { headers: ACCEPT_JSON });
       test.info().annotations.push({ type: 'phản hồi', description: `${label}: ${r.status}, ${Array.isArray(r.json) ? `mảng ${(r.json as unknown[]).length} phần tử` : `"${r.text.slice(0, 60)}"`}` });
       out.push({ label, r });
@@ -1196,8 +1196,10 @@ test.describe('Endpoint 3: GET /booking', () => {
     hardGate();
     test.fail(true, 'BUG-48: tham số dạng object / toán tử bị bỏ âm thầm, trả toàn bộ danh sách');
     for (const o of out) {
-      softExpect(o.r.status, `${o.label}: HTTP 400`).toBe(400);
+      // Q7 (f): 400 hoặc 200 với [] đều được; không bao giờ trả toàn bộ, không 5xx
       const n = Array.isArray(o.r.json) ? (o.r.json as unknown[]).length : 0;
+      const ok = o.r.status === 400 || (o.r.status === 200 && Array.isArray(o.r.json) && n === 0);
+      softExpect(ok, `${o.label}: HTTP 400 hoặc 200 với []; thực tế ${o.r.status}, ${n} phần tử`).toBe(true);
       softExpect(o.r.status === 200 && n > 0, `${o.label}: không 200 kèm mảng khác rỗng (bộ lọc không được bỏ âm thầm); thực tế ${o.r.status}, ${n} phần tử`).toBe(false);
     }
   });
