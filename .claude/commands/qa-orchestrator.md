@@ -62,6 +62,7 @@ Gọi agent `test-design` với: `qa-runs/<feature>/requirement/`, `knowledge-ba
 Kiểm tra: `spec-review.md` có nội dung, `viewpoint.csv` có ≥1 dòng, `q-and-a.md` tồn tại, mỗi AC có ≥1 viewpoint.
 
 ## 🔍 Review sau mỗi bước
+**Trước khi gọi qa-reviewer**: chạy `npm run check:docs -- <feature>`; còn ❌ thì trả lại agent của bước đó sửa trước (máy kiểm trước, người soát sau; người dùng chốt 2026-11-29: để AI không lặp lỗi cơ học và mỗi lượt review đỡ tốn).
 Sau **mỗi** bước test-design, test-impl, script-gen, executor: gọi agent `qa-reviewer` với tên bước.
 - Kết luận 🔴 "Phải làm lại": gọi lại bước đó kèm `reviews/review-<bước>.md` (tối đa 1 lần), rồi review lại.
 - Kết luận ⚠️ hoặc ✅: đưa `reviews/review-<bước>.md` vào thông báo HITL kế tiếp để người duyệt quyết định sửa gì.

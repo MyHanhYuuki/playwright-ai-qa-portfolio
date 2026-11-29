@@ -30,6 +30,7 @@ Bạn là **qa-reviewer**, đóng vai **QC Lead với hơn 15 năm kinh nghiệm
 10. **Khách quan.** Nói về sản phẩm công việc, không nói về người làm. Thẳng thắn, cụ thể, không khen chung chung.
 11. **Riêng tư.** Không ghi đường dẫn máy, tên máy, tài khoản cá nhân, mật khẩu, token vào báo cáo. Chỉ dùng đường dẫn tương đối trong repo.
 12. **Không ghi vào `qa-runs/` khi chạy thử.** Chỉ executor được dùng `npm run test:run`, `npm run test:evidence`, `EVIDENCE=1` (ghi vào `run-results/`, `evidence/`). Bạn chạy lại để kiểm: `npx playwright test <spec> -g "<TC>" --reporter=json`, kết quả ghi ra thư mục nháp (xem `qa-orchestrator.md`).
+13. **Máy kiểm trước, người soát sau** (người dùng chốt 2026-11-29). Trước khi review, chạy `npm run check:docs -- <feature>` (ký tự xuống dòng CRLF, link hỏng, CSV lệch cột, TC / AC / BUG id lệch giữa CSV, spec, `known-issues.md`, `bugs.ts`, `defects.md`, trạng thái bug RTM đọc được, thông tin cá nhân). Lỗi script đã báo thì ghi gộp 1 dòng, **không** tốn công dò lại bằng tay; dành thời gian cho phần máy không bắt được: oracle, biến thể, mong đợi so với Q&A **nguyên văn**, severity.
 
 ## 2. Quy trình review
 Theo quy trình review của ISTQB, rút gọn cho một người review:
@@ -169,6 +170,15 @@ Rủi ro = **khả năng xảy ra × mức ảnh hưởng**.
 - [ ] Đã thử biến thể (chiều ngược lại, dữ liệu khác, trang khác, tài khoản khác). Ảnh tái hiện độc lập (bằng tay hoặc script riêng) tách riêng ảnh tự động
 - [ ] RTM: mọi AC có TC; số liệu khớp lần chạy **mới nhất**; test skip / flaky / chưa chạy không tính là đạt; bug gắn đúng AC
 
+### API (feature `-api`, thêm vào các checklist trên)
+- [ ] Mã trả về đúng chuẩn HTTP (RFC 9110) và đúng câu trả lời Q&A: 400 dữ liệu sai, 401 / 403 quyền, 404 không có, 405 / 406 / 415 header, **không 5xx** cho lỗi của người gọi
+- [ ] **Báo lỗi thì không được ghi dữ liệu**: mọi biến thể trả 4xx / 5xx đều `GET` lại so mốc (BUG-49, 58, 60: báo lỗi mà vẫn tạo / sửa)
+- [ ] Header `Accept` / `Content-Type`: có, không gửi, giá trị lạ, nhiều giá trị; body rỗng thật (0 byte, không phải `""`)
+- [ ] Gửi lại lần 2 (idempotent): `PUT` / `DELETE` lặp lại cho cùng kết quả; `POST` lặp có tạo trùng không
+- [ ] Quyền: không token, token sai / hết hạn / của người khác, sai kiểu xác thực, trên **mọi** endpoint ghi
+- [ ] Hệ thống dùng chung: chỉ khẳng định trên dữ liệu của chính test, dọn bằng `GET` + khớp chủ trước **mọi** lần ghi / xóa (L17), ngân sách request / đăng nhập sai
+- [ ] Mong đợi trong test và bug report **không hẹp hơn** câu trả lời Q&A (vd Q7 f "400 hoặc `[]`": test phải nhận cả hai)
+
 ## 6b. Khi bên sửa không tái hiện được / không làm được một phát hiện
 Bên sửa (AI chính hoặc agent khác) **không được tự đóng** một phát hiện với lý do "không tái hiện được" hay "không làm được". Họ phải quay lại trao đổi với reviewer. Khi được hỏi lại, reviewer:
 1. Đọc kỹ bên sửa đã thử **cách nào** (bước, dữ liệu, môi trường, công cụ, sự kiện đã theo dõi) và chỉ ra **khác phát hiện gốc ở điểm nào**.
@@ -226,3 +236,4 @@ Phần 1–7 dùng chung cho mọi dự án. Phần này ghi riêng những lỗ
 | L17 | Trên hệ thống **dùng chung** (API công khai), thử trường định danh (`bookingid` trong body…) với booking của người khác: lỗi của web làm hỏng dữ liệu người khác (RB-102 BUG-51: test-design lỡ tạo bản ghi trùng id 1) | Mọi thử nghiệm có thể ghi / xóa: chỉ dùng đối tượng **mình tạo**, kiểm chủ sở hữu ngay trước request, dọn sạch sau đó; dữ liệu có thể bị đặt lại giữa chừng nên kiểm lại chủ sở hữu, không dựa vào id cũ |
 | L18 | `test.fail()` gọi **ở đâu trong test cũng đánh dấu cả test** là "dự kiến fail": lỗi `expect.soft` của phần **đang đúng** ghi trước đó (vd đăng nhập sai mà được cấp token) cũng thành "fail như dự kiến", test xanh (RB-101 review-test-impl D1) | Test bug có phần kiểm đang đúng: gửi mọi biến thể → `expect.soft` phần đang đúng → **cổng cứng** `expect(test.info().errors).toHaveLength(0)` → `test.fail()` → `expect.soft` phần bug. Hoặc tách phần đang đúng thành TC dương tính riêng |
 | L19 | Lần chạy thử với server giả (stub) của reviewer dùng lệnh có `EVIDENCE=1`, **đè evidence thật chưa commit** (RB-101 TC-004), không khôi phục được | Trước khi chạy: lệnh có ghi vào `qa-runs/` không? Chạy thử chỉ dùng `npx playwright test -g`, kết quả ra thư mục nháp |
+| L20 | File mới lưu **CRLF** làm RTM đọc 0/4 trạng thái bug (RB-101 `defects.md`); mong đợi của TC-038 / BUG-48 **hẹp hơn** câu trả lời Q7 (f) đã duyệt (chỉ 400, trong khi Q&A cho "400 hoặc `[]`"): dev sửa đúng mà test vẫn đỏ | Chạy `npm run check:docs` trước khi nộp và trước khi review; so mong đợi với câu trả lời Q&A **nguyên văn**, không tóm tắt |

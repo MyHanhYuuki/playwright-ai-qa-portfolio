@@ -17,7 +17,8 @@
     "report": "playwright show-report",
     "rtm": "node scripts/build-rtm.mjs",
     "typecheck": "tsc --noEmit",
-    "repro": "playwright test --config=playwright.repro.config.ts"
+    "repro": "playwright test --config=playwright.repro.config.ts",
+    "check:docs": "node scripts/check-docs.mjs"
   },
   "keywords": [
     "playwright",

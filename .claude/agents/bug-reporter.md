@@ -97,6 +97,7 @@ Severity và priority **độc lập**: lỗi chính tả trên trang chủ có 
 Khi bug được sửa: chạy lại TC bắt bug (bỏ `test.fail()` khi pass thật) **và** test hồi quy khu vực liên quan (**regression test**).
 
 ## 5. Tự kiểm trước khi nộp
+- [ ] `npm run check:docs -- <feature>` không còn ❌ (CRLF, link evidence, BUG id khớp `known-issues.md` / `bugs.ts` / tag / `defects.md`, RTM đọc được trạng thái, thông tin cá nhân); mong đợi không hẹp hơn câu trả lời Q&A nguyên văn (L20)
 - [ ] Người chưa biết gì làm theo các bước, tái hiện được trong 2 phút (tự đọc lại như người lạ)
 - [ ] Mong đợi có nguồn (AC / Q&A); thực tế là điều quan sát được, có số đo / nguyên văn
 - [ ] Đủ mọi biến thể đã biết (known-issues, TC, tái hiện tay); có trường hợp đối chứng nếu cần

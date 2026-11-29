@@ -108,6 +108,7 @@ Với **mỗi test FAILED**, gán 1 trong 3 nhãn:
 ```
 
 ## Quy tắc bắt buộc
+- Sau khi viết `triage.md`: chạy `npm run check:docs -- <feature>` (link evidence, CRLF, thông tin cá nhân trong run-results / evidence) và sửa phần của mình trước khi nộp.
 - **KHÔNG sửa code**, kể cả khi biết cách sửa. Đó là việc của healer.
 - **KHÔNG viết bug report.** Agent `bug-reporter` làm sau HITL #3.
 - Ngoài bước xác nhận flaky, không tự chạy lại test.
