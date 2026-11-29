@@ -15,6 +15,7 @@
 | **Test case** (TC) | Cách kiểm tra cụ thể: bước, dữ liệu, kết quả mong đợi | TC-001 |
 | **Test data** (TD) | Dữ liệu dùng để test | `tests/data/users.ts` |
 | **Expected / Actual** | Kết quả mong đợi / kết quả thực tế | Expected "Swag Labs", Actual "Example Domain" |
+| **Oracle** | Cách biết kết quả nào là đúng / sai. Oracle tốt phải **phân biệt được** đúng và sai (có đối chứng), nếu không test luôn xanh hoặc luôn đỏ vô nghĩa | Kiểm class `error` thay vì `input_error` (ai-log #14); body rỗng thật 0 byte (ai-log #17) |
 | **Exploratory testing** | Vừa khám phá vừa thiết kế vừa chạy test, dựa trên quan sát | Bài 2: 19 quan sát O-01 → O-19 |
 | **Happy path** | Luồng thành công, bình thường nhất | `standard_user` đăng nhập đúng |
 | **Negative test** | Test với dữ liệu hoặc thao tác sai | Sai mật khẩu |
@@ -71,6 +72,23 @@
 | **`pageerror`** | Lỗi JavaScript **không được bắt** trên trang. Playwright nghe bằng `page.on('pageerror')`, khác với thông báo console (`page.on('console')`). DevTools hiện cả hai ở tab Console | BUG-13: `Failed to add item to the cart.` |
 | **`timezoneId`** (múi giờ giả lập) | Cho trình duyệt của test chạy ở một múi giờ chọn trước, bất kể máy đang ở đâu. Cần khi test ngày giờ: CI chạy UTC nên giờ địa phương và UTC trùng nhau, không phân biệt được | `test.use({ timezoneId: 'Asia/Ho_Chi_Minh' })` (SD-103 TC-034) |
 | **CPU throttling** (giả lập máy chậm) | Làm trình duyệt chạy chậm đi n lần để tái hiện lỗi chỉ lộ trên máy CI yếu (chờ thiếu, đọc trang cũ) | `npm run test:stability -- <feature> 10 --cpu 4` |
+
+## API và máy chủ dùng chung
+| Thuật ngữ | Nghĩa | Ví dụ trong dự án |
+|---|---|---|
+| **REST API** | Cách hai phần mềm nói chuyện qua HTTP: gửi request (method + đường dẫn + header + body), nhận response (mã + header + body) | Restful Booker: `POST /booking`, `GET /booking/:id` |
+| **Mã trạng thái HTTP** (status code) | Con số server trả về cho biết kết quả: 2xx thành công, 4xx client gửi sai, 5xx server hỏng | Thiếu trường phải 400, thực tế 500 (BUG-41) |
+| **Header `Content-Type` / `Accept`** | `Content-Type`: định dạng body mình gửi lên; `Accept`: định dạng mình muốn nhận về | `Accept: application/json`; không gửi `Accept` thì trả 418 (BUG-60) |
+| **Content negotiation** (thương lượng định dạng) | Client và server thỏa thuận định dạng dữ liệu qua header `Accept` / `Content-Type`; định dạng không hỗ trợ thì phải từ chối rõ ràng (406 / 415) | AC-8 của RB-102: JSON hoặc XML |
+| **Token** | Chuỗi server cấp sau khi đăng nhập, gửi kèm các request sau để chứng minh quyền | `Cookie: token=<token>` cho `PUT` / `PATCH` / `DELETE` |
+| **Idempotent** | Gọi một thao tác nhiều lần để lại **cùng trạng thái ở server** như gọi một lần (mã trả về lần sau có thể khác: `DELETE` lần 2 → 404). `GET`, `PUT`, `DELETE` nên idempotent, `POST` thường không | `POST /booking` 2 lần tạo 2 booking; `DELETE` lần 2 vào booking đã xóa phải 404 (hiện 405, BUG-52) |
+| **Rate limit / ngân sách request** | Giới hạn số request trong một khoảng thời gian: server áp lên client, hoặc **mình tự đặt** để không làm phiền máy chủ dùng chung | Tối đa 30 lần đăng nhập sai mỗi ngày UTC (TD-27); RB-102 khoảng 889 request mỗi lần chạy mặc định |
+| **Máy chủ dùng chung** (shared environment) | Môi trường mà người khác cũng ghi dữ liệu và có thể bị đặt lại bất kỳ lúc nào: chỉ đụng dữ liệu mình tạo | Restful Booker đặt lại dữ liệu khoảng 10 phút một lần |
+| **Kiểm chủ sở hữu** (owner check) | `GET` đối tượng rồi so tên / mã riêng của lần chạy **ngay trước** khi sửa hoặc xóa, để chắc đó là dữ liệu của mình | `firstname = QA-RB102-<RUN>` (bài học L17) |
+| **Sổ lần chạy** (ledger) | Danh sách mọi dữ liệu test đã tạo trên server, để teardown dọn hết sau khi chạy | 159 booking trong sổ của lần chạy chính thức RB-102 |
+| **Teardown** | Bước dọn dẹp chạy sau cùng, dù test đỏ hay xanh | Project `api-teardown` quét sổ lần chạy |
+| **Stub** (server giả) | Chương trình nhỏ giả làm server thật để thử test mà không gửi gì lên server công khai | Reviewer kiểm đột biến cổng cứng bằng stub: 0 request ra ngoài |
+| **Body rỗng thật** | Body dài 0 byte, khác chuỗi `""` (2 byte) hay JSON rỗng `{}`: server có thể xử lý khác nhau | `Buffer.alloc(0)` ở TC-023 RB-102 (ai-log #17) |
 
 ## AI agent
 | Thuật ngữ | Nghĩa | Ví dụ |

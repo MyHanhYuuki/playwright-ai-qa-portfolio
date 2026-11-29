@@ -1,7 +1,7 @@
 # Tổng quan dự án: Playwright AI QA Portfolio
 
 > Tài liệu giới thiệu dự án, kiêm **Test Plan rút gọn**. Đọc file này đầu tiên.
-> Cập nhật lần cuối: 2026-11-24
+> Cập nhật lần cuối: 2026-11-29
 
 ## 1. Mục đích
 1. **Học và chứng minh** khả năng tự thiết kế, xây dựng test automation bằng **Playwright**, có **AI agent** hỗ trợ.
@@ -68,7 +68,7 @@ Chi tiết: [Sơ đồ AI agent](ai-agent-workflow.md) · [Bản tương tác](a
 | 7 | Bug report + RTM | defects.md, rtm.md / rtm-report.html (`npm run rtm`) | ✅ |
 | 8 | Sản phẩm + Chi tiết + Giỏ hàng (cả pipeline) | `qa-runs/saucedemo-products-cart-screen/`: 46 TC, 17 bug, RTM, evidence chia theo màn hình | ✅ Xong (review cuối đã xử lý) |
 | 9 | Giỏ hàng → Thanh toán → Hoàn tất (cả pipeline, E2E mua hàng) | `qa-runs/saucedemo-checkout-screen/`: 53 TC (1 bán tự động: PDF làm tay), 21 bug, RTM, evidence + tái hiện độc lập | ✅ Xong (review cuối đã xử lý; gộp vào `main` qua PR #1, CI xanh) |
-| 10 | Test API: Restful Booker | `tests/api` | ⏳ |
+| 10 | Test API: Restful Booker (cả pipeline, 2 feature: RB-101 `restful-booker-auth-api`, RB-102 `restful-booker-booking-api`) | `qa-runs/restful-booker-*-api/`: 99 TC (30 + 69), 24 bug (BUG-37 → BUG-60), RTM, evidence + tái hiện độc lập; `tests/api` (client đếm request, che token, sổ lần chạy, kiểm reset 3 dấu hiệu, ngân sách đăng nhập sai, teardown), `npm run check:docs`; [bài 10](learning/10-test-api.md) | ✅ Xong (19 lượt review đã xử lý; nhánh `feat/bai10-restful-booker-api`, chưa gộp vào `main`) |
 | 11 | Hoàn thiện CI, README, tổng kết | Báo cáo tổng kết | ⏳ |
 
 ## 8. Sản phẩm bàn giao
@@ -123,3 +123,10 @@ Chi tiết: [Sơ đồ AI agent](ai-agent-workflow.md) · [Bản tương tác](a
 | Thanh toán: bug report | 21 bug: 8 High (gồm BUG-29 tính gấp đôi tiền, Critical nếu là hệ thống thật; 2 bảo mật / dữ liệu: cookie tự tạo, giỏ của người trước), 7 Medium, 6 Low. Tái hiện độc lập 2/2 lần cho mọi bug |
 | Thanh toán: RTM | 7/7 AC có test case, 0/7 AC đạt, 21 bug đang mở |
 | Thời gian CI sau Bài 9 | PR #1 (2026-11-26): 133 test đúng dự kiến, 0 chập chờn; chạy test 15,3 phút, cả job 16 phút 9 giây (1 worker, giới hạn 30 phút; ước lượng trước là ~21 phút). Rút ngắn: Bài 11 |
+| API (Restful Booker): test case | 99 TC: RB-101 30 TC (5 AC, 31 viewpoint trong phạm vi), RB-102 69 TC (8 AC, 56 viewpoint trong phạm vi); 2 TC `@full` tốn nhiều request (TC-013, TC-067) |
+| API: code test | 30 + 69 test, mỗi feature một lần chạy kèm 1 teardown (project `api`: không mở trình duyệt, `retries: 0`, 1 worker); 4 file hạ tầng `tests/api` + `tests/fixtures/api.ts`; mẫu 5 bước cho bug đã biết (bài học L18); script tái hiện độc lập `tests/repro/restful-booker-*.repro.ts` |
+| API: kết quả chạy chính thức | RB-101 `run-20261128-051405`: 17 Passed + 13 Failed (bug đã biết, fail đúng chỗ), 71,4 giây, 141 request + 1 teardown, 30 lần đăng nhập sai (hết ngân sách TD-27). RB-102 `run-20261128-052139`: 34 Passed + 35 Failed (bug đã biết), 390,6 giây, 962 request + 15 teardown (ước lượng trước: ~864). Tổng 1119 request; 0 chập chờn, 0 `env-reset`, dọn sót 0 (sổ 8 + 159 booking) |
+| API: bug report | 24 bug: High 6, Medium 9, Low 9 (RB-101: 2 Medium + 2 Low, gồm BUG-37 đăng nhập sai trả 200 và BUG-40 phục vụ HTTP thường không HSTS; RB-102: 6 High gồm BUG-42 `depositpaid = false` lưu thành `true`, BUG-51 `bookingid` trong body làm mất booking gốc) |
+| API: tái hiện độc lập | RB-102: 20/20 bug tái hiện 2/2 lần, theo README hiện có 894 request (đợt A 466 + đợt B 428; tải thực tế lớn hơn vì chạy lại, ai-log #21), tạo và xóa 116 booking, sót 0. RB-101: 1/1 cho request đăng nhập sai (ngân sách), 20 request, 8 lần đăng nhập sai |
+| API: RTM | RB-101: 5/5 AC có TC, 1/5 AC đạt, 4 bug mở. RB-102: 8/8 AC có TC, 1/8 AC đạt, 20 bug mở |
+| API: review và kiểm tự động | 12 file review, 21 lượt (RB-101: 11, RB-102: 10); bài học mới L17 → L20 (dữ liệu dùng chung, `test.fail()` che phần đang đúng, chạy thử ghi đè evidence, CRLF + mong đợi hẹp hơn Q&A); `npm run check:docs` (8 kiểm tra) chạy trước mỗi lượt review |

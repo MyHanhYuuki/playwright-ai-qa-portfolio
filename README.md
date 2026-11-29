@@ -43,15 +43,18 @@ Run the whole pipeline in Claude Code: `/qa-orchestrator <feature>`
 ```bash
 npm ci
 npx playwright install chromium
-npm test                     # run all tests
+npm test                     # run all web tests (API project excluded; use test:api)
 npm run test:smoke           # smoke check only (site is up)
-npm run test:ui              # interactive UI mode
+npm run test:ui              # interactive UI mode (web project only)
+npm run test:api             # Restful Booker API tests (public shared server: run only when needed; skips the costly @full group)
 npm run test:run -- saucedemo-login-screen       # run one feature, save results to qa-runs/<feature>/run-results/
                                                  # (API features also skip the costly @full group; add --include-full to run it)
 npm run test:evidence -- saucedemo-login-screen  # screenshots (red boxes + notes) + video per test case
 npm run rtm -- saucedemo-login-screen            # build the traceability matrix (rtm.md + rtm-report.html)
 npm run test:stability -- saucedemo-products-cart-screen  # run a feature N times (default 2), save a stability summary
 npm run repro -- saucedemo-products-cart-screen         # independent bug reproduction (tests/repro/) → evidence/bugs/*/manual/
+npm run repro -- restful-booker-booking-api             # same for API features: raw requests, own data, owner check before every write (see lesson 10)
+npm run check:docs           # mechanical doc checks (CRLF, links, CSV columns, TC / BUG ids, bug status, privacy); 0 ERROR before any review
 npm run typecheck            # TypeScript type check (Playwright does not type-check)
 npm run report               # open HTML report
 ```
@@ -69,8 +72,8 @@ Never commit real password values: put them in your local shell / `.env` or in G
 ```
 .claude/agents/      6 QA agents + qa-reviewer   .claude/commands/   /qa-orchestrator
 qa-runs/<feature>/   requirement, viewpoints, test cases, triage, defects, RTM
-tests/               pages/ (POM) · specs/ · data/ · fixtures/ · utils/ (evidence) · repro/ (bug reproduction)
-scripts/             run-tests · run-evidence · run-stability · build-rtm (Node, no shell)
+tests/               pages/ (POM) · specs/ · api/ (Restful Booker client) · data/ · fixtures/ · utils/ (evidence) · repro/ (bug reproduction)
+scripts/             run-tests · run-evidence · run-stability · build-rtm · check-docs (Node, no shell)
 knowledge-base/                  Q&A archive reused across features
 docs/                workflow diagrams, learning notes
 ```
@@ -91,6 +94,7 @@ Step-by-step notes written while building this project with an AI agent:
 7. [Viết bug report và RTM](docs/learning/07-bug-report-va-rtm.md) (Bài 6 healer: bỏ qua lần này vì không có test hỏng)
 8. [Test một tính năng nhiều màn hình (danh sách, chi tiết, giỏ hàng)](docs/learning/08-tinh-nang-nhieu-man-hinh.md)
 9. [Test luồng thanh toán (form, tiền, trạng thái đơn, file biên nhận)](docs/learning/09-luong-thanh-toan.md)
+10. [Test API Restful Booker (máy chủ công khai dùng chung, bug đã biết, tái hiện độc lập)](docs/learning/10-test-api.md)
 
 ## Progress
 - [x] Project setup (Playwright 1.65, Chromium, Playwright MCP)
@@ -99,5 +103,5 @@ Step-by-step notes written while building this project with an AI agent:
 - [x] SauceDemo Products + Product detail + Cart: 46 TC, 17 bugs ([bug reports](qa-runs/saucedemo-products-cart-screen/defects.md) · [RTM](qa-runs/saucedemo-products-cart-screen/rtm.md))
 - [x] SauceDemo Checkout (Your Information → Overview → Complete, PDF receipt): 53 TC, 21 bugs ([bug reports](qa-runs/saucedemo-checkout-screen/defects.md) · [RTM](qa-runs/saucedemo-checkout-screen/rtm.md) · [lesson 9](docs/learning/09-luong-thanh-toan.md))
 - [x] Bug reports for the special accounts (problem_user, error_user, visual_user…)
-- [ ] API tests (Restful Booker)
+- [x] API tests (Restful Booker, shared public server): 99 TC, 24 bugs BUG-37 → BUG-60 (auth 30 TC / 4 bugs, booking 69 TC / 20 bugs) ([auth bug reports](qa-runs/restful-booker-auth-api/defects.md) · [booking bug reports](qa-runs/restful-booker-booking-api/defects.md) · RTM [auth](qa-runs/restful-booker-auth-api/rtm.md) · [booking](qa-runs/restful-booker-booking-api/rtm.md) · [lesson 10](docs/learning/10-test-api.md))
 - [ ] CI + published report
