@@ -12,6 +12,7 @@
   --hitl-bg:#FAEEDA;--hitl:#BA7517;--hitl-fg:#633806;
   --art-bg:#FAECE7;--art:#D85A30;--art-fg:#7a2a10;
   --tool-bg:#E8E6FA;--tool:#6a5fc9;--tool-fg:#2f2870;
+  --rev-bg:#E6F0FA;--rev:#2f78c4;--rev-fg:#123c66;
   --focus:#1a6fd4;
 }
 @media (prefers-color-scheme:dark){
@@ -22,6 +23,7 @@
   --hitl-bg:#47310c;--hitl:#e0a040;--hitl-fg:#f6d9a0;
   --art-bg:#4a2214;--art:#f08a64;--art-fg:#fbc9b4;
   --tool-bg:#2b2757;--tool:#9d94f0;--tool-fg:#d6d1fa;
+  --rev-bg:#14304d;--rev:#6fb0ff;--rev-fg:#cfe4fb;
   --focus:#6fb0ff;
 }}
 *{box-sizing:border-box}
@@ -70,6 +72,12 @@ button:focus-visible,.node:focus-visible{outline:2px solid var(--focus);outline-
 .node.hitl rect{fill:var(--hitl-bg);stroke:var(--hitl)}
 .node.artifact rect{fill:var(--art-bg);stroke:var(--art)}
 .node.tool rect{fill:var(--tool-bg);stroke:var(--tool)}
+.node.review rect{fill:var(--rev-bg);stroke:var(--rev)}
+.node.review .t1{fill:var(--rev-fg);font-weight:600}
+.badge.review{background:var(--rev-bg);color:var(--rev-fg)}
+.edge.rev{stroke:var(--rev);stroke-dasharray:2 3}
+.source{margin-top:8px;font-size:12px;color:var(--faint)}
+.source a{color:var(--focus)}
 .node.agent .t1{fill:var(--agent-fg);font-weight:600}
 .node.hitl .t1{fill:var(--hitl-fg);font-weight:600}
 .node.artifact .t1{fill:var(--art-fg)}
@@ -83,9 +91,11 @@ marker path{fill:var(--faint)}
 <body>
 <header>
   <h1>QA Agent Pipeline</h1>
-  <p>5 AI agent do 1 orchestrator điều phối, 3 điểm dừng để người duyệt (HITL). Các agent chỉ trao đổi với nhau qua file. Bấm vào một khối để xem chi tiết.</p>
+  <p>6 agent theo bước + 1 agent soát (qa-reviewer, chạy sau mỗi bước) do 1 orchestrator điều phối, 3 điểm dừng để người duyệt (HITL). Các agent chỉ trao đổi với nhau qua file. Bấm vào một khối để xem chi tiết.</p>
+  <p class="source">Nguồn chuẩn: <a href="ai-agent-workflow.md">ai-agent-workflow.md</a> · cập nhật 2026-11-30. Bản này rút gọn để xem trực quan; khi lệch thì bản md (và luật gốc trong <code>.claude/</code>) đúng.</p>
   <div class="legend">
-    <span><i style="background:var(--agent-bg);border-color:var(--agent)"></i>AI agent</span>
+    <span><i style="background:var(--agent-bg);border-color:var(--agent)"></i>AI agent theo bước</span>
+    <span><i style="background:var(--rev-bg);border-color:var(--rev)"></i>qa-reviewer (soát)</span>
     <span><i style="background:var(--hitl-bg);border-color:var(--hitl)"></i>Người duyệt (HITL)</span>
     <span><i style="background:var(--art-bg);border-color:var(--art)"></i>File / artifact</span>
     <span><i style="background:var(--tool-bg);border-color:var(--tool)"></i>Công cụ / orchestrator</span>
@@ -93,38 +103,44 @@ marker path{fill:var(--faint)}
 </header>
 <main class="layout">
   <section class="card">
-    <svg id="svg" viewBox="0 0 760 1110" role="group" aria-label="Sơ đồ luồng QA Agent Pipeline">
+    <svg id="svg" viewBox="0 0 800 1185" role="group" aria-label="Sơ đồ luồng QA Agent Pipeline">
       <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z"/></marker></defs>
       <g id="edges"></g><g id="nodes"></g>
     </svg>
-    <p class="hint">Bấm hoặc Tab + Enter vào khối bất kỳ. Nét đứt: công cụ Playwright MCP.</p>
+    <p class="hint">Bấm hoặc Tab + Enter vào khối bất kỳ. Nét đứt tím: công cụ Playwright MCP (5 agent có quyền, xem khối Playwright MCP). Nét chấm xanh: qa-reviewer soát đầu ra.</p>
   </section>
   <aside class="card info" id="info" aria-live="polite"></aside>
 </main>
 <script>
-var T={agent:"AI agent",hitl:"Người duyệt (HITL)",artifact:"File / artifact",tool:"Công cụ"};
+var T={agent:"AI agent",review:"Agent soát (qa-reviewer)",hitl:"Người duyệt (HITL)",artifact:"File / artifact",tool:"Công cụ"};
 var N=[
-{id:"orch",type:"tool",x:640,y:85,w:110,h:830,t1:"/qa-orchestrator",rot:1,title:"/qa-orchestrator",
- desc:"Lệnh trong Claude Code điều phối cả pipeline. Chỉ orchestrator được gọi agent, agent không gọi nhau mà chỉ trao đổi qua file.",
- inp:["Đường dẫn requirement của chức năng cần test","Artifact do từng agent ghi ra (kiểm tra sau mỗi bước)"],
- out:["defects.md (sau HITL #3)","rtm-report.html (ma trận truy vết)"],
- rules:["Gọi từng agent đúng thứ tự, kiểm tra kết quả mỗi bước","Sau mỗi bước gọi qa-reviewer (QC Lead, ISTQB) soát lại → reviews/review-<bước>.md","Dừng ở 3 điểm HITL chờ người duyệt","Đếm số vòng sửa của healer: tối đa 2 vòng / test case","Cuối cùng ghi bug report và RTM"],
- rel:["test-design","test-impl","script-gen","executor","healer","hitl1","hitl2","hitl3","defects","rtm"]},
+{id:"orch",type:"tool",x:700,y:85,w:90,h:1019,t1:"/qa-orchestrator",rot:1,title:"/qa-orchestrator",
+ desc:"Lệnh trong Claude Code điều phối cả pipeline. Chỉ orchestrator được gọi agent, agent không gọi nhau mà chỉ trao đổi qua file. Luật gốc: .claude/commands/qa-orchestrator.md.",
+ inp:["Thư mục qa-runs/<feature>/ có requirement/requirement.md","File do từng agent ghi ra (kiểm tra sau mỗi bước)"],
+ out:["rtm.md + rtm-report.html (bước 7, npm run rtm)","Phiếu HITL tóm tắt (qua qa-reviewer trước khi đưa người duyệt)"],
+ rules:["Gọi 6 agent theo bước đúng thứ tự, kiểm tra kết quả mỗi bước","Trước mỗi lượt review chạy npm run check:docs -- <feature>; còn lỗi thì trả agent sửa","Sau mỗi bước gọi qa-reviewer → reviews/review-<bước>.md","Dừng ở 3 điểm HITL chờ người duyệt","Đếm số vòng sửa của healer: tối đa 2 vòng / test case","Mặc định chạy tuần tự từng feature","Không tự đóng phát hiện review: trao đổi lại với qa-reviewer, báo người dùng"],
+ rel:["test-design","test-impl","script-gen","executor","healer","defects","reviewer","hitl1","hitl2","hitl3","rtm","final"]},
 {id:"mcp",type:"tool",x:10,y:85,w:56,h:830,t1:"Playwright MCP",rot:1,title:"Playwright MCP",
- desc:"Cấu hình trong .mcp.json: cầu nối để agent điều khiển trình duyệt thật. Chỉ 3 agent được dùng: test-design, script-gen và healer.",
+ desc:"Server playwright-test trong .mcp.json (npx playwright run-test-mcp-server): cầu nối để agent điều khiển trình duyệt thật. 5 agent có quyền dùng, theo dòng tools: của từng agent; test-impl và executor không có (quyền tối thiểu). Chi tiết: docs/mcp.md.",
  inp:["Lệnh điều khiển trình duyệt từ agent"],out:["Trạng thái trang thật, locator, ảnh chụp, lỗi khi debug"],
- rules:["test-design: tự khám phá web (tùy chọn)","script-gen: kiểm tra locator trước khi viết code","healer: debug trên trình duyệt thật"],
- rel:["test-design","script-gen","healer"]},
+ rules:["test-design: tự khám phá web (tùy chọn)","script-gen: kiểm tra locator trước khi viết code","healer: chạy và debug test (agent duy nhất có test_run / test_debug)","bug-reporter: tái hiện bug trên phiên trình duyệt mới","qa-reviewer: kiểm chứng phát hiện trên sản phẩm thật"],
+ rel:["test-design","script-gen","healer","defects","reviewer"]},
+{id:"reviewer",type:"review",x:630,y:85,w:56,h:1019,t1:"qa-reviewer",rot:1,title:"qa-reviewer",
+ desc:"Agent soát (vai QC Lead, ISTQB). Chạy sau mỗi bước, trước điểm HITL kế tiếp. Chỉ báo cáo, không sửa file.",
+ inp:["Đầu ra của bước vừa xong","Mọi tài liệu của các bước trước, quy ước dự án"],
+ out:["reviews/review-test-design.md, review-test-impl.md, review-script-gen.md, review-executor.md","reviews/review-defects.md (sau bước 6 + 7)","reviews/review-final.md (review cuối)"],
+ rules:["Máy kiểm trước: npm run check:docs -- <feature> chạy trước mỗi lượt review","Code test: typecheck + lint 0 error, mỗi eslint-disable có lý do","Chạy lại để kiểm chỉ bằng npx playwright test -g, ghi ra thư mục nháp, không ghi vào qa-runs/","Còn phát hiện nghiêm trọng / lớn thì kiểm lại lượt 2 trước khi push"],
+ rel:["a1","a2","a3","triage","rtm","final","mcp","orch"]},
 {id:"req",type:"artifact",x:200,y:10,w:320,h:44,t1:"requirement",t2:"hoặc khám phá web",title:"requirement",
  desc:"Đầu vào của một lần chạy: yêu cầu chức năng do người (QC tester) viết hoặc cung cấp.",
  inp:["Người chọn chức năng cần test"],out:["requirement/requirement.md"],rules:["Mỗi chức năng một thư mục trong qa-runs/<tên-chức-năng>/"],rel:["test-design"]},
 {id:"test-design",type:"agent",x:200,y:85,w:320,h:44,t1:"[1] test-design",t2:"phân tích yêu cầu",title:"[1] test-design",
  desc:"Phân tích requirement, tìm điểm mơ hồ và lập danh sách viewpoint cần test.",
  inp:["requirement","Tùy chọn: tự khám phá web bằng trình duyệt (Playwright MCP)"],out:["spec-review.md","viewpoint.csv (có scope in/out)","q-and-a.md (Q&A sheet)","known-issues.md (bug thấy sớm)","improvements.md"],
- rules:["Câu hỏi mở được chuyển cho người ở HITL #1","Sau khi xong: qa-reviewer soát lại → reviews/review-test-design.md"],rel:["req","a1","mcp","orch"]},
+ rules:["Câu hỏi mở được chuyển cho người ở HITL #1","Mỗi AC có ít nhất 1 viewpoint","Sau khi xong: check:docs, rồi qa-reviewer soát → reviews/review-test-design.md"],rel:["req","a1","mcp","reviewer","orch"]},
 {id:"a1",type:"artifact",x:200,y:160,w:320,h:44,t1:"spec-review.md, viewpoint.csv",t2:"q-and-a.md, known-issues.md",title:"Đầu ra của test-design",
  desc:"Các file do test-design ghi ra: đánh giá spec, viewpoint, phiếu Q&A (câu hỏi + câu trả lời trong một file), bug thấy sớm, đề xuất cải tiến. qa-reviewer soát lại trước HITL #1.",
- inp:["Từ [1] test-design"],out:["Đọc bởi HITL #1 và [2] test-impl"],rules:["Lưu trong qa-runs/<chức-năng>/"],rel:["test-design","hitl1","test-impl"]},
+ inp:["Từ [1] test-design"],out:["Đọc bởi HITL #1 và [2] test-impl"],rules:["Lưu trong qa-runs/<chức-năng>/"],rel:["test-design","reviewer","hitl1","test-impl"]},
 {id:"hitl1",type:"hitl",x:200,y:235,w:320,h:44,t1:"HITL #1",t2:"người trả lời câu hỏi",title:"HITL #1: trả lời câu hỏi mở",
  desc:"Người trả lời các câu hỏi mở của AI về requirement. Câu trả lời được lưu để test-impl dùng.",
  inp:["q-and-a.md (câu Open)","reviews/review-test-design.md"],out:["q-and-a.md (điền cột Trả lời)","knowledge-base/q-and-a-archive.md (Q&A tích lũy, dùng lại cho chức năng sau)"],
@@ -132,10 +148,10 @@ var N=[
 {id:"test-impl",type:"agent",x:200,y:310,w:320,h:44,t1:"[2] test-impl",t2:"viết test case",title:"[2] test-impl",
  desc:"Viết test case có cấu trúc từ viewpoint và câu trả lời của người.",
  inp:["viewpoint.csv","q-and-a.md (câu Answered)","known-issues.md"],out:["test-cases.csv","test-data.md"],
- rules:["Kỹ thuật: phân vùng tương đương, giá trị biên, bảng quyết định, chuyển trạng thái","Nếu HITL #2 yêu cầu sửa, quay lại bước này"],rel:["hitl1","a2","hitl2","orch"]},
+ rules:["Kỹ thuật: phân vùng tương đương, giá trị biên, bảng quyết định, chuyển trạng thái","Mọi viewpoint trong phạm vi và mọi BUG-xx có TC","Nếu HITL #2 yêu cầu sửa, quay lại bước này"],rel:["hitl1","a2","hitl2","orch"]},
 {id:"a2",type:"artifact",x:200,y:385,w:320,h:44,t1:"test-cases.csv",t2:"test-data.md",title:"Đầu ra của test-impl",
- desc:"Danh sách test case và dữ liệu test, chờ người duyệt.",
- inp:["Từ [2] test-impl"],out:["Đọc bởi HITL #2 và [3] script-gen"],rules:[],rel:["test-impl","hitl2","script-gen"]},
+ desc:"Danh sách test case và dữ liệu test. qa-reviewer soát trước khi người duyệt ở HITL #2.",
+ inp:["Từ [2] test-impl"],out:["Đọc bởi HITL #2 và [3] script-gen"],rules:[],rel:["test-impl","reviewer","hitl2","script-gen"]},
 {id:"hitl2",type:"hitl",x:200,y:460,w:320,h:44,t1:"HITL #2",t2:"người duyệt test case",title:"HITL #2: duyệt test case",
  desc:"Người duyệt viewpoint và test case trước khi viết code.",
  inp:["test-cases.csv","test-data.md"],out:["Duyệt, hoặc góp ý cần sửa"],
@@ -143,56 +159,61 @@ var N=[
 {id:"script-gen",type:"agent",x:200,y:535,w:320,h:44,t1:"[3] script-gen",t2:"viết code test + Playwright MCP",title:"[3] script-gen",
  desc:"Viết code test Playwright. Mở web thật để kiểm tra locator rồi mới viết code.",
  inp:["test-cases.csv"],out:["tests/pages/*.ts (Page Object)","tests/specs/*.spec.ts"],
- rules:["Dùng Playwright MCP để xác nhận locator trên trình duyệt thật"],rel:["hitl2","a3","mcp","orch"]},
+ rules:["Dùng Playwright MCP để xác nhận locator trên trình duyệt thật","Giao khi: --list khớp số TC tự động hóa, npm run typecheck + npm run lint 0 error","Không chạy test (việc của executor)"],rel:["hitl2","a3","mcp","orch"]},
 {id:"a3",type:"artifact",x:200,y:610,w:320,h:44,t1:"tests/pages/*.ts",t2:"tests/specs/*.spec.ts",title:"Code test",
- desc:"Page Object và spec, dùng chung cả dự án trong thư mục tests/.",
- inp:["Từ [3] script-gen"],out:["Chạy bởi [4] executor"],rules:["Thư mục tests/: pages, specs, data, fixtures"],rel:["script-gen","executor"]},
+ desc:"Page Object và spec, dùng chung cả dự án trong thư mục tests/. qa-reviewer soát trước khi chạy.",
+ inp:["Từ [3] script-gen"],out:["Chạy bởi [4] executor"],rules:["Thư mục tests/: pages, specs, api, data, fixtures, utils, repro"],rel:["script-gen","reviewer","executor"]},
 {id:"executor",type:"agent",x:200,y:685,w:320,h:44,t1:"[4] executor",t2:"chạy test + phân loại",title:"[4] executor",
- desc:"Chạy bộ test bằng Playwright Test rồi phân loại từng test fail.",
- inp:["Bộ test (tests/)"],out:["run-results/*.json","triage.md"],
- rules:["Phân loại: flaky, script-issue (test sai), real-bug (web lỗi)","Chạy lại sau khi healer sửa"],rel:["a3","triage","healer","orch"]},
+ desc:"Lần chạy chính thức bằng npm run test:run -- <feature>, rồi phân loại từng test fail. Không sửa code.",
+ inp:["Bộ test của feature (tests/specs/<feature>.spec.ts)"],out:["run-results/*.json","triage.md","evidence/ (npm run test:evidence)"],
+ rules:["Phân loại: flaky, script-issue (test sai), real-bug (web lỗi)","Chỉ executor được ghi vào run-results/ và evidence/; chạy thử của agent khác ra thư mục nháp","Lint / typecheck fail là lỗi code test: trả script-gen / healer","Chạy lại các TC healer đã sửa"],rel:["a3","triage","healer","orch"]},
 {id:"triage",type:"artifact",x:200,y:760,w:320,h:44,t1:"triage.md",t2:"phân loại kết quả",title:"triage.md",
- desc:"Kết quả phân loại. Mỗi loại đi một nhánh khác nhau. Nếu tất cả test pass thì đi thẳng tới rtm-report.html.",
- inp:["Từ [4] executor"],out:["script-issue: [5] healer","flaky: ghi nhận, không chặn","real-bug: HITL #3","tất cả pass: rtm-report.html"],rules:[],rel:["executor","healer","flaky","hitl3","rtm"]},
+ desc:"Kết quả phân loại, qa-reviewer soát trước khi rẽ nhánh. Mỗi loại đi một nhánh khác nhau. Tất cả pass hoặc chỉ flaky thì sang bước 7 (RTM).",
+ inp:["Từ [4] executor"],out:["script-issue: [5] healer","flaky: ghi nhận, không chặn","real-bug: HITL #3","tất cả pass: RTM"],rules:[],rel:["executor","reviewer","healer","flaky","hitl3","rtm"]},
 {id:"healer",type:"agent",x:100,y:835,w:150,h:44,t1:"[5] healer",t2:"sửa test sai",title:"[5] healer",
- desc:"Sửa các test bị gắn nhãn script-issue bằng cách debug trên trình duyệt thật.",
- inp:["Test có nhãn script-issue"],out:["Code đã sửa","healing-log.md"],
- rules:["KHÔNG đụng real-bug","KHÔNG sửa kết quả mong đợi để test pass","Sửa locator, timing, logic","Tối đa 2 vòng, sau đó đánh needs-manual-fix"],rel:["triage","executor","manual","mcp","orch"]},
+ desc:"Sửa các test bị gắn nhãn script-issue bằng cách debug trên trình duyệt thật. Thiết kế sẵn nhưng chưa được kích hoạt: cả 5 feature đều 0 script-issue ở triage cuối, chưa có healing-log.md nào.",
+ inp:["Test có nhãn script-issue","Bug bị từ chối ở HITL #3 (chuyển lại thành script-issue)"],out:["Code đã sửa","healing-log.md"],
+ rules:["KHÔNG đụng real-bug","KHÔNG sửa kết quả mong đợi, không skip / fixme để test pass","Sửa locator, timing, logic; xong chạy typecheck + lint 0 error","Tối đa 2 vòng, sau đó đánh needs-manual-fix"],rel:["triage","hitl3","executor","manual","mcp","orch"]},
 {id:"flaky",type:"artifact",x:295,y:835,w:130,h:44,t1:"flaky",t2:"ghi nhận, không chặn",title:"flaky",
  desc:"Test chập chờn được ghi nhận trong triage, không chặn pipeline.",inp:["Từ triage.md"],out:["Ghi nhận"],rules:["Không chặn các bước sau"],rel:["triage"]},
 {id:"hitl3",type:"hitl",x:440,y:835,w:180,h:44,t1:"HITL #3",t2:"người duyệt bug",title:"HITL #3: duyệt bug thật",
  desc:"Người duyệt các test real-bug trước khi ghi vào danh sách lỗi. AI có thể sai mà trông vẫn rất đúng.",
- inp:["Các test real-bug trong triage.md"],out:["Bug đã duyệt"],rules:["Chỉ bug đã duyệt mới vào defects.md"],rel:["triage","defects","orch"]},
+ inp:["Các test real-bug trong triage.md","reviews/review-executor.md"],out:["Bug đã duyệt + severity"],rules:["Chỉ bug đã duyệt mới vào defects.md","Bug bị từ chối (báo nhầm) chuyển lại thành script-issue cho healer"],rel:["triage","defects","healer","orch"]},
 {id:"manual",type:"artifact",x:100,y:915,w:150,h:44,t1:"needs-manual-fix",t2:"quá 2 vòng",title:"needs-manual-fix",
  desc:"Test healer sửa quá 2 vòng vẫn chưa được thì đánh nhãn này để người sửa tay.",inp:["Từ [5] healer"],out:["Người xử lý thủ công"],rules:["Tối đa 2 vòng / test case"],rel:["healer"]},
 {id:"defects",type:"artifact",x:440,y:915,w:180,h:44,t1:"defects.md",t2:"[6] bug-reporter viết",title:"[6] bug-reporter → defects.md",
- desc:"Agent bug-reporter (chuẩn ISTQB / ISO/IEC/IEEE 29119-3) tái hiện độc lập từng bug đã duyệt trên trình duyệt sạch, thử biến thể, rồi viết bug report.",inp:["Bug đã duyệt ở HITL #3","run-results, evidence tự động, AC / Q&A"],out:["defects.md","evidence/bugs/*/manual/ (ảnh tái hiện độc lập, npm run repro)","Đọc bởi rtm-report.html"],rules:["Không đổi severity đã duyệt","Một bug một report, liệt kê mọi biến thể","Ticket thật thay [id_bug_n] khi đã log"],rel:["hitl3","rtm","orch"]},
-{id:"rtm",type:"artifact",x:200,y:990,w:320,h:44,t1:"rtm-report.html",t2:"ma trận truy vết",title:"rtm-report.html",
- desc:"Ma trận truy vết: requirement, AC, viewpoint, test case, code, kết quả, bug.",inp:["defects.md","Kết quả chạy test"],out:["Báo cáo RTM"],
- rules:["Truy vết đầy đủ từ requirement tới bug"],rel:["defects","triage","done","orch"]},
-{id:"done",type:"tool",x:260,y:1060,w:200,h:40,t1:"Xong",t2:"commit rồi CI",title:"Xong",
- desc:"Kết thúc một lần chạy: commit, sau đó GitHub Actions (CI, không phải AI) tự chạy toàn bộ test mỗi lần push.",inp:["rtm-report.html"],out:["Commit, CI"],rules:[],rel:["rtm"]}
+ desc:"Agent bug-reporter (chuẩn ISTQB / ISO/IEC/IEEE 29119-3) tái hiện độc lập từng bug đã duyệt trên trình duyệt sạch, thử biến thể, rồi viết bug report.",inp:["Bug đã duyệt ở HITL #3","run-results, evidence tự động, AC / Q&A"],out:["defects.md","evidence/bugs/*/manual/ (ảnh tái hiện độc lập)","tests/repro/<feature>.repro.ts (npm run repro)","Đọc bởi RTM"],rules:["Không đổi severity đã duyệt","Một bug một report, liệt kê mọi biến thể","Tái hiện ≥ 2 lần, cách thao tác khác code test","Script repro: typecheck + lint 0 error; check:docs trước khi nộp"],rel:["hitl3","rtm","mcp","orch"]},
+{id:"rtm",type:"artifact",x:200,y:990,w:320,h:44,t1:"[7] rtm.md, rtm-report.html",t2:"npm run rtm (orchestrator)",title:"[7] RTM: rtm.md + rtm-report.html",
+ desc:"Ma trận truy vết AC → viewpoint → test case → kết quả lần chạy mới nhất → bug, do orchestrator tạo bằng npm run rtm -- <feature>. Sau bước 6 + 7, qa-reviewer soát → reviews/review-defects.md.",inp:["test-cases.csv","run-results mới nhất","defects.md"],out:["rtm.md (xem trên GitHub)","rtm-report.html (tự chứa)"],
+ rules:["Không làm tay","Skip / flaky / chưa chạy không tính là đạt"],rel:["defects","triage","reviewer","final","orch"]},
+{id:"final",type:"review",x:200,y:1060,w:320,h:44,t1:"qa-reviewer: review cuối",t2:"reviews/review-final.md",title:"Review cuối",
+ desc:"qa-reviewer soát lại cả feature trước khi trình người duyệt commit / push (có ở cả 5 feature).",inp:["Toàn bộ qa-runs/<feature>/ và code test"],out:["reviews/review-final.md"],
+ rules:["Sửa theo review, điền bảng Xử lý sau review","Còn phát hiện nghiêm trọng / lớn: kiểm lại lượt 2; chỉ còn góp ý nhỏ: orchestrator tự kiểm"],rel:["rtm","reviewer","done"]},
+{id:"done",type:"hitl",x:230,y:1135,w:260,h:40,t1:"Người duyệt commit / push",t2:"rồi CI",title:"Commit, push và CI",
+ desc:"Người dùng duyệt danh sách commit rồi mới push. CI (GitHub Actions, không phải AI): PR chạy typecheck + lint + web @smoke và API @smoke trên Restful Booker cục bộ (Docker), lỗi là đỏ thật (chưa là check bắt buộc); push vào main chạy toàn bộ web; api-full chạy hằng tuần trên máy chủ công khai, chạy tay chọn public hoặc local.",inp:["reviews/review-final.md"],out:["Commit, push, kết quả CI"],rules:["Luôn hỏi người dùng trước mỗi commit / push"],rel:["final"]}
 ];
 var E=[
 ["M360 54V83"],["M360 129V158"],["M360 204V233"],["M360 279V308"],["M360 354V383"],["M360 429V458"],
 ["M360 504V533"],["M360 579V608"],["M360 654V683"],["M360 729V758"],
-["M520 482H560V332H522","cần sửa",566,410,0,"start"],
+["M200 482H180V332H198","cần sửa",176,410,0,"end"],
 ["M360 804V820H175V833","script-issue",215,814],
 ["M360 804V833"],
 ["M360 820H530V833","real-bug",470,814],
 ["M100 857H80V707H198","chạy lại, tối đa 2 vòng",84,780,0,"start"],
-["M175 879V913","quá 2 vòng",178,897,0,"start"],
+["M175 879V913","quá 2 vòng",178,903,0,"start"],
 ["M530 879V913"],
-["M530 959V975H360V988"],["M360 1034V1058"],
-["M66 107H198",0,0,0,1],["M66 557H198",0,0,0,1],["M66 870H98",0,0,0,1]
+["M470 879V897H240V881","từ chối (báo nhầm)",355,911],
+["M530 959V975H360V988"],["M360 1034V1058"],["M360 1104V1133"],
+["M66 107H198",0,0,0,1],["M66 557H198",0,0,0,1],["M66 870H98",0,0,0,1],
+["M520 182H628",0,0,0,2],["M520 407H628",0,0,0,2],["M520 632H628",0,0,0,2],["M520 782H628",0,0,0,2],["M520 1012H628",0,0,0,2],["M520 1082H628",0,0,0,2]
 ];
 var NS="http://www.w3.org/2000/svg",byId={};
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 var gE=document.getElementById("edges"),gN=document.getElementById("nodes");
 E.forEach(function(e){
-  var p=el("path",{d:e[0],"class":"edge"+(e[4]?" dash":"")},gE);
-  if(!e[4])p.setAttribute("marker-end","url(#ar)");
-  if(e[1]){var t=el("text",{x:e[2],y:e[3],"class":"elabel"},gE);t.textContent=e[1];if(e[5])t.setAttribute("style","text-anchor:start")}
+  var p=el("path",{d:e[0],"class":"edge"+(e[4]===2?" rev":(e[4]?" dash":""))},gE);
+  if(e[4]!==1)p.setAttribute("marker-end","url(#ar)");
+  if(e[1]){var t=el("text",{x:e[2],y:e[3],"class":"elabel"},gE);t.textContent=e[1];if(e[5])t.setAttribute("style","text-anchor:"+e[5])}
 });
 N.forEach(function(n){
   byId[n.id]=n;

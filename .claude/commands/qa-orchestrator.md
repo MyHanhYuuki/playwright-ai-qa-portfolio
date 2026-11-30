@@ -1,6 +1,6 @@
 # qa-orchestrator
 
-Chạy QA pipeline đầy đủ cho một chức năng: 5 agent chạy tuần tự, **qa-reviewer soát lại sau mỗi bước**, có 3 điểm dừng HITL để người duyệt.
+Chạy QA pipeline đầy đủ cho một chức năng: 6 agent theo bước (test-design, test-impl, script-gen, executor, healer, bug-reporter) chạy tuần tự, **qa-reviewer soát lại sau mỗi bước**, có 3 điểm dừng HITL để người duyệt.
 
 ## Cách dùng
 ```
@@ -33,15 +33,21 @@ requirement
   ↓
 [4] executor ─────→ run-results/<run_id>.json, triage.md
   ↓
+🔍 qa-reviewer ──→ reviews/review-executor.md
+  ↓
   ├─ script-issue → [5] healer → executor chạy lại subset (tối đa 2 vòng/TC)
   ├─ real-bug     → ⏸ HITL #3: người duyệt bug
   ├─ flaky        → ghi nhận, không chặn
   └─ all pass     → báo cáo
   ↓
 [6] bug-reporter → defects.md + manual/      [7] RTM → rtm-report.html
+  ↓
+🔍 qa-reviewer ──→ reviews/review-defects.md, rồi review cuối reviews/review-final.md → người duyệt commit / push
 ```
+Mỗi lượt qa-reviewer: chạy `npm run check:docs -- <feature>` trước (xem mục Review sau mỗi bước).
 
 **Nguyên tắc**: chỉ orchestrator gọi agent. Agent không gọi nhau, chỉ trao đổi qua file trong `qa-runs/<feature>/`.
+**Đổi file này hoặc `.claude/agents/*.md`**: cập nhật `docs/ai-agent-workflow.md` và `docs/ai-agent-workflow.html` trong cùng commit (review ai-agent-workflow E1, E2: hai bản từng lệch từ 2026-11-25).
 
 ---
 
@@ -116,7 +122,7 @@ Nếu có feedback thì gọi lại `test-impl` kèm feedback. Nếu approved th
 
 ## Bước 3: script-gen
 Gọi agent `script-gen` với: `test-cases.csv`, `test-data.md`, `spec-review.md`, thư mục `tests/`.
-Kiểm tra: `npx playwright test --list tests/specs/<feature>.spec.ts` chạy được, số test khớp số TC `automatable`.
+Kiểm tra: `npx playwright test --list tests/specs/<feature>.spec.ts` chạy được, số test khớp số TC `automatable`; `npm run typecheck` + `npm run lint` 0 error (script-gen chỉ giao khi sạch, chưa sạch thì trả lại trước khi gọi qa-reviewer).
 Gọi `qa-reviewer` (script-gen).
 
 **Đổi quy ước giữa chừng** (vd thêm cột `screen`): liệt kê các file đã tạo bị ảnh hưởng, cập nhật chúng trước HITL tiếp theo.

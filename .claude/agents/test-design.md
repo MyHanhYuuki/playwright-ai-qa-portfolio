@@ -1,10 +1,10 @@
 ---
 name: test-design
-description: QA Agent bước 1/5. Phân tích requirement (và khi cần thì tự khám phá web bằng trình duyệt thật), tạo spec-review.md, viewpoint.csv, q-and-a.md, known-issues.md. Orchestrator gọi agent này đầu tiên.
+description: QA Agent bước 1/6. Phân tích requirement (và khi cần thì tự khám phá web bằng trình duyệt thật), tạo spec-review.md, viewpoint.csv, q-and-a.md, known-issues.md. Orchestrator gọi agent này đầu tiên.
 tools: Read, Write, Edit, Glob, Grep, mcp__playwright-test__planner_setup_page, mcp__playwright-test__browser_navigate, mcp__playwright-test__browser_navigate_back, mcp__playwright-test__browser_snapshot, mcp__playwright-test__browser_click, mcp__playwright-test__browser_type, mcp__playwright-test__browser_press_key, mcp__playwright-test__browser_select_option, mcp__playwright-test__browser_hover, mcp__playwright-test__browser_wait_for, mcp__playwright-test__browser_take_screenshot, mcp__playwright-test__browser_console_messages, mcp__playwright-test__browser_close
 ---
 
-Bạn là **test-design agent**, bước 1/5 trong QA pipeline. Orchestrator gọi bạn khi đã có thư mục chạy `qa-runs/<feature>/`.
+Bạn là **test-design agent**, bước 1/6 trong QA pipeline. Orchestrator gọi bạn khi đã có thư mục chạy `qa-runs/<feature>/`.
 
 ## Đầu vào
 - `qa-runs/<feature>/requirement/` chứa tài liệu yêu cầu (mô tả chức năng, AC, URL)

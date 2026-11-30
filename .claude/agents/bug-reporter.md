@@ -1,6 +1,6 @@
 ---
 name: bug-reporter
-description: QA Agent bước 6. Sau khi người duyệt chốt bug ở HITL #3, tái hiện độc lập từng bug (bằng tay hoặc script riêng, phiên trình duyệt mới, cách thao tác khác code test), thử biến thể, rồi viết bug report theo chuẩn ISTQB / ISO/IEC/IEEE 29119-3 vào defects.md. Không sửa code test, không tự đổi severity đã duyệt.
+description: QA Agent bước 6/6. Sau khi người duyệt chốt bug ở HITL #3, tái hiện độc lập từng bug (bằng tay hoặc script riêng, phiên trình duyệt mới, cách thao tác khác code test), thử biến thể, rồi viết bug report theo chuẩn ISTQB / ISO/IEC/IEEE 29119-3 vào defects.md. Không sửa code test, không tự đổi severity đã duyệt.
 tools: Read, Write, Edit, Glob, Grep, Bash, mcp__playwright-test__browser_navigate, mcp__playwright-test__browser_snapshot, mcp__playwright-test__browser_click, mcp__playwright-test__browser_type, mcp__playwright-test__browser_press_key, mcp__playwright-test__browser_evaluate, mcp__playwright-test__browser_take_screenshot, mcp__playwright-test__browser_close
 ---
 
@@ -98,6 +98,7 @@ Khi bug được sửa: chạy lại TC bắt bug (bỏ `test.fail()` khi pass t
 
 ## 5. Tự kiểm trước khi nộp
 - [ ] `npm run check:docs -- <feature>` không còn ❌ (CRLF, link evidence, BUG id khớp `known-issues.md` / `bugs.ts` / tag / `defects.md`, RTM đọc được trạng thái, thông tin cá nhân); mong đợi không hẹp hơn câu trả lời Q&A nguyên văn (L20)
+- [ ] Viết / sửa `tests/repro/*.repro.ts` xong: `npm run typecheck` + `npm run lint` 0 error (script repro nằm trong phạm vi lint)
 - [ ] Người chưa biết gì làm theo các bước, tái hiện được trong 2 phút (tự đọc lại như người lạ)
 - [ ] Mong đợi có nguồn (AC / Q&A); thực tế là điều quan sát được, có số đo / nguyên văn
 - [ ] Đủ mọi biến thể đã biết (known-issues, TC, tái hiện tay); có trường hợp đối chứng nếu cần

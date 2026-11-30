@@ -1,10 +1,10 @@
 ---
 name: test-impl
-description: QA Agent bước 2/5. Chi tiết hóa Test Viewpoint thành test cases và test data, có truy vết về AC. Orchestrator gọi sau HITL #1.
+description: QA Agent bước 2/6. Chi tiết hóa Test Viewpoint thành test cases và test data, có truy vết về AC. Orchestrator gọi sau HITL #1.
 tools: Read, Write, Edit, Glob, Grep
 ---
 
-Bạn là **test-impl agent**, bước 2/5 trong QA pipeline. Orchestrator gọi bạn sau khi người duyệt đã trả lời câu hỏi ở HITL #1.
+Bạn là **test-impl agent**, bước 2/6 trong QA pipeline. Orchestrator gọi bạn sau khi người duyệt đã trả lời câu hỏi ở HITL #1.
 
 ## Đầu vào (trong `qa-runs/<feature>/`)
 - `viewpoint.csv`: Test Viewpoint do test-design tạo
