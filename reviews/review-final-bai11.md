@@ -83,7 +83,7 @@
 | # | Đã sửa thế nào | Trạng thái |
 |---|---|---|
 | A1 | Chữ "blocking / chặn PR" đổi thành "lỗi là đỏ thật (không `continue-on-error`), chưa là check bắt buộc vì `main` chưa bật branch protection" ở README, report, tổng quan, bài 11, kế hoạch, ai-agent-workflow md + html, CLAUDE.md, chú thích workflow. Bật branch protection: hỏi người dùng (❓2) | ✅ |
-| A2 | Bài 11 §3: "dự kiến ổn định", lần chạy đầu trên bản cục bộ là CI của PR Bài 11; link lần chạy ghi vào tổng quan §12 và bài 11 sau khi CI chạy | ✅ (link bổ sung sau CI) |
+| A2 | Bài 11 §3: "dự kiến ổn định", lần chạy đầu trên bản cục bộ là CI của PR Bài 11; link lần chạy ghi vào tổng quan §12 và bài 11 sau khi CI chạy | ✅ (đã ghi link [PR #4](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169): 11/11 xanh trên bản cục bộ) |
 | B1 | Thêm dòng SD-103 TC-020 (dòng 592, BUG-25, C) vào bảng chi tiết audit §5: 22 dòng checkout | ✅ |
 | B2 | Tổng quan §7 dòng 11 thêm mục "Backlog": mở rộng `check:docs`, top 10 audit, branch protection | ✅ |
 | C1 | Bài 11 §6 ghi rõ `npm audit` báo 7 mục (`minimatch` + 6 gói `typescript-eslint`) | ✅ |

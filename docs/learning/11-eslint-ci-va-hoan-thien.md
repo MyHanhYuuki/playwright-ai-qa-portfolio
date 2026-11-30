@@ -120,7 +120,7 @@ Số test lấy bằng `npx playwright test --project=chromium --grep @smoke --l
 
 Chi tiết đáng chú ý:
 - `concurrency` có `event_name` trong tên nhóm: một lần push vào `main` không hủy lần `api-full` (lịch tuần / chạy tay) đang chạy (review D1). Lần chạy cũ của **cùng nhánh, cùng loại sự kiện** thì bị hủy khi có commit mới.
-- **Tiêu chí mới**: PR dưới 3 phút; bộ đủ trên `main` trong giới hạn 30 phút ([`tong-quan-du-an.md` §10](../tong-quan-du-an.md)). Trạng thái: **chưa đo, đo ở PR Bài 11**. Khi có lần CI của PR thì ghi link lần chạy vào tổng quan §12.
+- **Tiêu chí mới**: PR dưới 3 phút; bộ đủ trên `main` trong giới hạn 30 phút ([`tong-quan-du-an.md` §10](../tong-quan-du-an.md)). Trạng thái: **đạt** ở [PR #4](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169) (2026-11-30): cả lần chạy 65 giây; job `test` 1 phút 0 giây (lint + 16 test smoke chạy 11,1 giây), `api-smoke` 36 giây (container sẵn sàng sau 4 giây, 11/11 test).
 
 **Rủi ro và cách bù**: lỗi ở test ngoài smoke chỉ lộ **sau khi gộp** vào `main`. Bù bằng 3 lớp: (1) lint + typecheck phủ mọi file trên PR (mục 1), (2) bộ đủ chạy ngay khi push vào `main`, (3) PR lớn thì chạy tay `workflow_dispatch` trên nhánh trước khi gộp.
 
@@ -140,7 +140,7 @@ docker logs restful-booker; exit 1
 
 **Vì sao làm**:
 1. PR gửi **0 request** lên server dùng chung (lịch sự với chủ server, Bài 10).
-2. Không có cửa sổ đặt lại dữ liệu (x0:50 → x1:30 UTC), không bị Heroku "ngủ": **dự kiến** ổn định (lần chạy CI đầu tiên trên bản cục bộ là PR Bài 11).
+2. Không có cửa sổ đặt lại dữ liệu (x0:50 → x1:30 UTC), không bị Heroku "ngủ": **dự kiến** ổn định. Lần đầu trên CI ([PR #4](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169)): container sẵn sàng sau 4 giây, 11/11 test xanh; cần thêm nhiều lần chạy mới kết luận ổn định.
 3. Vì dự kiến ổn định nên bỏ `continue-on-error`: job lỗi là **đỏ thật**. Trước đó job này chạy trên server public với `continue-on-error` (đỏ cũng báo xanh), vì đỏ có thể do server chứ không do code. Muốn job đỏ **chặn được nút gộp** thì còn phải bật branch protection cho `main` và đặt `test`, `api-smoke` là check bắt buộc (người học quyết; hiện chưa bật).
 
 **Giới hạn, nói thật**:
@@ -206,7 +206,7 @@ Thực hành khác của dự án:
 |---|---|---|
 | Luật lint | 13 (12 error, 1 warn) | `eslint.config.mjs` |
 | Kết quả lint | 0 error · 15 warning (`no-nth-methods`: 11 repro, 3 spec web, 1 fixture) · 2 chỗ tắt có lý do | `npx eslint .`, 2026-11-30 |
-| Thời gian job web của PR | Trước: 16 phút 9 giây. Sau: **chưa đo** (đo ở PR Bài 11), mục tiêu dưới 3 phút | `tong-quan-du-an.md` §10, §12 |
+| Thời gian job web của PR | Trước: 16 phút 9 giây. Sau: **65 giây** cả lần chạy của PR #4 (job `test` 1 phút 0 giây), mục tiêu dưới 3 phút | `tong-quan-du-an.md` §10, §12 |
 | Test web trên PR / trên `main` | 16 `@smoke` / 133 | `npx playwright test --list`, 2026-11-30 |
 | Request lên server Restful Booker dùng chung trên PR | 0 (chạy trên bản cục bộ) | Workflow, job `api-smoke` |
 | Audit `test.fail()` | 41 lời gọi: A 9 · B 10 · C 22 | `docs/audit-test-fail-l18.md` §4 |

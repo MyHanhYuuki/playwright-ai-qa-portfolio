@@ -97,7 +97,7 @@ Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_fe
 - 100 % AC có ít nhất 1 test case. Mỗi test case truy vết được về AC.
 - Mọi test case `automatable` đã có code, và hoặc **pass**, hoặc **fail kèm bug report đã duyệt**.
 - Không còn test chập chờn chưa rõ nguyên nhân.
-- CI xanh. PR chỉ chạy smoke (web + API cục bộ) và phải **dưới 3 phút**; bộ web đầy đủ chạy khi gộp vào `main`, **không quá 30 phút**. Trước Bài 11 là "dưới 2 phút" cho cả bộ, không còn thực tế khi có 133 test web (đổi 2026-11-29). Trạng thái: thời gian PR **chưa đo**, sẽ đo ở lần CI của PR Bài 11 và ghi link lần chạy; lần đo gần nhất của bộ web đầy đủ là PR #1: cả job 16 phút 9 giây ([Tổng quan §12](tong-quan-du-an.md)).
+- CI xanh. PR chỉ chạy smoke (web + API cục bộ) và phải **dưới 3 phút**; bộ web đầy đủ chạy khi gộp vào `main`, **không quá 30 phút**. Trước Bài 11 là "dưới 2 phút" cho cả bộ, không còn thực tế khi có 133 test web (đổi 2026-11-29). Trạng thái: **đạt** ở PR #4 (Bài 11), cả lần chạy 65 giây ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169)); lần đo gần nhất của bộ web đầy đủ là PR #1: cả job 16 phút 9 giây ([Tổng quan §12](tong-quan-du-an.md)).
 - Phát hiện của qa-reviewer ở review cuối đã xử lý; RTM sinh lại từ kết quả chạy chính thức.
 
 **Tiêu chí tạm dừng (suspension)**

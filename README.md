@@ -61,7 +61,7 @@ in-scope one has a test case. Unexpected failures: **0** in the latest official 
 | Static checks | ESLint with `eslint-plugin-playwright` + `typescript-eslint` ([eslint.config.mjs](eslint.config.mjs)): missing `await`, hard waits, `force`, `networkidle`, skipped / focused tests |
 | Web (SauceDemo) | Page Object Model (8 page objects), custom fixtures, locators `getByRole` → `getByLabel` → `getByTestId`, web-first assertions, no fixed waits |
 | API (Restful Booker) | Separate Playwright project `api` (no browser, `APIRequestContext`, 1 worker, `retries: 0`) + `api-teardown` project; own client in `tests/api/` |
-| CI (GitHub Actions) | `test`: type check + ESLint, then web `@smoke` (16 tests) on PRs and the full web suite (133 tests) on push to `main` / manual run · `api-smoke`: PRs, a real red check when it fails (no `continue-on-error`; not yet a *required* check), against a local Restful Booker container (image pinned by digest): 0 requests to the shared server · `api-full`: weekly on the public server; manual run targets `public` or `local`. PR time target: under 3 min, to be measured in the lesson 11 PR |
+| CI (GitHub Actions) | `test`: type check + ESLint, then web `@smoke` (16 tests) on PRs and the full web suite (133 tests) on push to `main` / manual run · `api-smoke`: PRs, a real red check when it fails (no `continue-on-error`; not yet a *required* check), against a local Restful Booker container (image pinned by digest): 0 requests to the shared server · `api-full`: weekly on the public server; manual run targets `public` or `local`. PR time: [65 s on PR #4](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169) (target under 3 min; before: 16 min 9 s) |
 | Docker | Local Restful Booker container for the PR API smoke job: image pinned by digest, readiness wait on `/ping`, no secrets passed |
 | AI | Claude Code subagents (`.claude/agents/`), `/qa-orchestrator` command, Playwright's test MCP server `playwright-test` (agents check locators on the live site): [MCP in this project](docs/mcp.md) |
 | Tooling | Node scripts, no shell (`run-tests`, `run-evidence`, `run-stability`, `build-rtm`, `check-docs`, own CSV parser): Windows-safe, see [ai-log #7](docs/ai-log.md) |
@@ -197,7 +197,7 @@ Step-by-step notes written while building this project with an AI agent:
 ## Progress / roadmap
 - [x] Lessons 1–10: project setup, AI agent pipeline, 3 SauceDemo features, 2 Restful Booker API features (lesson 6 healer: no broken test to heal)
 - [x] Lesson 11: this README + [test summary report](docs/test-summary-report.md)
-- [x] Lesson 11: local Restful Booker (Docker) in CI, fast PR smoke job + ESLint (PR time under 3 min: not measured yet)
+- [x] Lesson 11: local Restful Booker (Docker) in CI, fast PR smoke job + ESLint (PR #4: whole CI run 65 s, web smoke 16/16, API smoke on the local container 11/11)
 - [x] Lesson 11: [audit of older `test.fail()` uses](docs/audit-test-fail-l18.md) against the hard-gate pattern (41 uses: 9 safe, 10 at risk, 22 high risk; currently 0 masked errors, fixes for the top 10 in backlog)
 - [x] Lesson 11: [lesson notes](docs/learning/11-eslint-ci-va-hoan-thien.md), [test plan & kickoff](docs/ke-hoach-kiem-thu.md), [MCP doc](docs/mcp.md), tools inventory ([overview §4](docs/tong-quan-du-an.md))
 - [ ] Optional: publish the HTML report on GitHub Pages (not done)
