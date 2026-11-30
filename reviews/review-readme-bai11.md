@@ -111,7 +111,7 @@
 | C5 | Report §6 "CI time": trước Bài 11 16 phút 9 giây mỗi PR (tiêu chí cũ dưới 2 phút); tiêu chí mới PR smoke dưới 3 phút (đo ở PR Bài 11), bộ web đủ trên `main` trong 30 phút. Dòng "Exit criteria": "Not yet confirmed", không ghi "met" khi chưa có lần CI xanh | ✅ |
 | D1 | Report §7: "the first real run used 17 % more requests than estimated (1015 vs ~864), outside the ±15 % margin"; §6: "962 + 15 teardown = 977 (first estimate ~864, revised after the trial run)" | ✅ |
 | D2 | Report §3 thêm câu: run time là lần chạy chính thức ở máy, SauceDemo nhiều worker, API 1 worker; CI 1 worker bộ web đủ ~15 phút (§12: 15,3 phút) | ✅ |
-| E1 | `check:docs` quét README / `docs/`: thay đổi script, ngoài phạm vi | orchestrator |
+| E1 | `check:docs` quét README, CLAUDE.md, `docs/`, `reviews/`, `.claude/` (`--repo`, mặc định khi không chỉ định feature) + 2 kiểm tra mới (dòng bảng bị cắt, từ cấm), chạy trong CI; đã thử làm hỏng 1 file: cả 4 kiểm tra báo lỗi (2026-11-30) | ✅ |
 | E2 | Giữ tiếng Anh cho README và report (dành cho nhà tuyển dụng): orchestrator đã quyết; `CLAUDE.md` mục Quy ước tài liệu đã ghi ngoại lệ | ✅ đã quyết |
 | E3 | Chỗ để review cấp repo trong `CLAUDE.md` | orchestrator |
 | ❓1 | Lần CI xanh đầu tiên của `api-smoke` local + đo thời gian PR: cần mở PR | orchestrator |

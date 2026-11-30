@@ -1,10 +1,12 @@
 // Documentation-consistency checker: catches defects that can be found mechanically, so an agent runs it
 // BEFORE handing work to the qa-reviewer (a manual review costs 150-350k tokens).
-// Usage: npm run check:docs [-- <feature>]   (default: every folder in qa-runs/)
+// Usage: npm run check:docs [-- <feature> | --repo]   (default: every folder in qa-runs/ + repo-level docs)
+//   --repo: only repo-level docs (README.md, CLAUDE.md, docs/**, reviews/**, .claude/**): checks 1, 2, 8, 9, 10
 // Inputs: qa-runs/<feature>/**, tests/specs/<feature>.spec.ts, tests/repro/<feature>.repro.ts (optional), tests/data/bugs.ts
 // Checks (each prints ✅ / ❌ ERROR / ⚠️ WARN with file:line, exit code 1 if any ERROR):
 //   1 line endings (CRLF)   2 relative markdown links   3 CSV column count   4 TC ids csv <-> spec
 //   5 AC traceability      6 BUG ids across files       7 bug status parse (same rule as build-rtm)   8 privacy
+//   9 cut table rows (ai-log #22: an escaped newline written as a real one splits a row)   10 forbidden word
 // Shares the parsing rules of build-rtm.mjs (first sentence of notes, defects.md summary row, AC regex).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,9 +14,15 @@ import path from 'node:path';
 const root = path.resolve('qa-runs');
 const MAX_SHOWN = 15; // lines printed per check (the rest is counted)
 
-const features = process.argv[2]
-  ? [process.argv[2]]
-  : fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const arg = process.argv[2];
+const repoOnly = arg === '--repo';
+const features = repoOnly
+  ? []
+  : arg
+    ? [arg]
+    : fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+// Repo-level docs are checked when no feature is given (or with --repo), not when one feature is asked for.
+const withRepo = repoOnly || !arg;
 
 let totalErrors = 0;
 let totalWarns = 0;
@@ -28,6 +36,7 @@ function main() {
     }
     checkFeature(feature);
   }
+  if (withRepo) checkRepo();
   console.log(`\nTổng: ${totalErrors} ERROR, ${totalWarns} WARN (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   process.exit(totalErrors ? 1 : 0);
 }
@@ -46,8 +55,7 @@ function checkFeature(feature) {
     files: walk(dir),
   };
   ctx.spec = ctx.specPath ? fs.readFileSync(ctx.specPath, 'utf8') : '';
-  console.log(`\n=== ${feature} ===`);
-  const checks = [
+  runChecks(feature, ctx, [
     ['1. Line endings (không có CRLF)', checkLineEndings],
     ['2. Link tương đối trong .md', checkLinks],
     ['3. Số cột CSV', checkCsvColumns],
@@ -56,7 +64,28 @@ function checkFeature(feature) {
     ['6. BUG id đồng bộ giữa các file', checkBugIds],
     ['7. Trạng thái bug đọc được từ defects.md', checkBugStatus],
     ['8. Riêng tư (đường dẫn, e-mail, token)', checkPrivacy],
-  ];
+    ['9. Dòng bảng Markdown bị cắt', checkTableRows],
+    ['10. Từ cấm', checkForbidden],
+  ]);
+}
+
+// Repo-level docs, not tied to a feature: README, CLAUDE.md, docs/, reviews/, agent rules (.claude/)
+function checkRepo() {
+  const rel = (p) => path.relative(process.cwd(), p).replace(/\\/g, '/');
+  const dirs = ['docs', 'reviews', '.claude'].filter((d) => fs.existsSync(d)).map((d) => path.resolve(d));
+  const files = [...['README.md', 'CLAUDE.md'].filter((x) => fs.existsSync(x)).map((x) => path.resolve(x)), ...dirs.flatMap(walk)];
+  const ctx = { feature: 'repo', rel, files, specPath: null, reproPath: null, spec: '' };
+  runChecks('repo (README, CLAUDE.md, docs/, reviews/, .claude/)', ctx, [
+    ['1. Line endings (không có CRLF)', checkLineEndings],
+    ['2. Link tương đối trong .md', checkLinks],
+    ['8. Riêng tư (đường dẫn, e-mail, token)', checkPrivacy],
+    ['9. Dòng bảng Markdown bị cắt', checkTableRows],
+    ['10. Từ cấm', checkForbidden],
+  ]);
+}
+
+function runChecks(feature, ctx, checks) {
+  console.log(`\n=== ${feature} ===`);
   let errors = 0;
   let warns = 0;
   for (const [name, fn] of checks) {
@@ -269,6 +298,43 @@ function checkBugStatus(c) {
   const missing = ids.filter((id) => !status[id]);
   console.log(`   ℹ️ ${ids.length - missing.length}/${ids.length} bug đọc được trạng thái`);
   return missing.length ? [err(c.rel(defFile), `${ids.length - missing.length}/${ids.length} bug có trạng thái; thiếu: ${missing.join(', ')}`)] : [];
+}
+
+// ---------- 9. cut table rows ----------
+// A non-empty line right after a table row that does not start with "|" is either a row cut in two (an escaped
+// newline written as a real one, ai-log #19 / #22) or text glued to the table without a blank line (GitHub then
+// renders it inside the table).
+function checkTableRows(c) {
+  const out = [];
+  const isRow = (s) => /^\s*\|/.test(s);
+  const isFence = (s) => /^\s*(```|~~~)/.test(s);
+  for (const f of c.files.filter((x) => ext(x) === '.md')) {
+    const lines = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').split('\n');
+    let fence = false;
+    lines.forEach((ln, i) => {
+      if (isFence(ln)) fence = !fence;
+      if (fence || i === 0 || isFence(ln)) return;
+      if (isRow(lines[i - 1]) && ln.trim() && !isRow(ln)) {
+        out.push(err(`${c.rel(f)}:${i + 1}`, `dòng ngay sau dòng bảng không bắt đầu bằng "|": dòng bảng bị cắt, hoặc thiếu dòng trống sau bảng (${ln.trim().slice(0, 50)})`));
+      }
+    });
+  }
+  return out;
+}
+
+// ---------- 10. forbidden word ----------
+// The Q&A section of every lesson is "Câu hỏi liên quan"; the old word is banned in the repo. Built from code points
+// so this file does not contain the word itself.
+function checkForbidden(c) {
+  const out = [];
+  const word = 'ph' + String.fromCodePoint(0x1ecf) + 'ng v' + String.fromCodePoint(0x1ea5) + 'n';
+  const files = [...c.files.filter((f) => ['.md', '.csv', '.html'].includes(ext(f))), c.specPath, c.reproPath].filter(Boolean);
+  for (const f of files) {
+    fs.readFileSync(f, 'utf8').split('\n').forEach((ln, i) => {
+      if (ln.toLowerCase().includes(word)) out.push(err(`${c.rel(f)}:${i + 1}`, 'từ cấm: dùng "Câu hỏi liên quan" hoặc bỏ'));
+    });
+  }
+  return out;
 }
 
 // ---------- 8. privacy ----------
