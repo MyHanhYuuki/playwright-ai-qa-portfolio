@@ -132,6 +132,15 @@ for (const t of tests.filter((x) => x.expected_status === 'failed' && x.error_de
   const hit = t.error_details.find((e) => SCRIPT_ERROR.test(e));
   console.warn(`⚠️  ${t.tc_id}: test bug đã biết nhưng có lỗi giống lỗi code test (${hit.split('\n')[0]} → ${hit.match(SCRIPT_ERROR)[0]}). Phân loại script-issue, đừng tính là bug.`);
 }
+// Old web tests without a hard gate (docs/audit-test-fail-l18.md): an assertion of the part that is CORRECT today
+// ("dự kiến đúng", "dương tính", "Điều kiện trước" in its name) failing inside a test.fail() test is a REGRESSION
+// hidden as the known bug. Match the FIRST line only (= assertion name); the code frame below quotes nearby lines
+// and gave a false hit on SD-103 TC-052. Checked on every saved run: 0 hits today.
+const MASKED_CORRECT = /dự kiến đúng|dương tính|Điều kiện trước/;
+for (const t of tests.filter((x) => x.expected_status === 'failed')) {
+  const hit = t.error_details.find((e) => MASKED_CORRECT.test(e.split('\n')[0]));
+  if (hit) console.warn(`⚠️  ${t.tc_id}: phần ĐANG ĐÚNG bị lỗi trong test bug đã biết (${hit.split('\n')[0]}). test.fail() che lỗi này: xem như regression mới, đừng tính là bug đã biết.`);
+}
 for (const t of teardown) console.log(`api-teardown (${t.status}): ${t.annotations.map((a) => a.description).join(' | ')}`);
 console.log(`\nKết quả: ${out.replace(/\\/g, '/')} · ${s.total} test · Passed theo TC ${s.passed - s.expected_fail} · Failed theo TC ${s.failed + s.expected_fail} (bug đã biết ${s.expected_fail}) · flaky ${s.flaky} · skipped ${s.skipped}`);
 // API: rebuild the evidence index (README) from the evidence just written (review C1)
