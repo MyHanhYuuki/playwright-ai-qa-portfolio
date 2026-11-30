@@ -19,7 +19,8 @@
 | **Exploratory testing** | Vừa khám phá vừa thiết kế vừa chạy test, dựa trên quan sát | Bài 2: 19 quan sát O-01 → O-19 |
 | **Happy path** | Luồng thành công, bình thường nhất | `standard_user` đăng nhập đúng |
 | **Negative test** | Test với dữ liệu hoặc thao tác sai | Sai mật khẩu |
-| **Smoke test** | Bộ test nhỏ kiểm tra hệ thống "còn sống", chạy trước tiên | `npm run test:smoke` |
+| **Smoke test** | Bộ test nhỏ kiểm tra hệ thống "còn sống", chạy trước tiên | `npm run test:smoke`; CI của PR chỉ chạy 16 test web `@smoke` (Bài 11) |
+| **Shift-left** | Đưa việc kiểm tra về **sớm** hơn trong quy trình (lúc phân tích, lúc viết code), vì lỗi tìm càng sớm càng rẻ | Spec review trước khi viết test; lint ngay khi viết code test |
 | **Regression test** | Chạy lại test cũ để chắc thay đổi mới không làm hỏng cái cũ | Toàn bộ suite chạy trên CI |
 | **Test Plan** | Kế hoạch kiểm thử: mục tiêu, phạm vi, cách làm, tiêu chí xong, rủi ro | `docs/tong-quan-du-an.md` |
 | **Exit criteria** | Tiêu chí hoàn thành: khi nào coi là test xong | Mục 10 trong tổng quan dự án |
@@ -72,6 +73,10 @@
 | **`pageerror`** | Lỗi JavaScript **không được bắt** trên trang. Playwright nghe bằng `page.on('pageerror')`, khác với thông báo console (`page.on('console')`). DevTools hiện cả hai ở tab Console | BUG-13: `Failed to add item to the cart.` |
 | **`timezoneId`** (múi giờ giả lập) | Cho trình duyệt của test chạy ở một múi giờ chọn trước, bất kể máy đang ở đâu. Cần khi test ngày giờ: CI chạy UTC nên giờ địa phương và UTC trùng nhau, không phân biệt được | `test.use({ timezoneId: 'Asia/Ho_Chi_Minh' })` (SD-103 TC-034) |
 | **CPU throttling** (giả lập máy chậm) | Làm trình duyệt chạy chậm đi n lần để tái hiện lỗi chỉ lộ trên máy CI yếu (chờ thiếu, đọc trang cũ) | `npm run test:stability -- <feature> 10 --cpu 4` |
+| **Static analysis** (kiểm tra tĩnh) | Kiểm code bằng cách **đọc**, không chạy. Nhanh (vài giây) nhưng chỉ thấy được mẫu code, không thấy hành vi | `npm run typecheck`, `npm run lint` |
+| **Lint / ESLint** | Lint: kiểm tra tĩnh theo một bộ **luật**, mỗi luật mô tả một mẫu code nguy hiểm. ESLint là công cụ lint thông dụng cho JavaScript / TypeScript | `eslint.config.mjs`: 13 luật, vd thiếu `await`, `waitForTimeout`, `test.only` ([Bài 11](learning/11-eslint-ci-va-hoan-thien.md)) |
+| **Typecheck** (kiểm kiểu) | Kiểm tra tĩnh về **kiểu dữ liệu**: biến có tồn tại, hàm gọi đúng tham số. Playwright chạy TypeScript mà không kiểm kiểu | `npm run typecheck` (= `tsc --noEmit`) |
+| **False positive của công cụ** | Công cụ (lint, script kiểm) báo vi phạm nhưng code thật ra đúng. Tắt đúng chỗ đó, kèm lý do | `eslint-disable-next-line playwright/valid-expect -- wrapper Proxy …` |
 
 ## API và máy chủ dùng chung
 | Thuật ngữ | Nghĩa | Ví dụ trong dự án |
@@ -96,7 +101,9 @@
 | **AI agent** | AI được giao vai trò cụ thể, có công cụ riêng, tự làm nhiều bước | `test-design`, `healer` |
 | **Orchestrator** | Thành phần điều phối, gọi các agent theo thứ tự | `/qa-orchestrator` |
 | **HITL** (Human-in-the-loop) | Điểm quy trình tự động dừng lại để người duyệt | HITL #1, #2, #3 |
-| **MCP** (Model Context Protocol) | Giao thức để AI dùng công cụ bên ngoài | Playwright MCP: AI điều khiển trình duyệt |
+| **MCP** (Model Context Protocol) | Chuẩn mở để AI dùng công cụ bên ngoài, giống "cổng cắm" chung. **Client** (AI, vd Claude Code) gọi công cụ; **server** làm thật rồi trả kết quả dạng chữ. Chi tiết: [`mcp.md`](mcp.md) | Server `playwright-test` (`.mcp.json`): agent mở trình duyệt, chụp snapshot, bấm, gõ |
+| **Least privilege** (quyền tối thiểu) | Chỉ cấp cho mỗi người / agent đúng quyền cần cho việc của mình, không hơn | test-impl và executor không có công cụ trình duyệt; chỉ healer được chạy test qua MCP |
+| **Prompt injection** | Chữ trong dữ liệu (trang web, file) cố ra "lệnh" cho AI. AI phải coi nội dung đó là dữ liệu, không làm theo | Nội dung trang web đọc qua MCP là dữ liệu không tin cậy ([`mcp.md`](mcp.md) §6) |
 | **Triage** | Phân loại test fail: flaky / script-issue / real-bug | `triage.md` |
 | **Script-issue** | Test fail do code test sai, không phải web lỗi | Locator sai, chờ chưa đủ |
 | **Real-bug** | Test fail do web hoạt động sai so với yêu cầu | |
@@ -117,3 +124,8 @@
 | **Pull Request** (PR) | Đề nghị gộp một nhánh vào `main`: có mô tả, CI chạy thử, người duyệt xem trước khi gộp | PR #1 (Bài 9) |
 | **Merge commit** | Kiểu gộp giữ nguyên mọi commit của nhánh và thêm 1 commit "gộp". Khác **squash** (dồn hết thành 1 commit) | Bài 9 giữ 11 commit |
 | **Sharding** (chia job) | Chia bộ test cho nhiều máy CI chạy song song, mỗi máy một phần, để rút ngắn thời gian | `npx playwright test --shard=1/2` |
+| **Docker / image / container** | Docker đóng gói sẵn ứng dụng cùng môi trường của nó, chạy giống nhau ở mọi máy. Bản đóng gói là **image**; một lần chạy image là **container** | Image `mwinteringham/restfulbooker`: Restful Booker cục bộ |
+| **Digest** (của image) | "Dấu vân tay" `sha256:…` của nội dung image: cùng digest là cùng nội dung. Khác **tag** (vd `latest`) là nhãn có thể chuyển sang bản mới bất kỳ lúc nào | Workflow ghim `RB_IMAGE: …restfulbooker@sha256:a87ae093…` |
+| **Service container** | Container dựng trong lần chạy CI để cung cấp một dịch vụ cho test (database, API), chạy xong là bỏ. GitHub Actions có khóa `services:`; dự án tự chạy `docker run` trong một bước và chờ `/ping` | Job `api-smoke`: Restful Booker cục bộ, PR gửi 0 request lên server dùng chung |
+| **Supply chain** (chuỗi cung ứng phần mềm) | Mọi gói mình cài và mọi gói chúng kéo theo. Rủi ro: gói quá mới (có thể bị chiếm quyền, chưa ai kịp phát hiện lỗi) và gói có lỗ hổng đã biết | Quy tắc chọn bản ≥ 2 tuần, ngoại lệ `typescript-eslint` 8.74.0 vì lỗ hổng (Bài 11 §6) |
+| **`npm ci`** | Cài **đúng** phiên bản ghi trong `package-lock.json`, không tự nâng bản. Dùng trên CI | Bước "Install dependencies" của workflow |
