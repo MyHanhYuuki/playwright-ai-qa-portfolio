@@ -265,7 +265,7 @@ const softExpect = ((actual: unknown, message?: unknown) => {
       get: (_t, key) => (typeof key === 'string' ? chain([...path, key]) : undefined),
       apply: (_t, _self, args) => {
         const run = () => {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          // eslint-disable-next-line playwright/valid-expect -- wrapper Proxy: matcher được gọi ở dòng dưới (parent[...](...args))
           let parent: any = expect.soft(actual, message as string);
           for (const k of path.slice(0, -1)) parent = parent[k];
           return parent[path[path.length - 1]](...args);

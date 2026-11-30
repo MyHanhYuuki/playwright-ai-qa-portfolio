@@ -470,6 +470,7 @@ test.describe('Chung: nhiều màn hình (tài khoản, giỏ, menu, kiểm soá
     await detail.openCart();
     await evidence.shot('Giá ở giỏ', { highlight: cart.line(backpack).getByTestId('inventory-item-price'), note: `Mong đợi: $29.99, bằng giá ở danh sách (danh sách hiện ${listPrice})` });
     await expect.soft(cart.line(backpack).getByTestId('inventory-item-price'), 'giá ở giỏ').toHaveText(priceText(backpack));
+    // eslint-disable-next-line playwright/prefer-web-first-assertions -- giá đọc lúc danh sách còn trên màn hình, đã chuyển trang nên không dùng toHaveText được
     expect.soft(listPrice, 'giá ở danh sách = giá ở chi tiết, giỏ').toBe(priceText(backpack));
   });
 

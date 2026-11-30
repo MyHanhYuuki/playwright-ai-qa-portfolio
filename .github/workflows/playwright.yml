@@ -5,6 +5,12 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:        # allow manual runs from the Actions tab (web job + full API job)
+    inputs:
+      rb_target:
+        description: 'Restful Booker cho job api-full: public (máy chủ công khai) hoặc local (Docker trong runner, không tải máy chủ chung)'
+        type: choice
+        options: [public, local]
+        default: public
   schedule:
     # Weekly full API run (HITL #2 item 11). Monday 03:20 UTC: odd minute, off the busy hours. It only STARTS
     # outside the x0:50 → x1:30 UTC reset window; after npm ci a long run may cross a reset (minute x1),
@@ -16,6 +22,12 @@ concurrency:
   # event_name in the group: a push to main must not cancel a running api-full (schedule / manual), review D1
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
+
+env:
+  # Restful Booker local (Bài 11): official image of the author, pinned by digest (tag `latest` is the only tag,
+  # pinning keeps runs reproducible). Port 3001 = default of the app; /ping answers 201 when ready.
+  RB_IMAGE: mwinteringham/restfulbooker@sha256:a87ae093264caf64cad2557256921cbdb1fec466d6356b5e140e3f060b904f04
+  RB_LOCAL_URL: http://localhost:3001
 
 jobs:
   # ---------------- Web (SauceDemo): project chromium only ----------------
@@ -57,8 +69,17 @@ jobs:
     - name: Type check
       run: npm run typecheck
 
-    # Web project only: API specs (*-api.spec.ts) run in the api jobs below, never on every push / PR
-    - name: Run Playwright tests
+    # ESLint (eslint.config.mjs): missing await, hard waits, force, networkidle, skipped / focused tests
+    - name: Lint
+      run: npm run lint
+
+    # Web project only: API specs (*-api.spec.ts) run in the api jobs below, never on every push / PR.
+    # PR: @smoke only (fast feedback, target "PR < 3 phút", tong-quan §10). Push to main / manual: the full web suite.
+    - name: Run Playwright tests (PR, smoke only)
+      if: github.event_name == 'pull_request'
+      run: npx playwright test --project=chromium --grep @smoke
+    - name: Run Playwright tests (full)
+      if: github.event_name != 'pull_request'
       run: npx playwright test --project=chromium
 
     - uses: actions/upload-artifact@v7
@@ -68,7 +89,7 @@ jobs:
         path: playwright-report/
         retention-days: 30
 
-  # ---------------- API (Restful Booker, public shared server) ----------------
+  # ---------------- API (Restful Booker: public shared server, or LOCAL Docker container) ----------------
   # Credentials: GitHub Secrets RB_ADMIN_USERNAME / RB_ADMIN_PASSWORD, base URL: repository variable RB_BASE_URL.
   # An unset secret / variable expands to an EMPTY string; tests/data/users.ts and tests/data/restful-booker.ts read
   # them with `||`, so empty falls back to the public defaults of the API documentation (same for PRs from forks).
@@ -79,9 +100,11 @@ jobs:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
-      RB_ADMIN_USERNAME: ${{ secrets.RB_ADMIN_USERNAME }}
-      RB_ADMIN_PASSWORD: ${{ secrets.RB_ADMIN_PASSWORD }}
-      RB_BASE_URL: ${{ vars.RB_BASE_URL }}
+      # rb_target is empty on the weekly schedule → public server. local → container below, default
+      # credentials of the image (empty → fallback in tests/data), never the secrets.
+      RB_ADMIN_USERNAME: ${{ inputs.rb_target != 'local' && secrets.RB_ADMIN_USERNAME || '' }}
+      RB_ADMIN_PASSWORD: ${{ inputs.rb_target != 'local' && secrets.RB_ADMIN_PASSWORD || '' }}
+      RB_BASE_URL: ${{ inputs.rb_target == 'local' && 'http://localhost:3001' || vars.RB_BASE_URL }}
     steps:
     - uses: actions/checkout@v7
     - uses: actions/setup-node@v7
@@ -92,6 +115,12 @@ jobs:
       run: npm ci
     - name: Type check
       run: npm run typecheck
+    - name: Start Restful Booker locally (Docker)
+      if: inputs.rb_target == 'local'
+      run: |
+        docker run -d --name restful-booker -e PORT=3001 -p 3001:3001 "$RB_IMAGE"
+        for i in $(seq 1 60); do curl -sf -o /dev/null "$RB_LOCAL_URL/ping" && { echo "ready after $((i*2))s"; exit 0; }; sleep 2; done
+        docker logs restful-booker; exit 1
     - name: Run API tests (project api, once)
       run: npx playwright test --project=api
     - uses: actions/upload-artifact@v7
@@ -102,15 +131,15 @@ jobs:
         retention-days: 30
 
   api-smoke:
-    # PRs: API @smoke only, NON-blocking (public server may be down / reset): a red result is a warning to read
+    # PRs: API @smoke only, against Restful Booker LOCAL (Docker in the runner, Bài 11): 0 request to the public
+    # shared server, no reset window, no outage → a failure is a real red (before: public server, continue-on-error).
+    # Not a REQUIRED check until branch protection on main lists it. Keep localhost:3001 in sync with RB_LOCAL_URL
+    # (top-level env) and api-full's RB_BASE_URL expression.
     if: github.event_name == 'pull_request'
-    continue-on-error: true
     timeout-minutes: 10
     runs-on: ubuntu-latest
     env:
-      RB_ADMIN_USERNAME: ${{ secrets.RB_ADMIN_USERNAME }}
-      RB_ADMIN_PASSWORD: ${{ secrets.RB_ADMIN_PASSWORD }}
-      RB_BASE_URL: ${{ vars.RB_BASE_URL }}
+      RB_BASE_URL: http://localhost:3001
     steps:
     - uses: actions/checkout@v7
     - uses: actions/setup-node@v7
@@ -119,6 +148,11 @@ jobs:
         cache: npm
     - name: Install dependencies
       run: npm ci
+    - name: Start Restful Booker locally (Docker)
+      run: |
+        docker run -d --name restful-booker -e PORT=3001 -p 3001:3001 "$RB_IMAGE"
+        for i in $(seq 1 60); do curl -sf -o /dev/null "$RB_LOCAL_URL/ping" && { echo "ready after $((i*2))s"; exit 0; }; sleep 2; done
+        docker logs restful-booker; exit 1
     - name: Run API smoke tests
       run: npx playwright test --project=api --grep @smoke
     - uses: actions/upload-artifact@v7
