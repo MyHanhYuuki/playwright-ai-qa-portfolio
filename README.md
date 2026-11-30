@@ -198,7 +198,7 @@ Step-by-step notes written while building this project with an AI agent:
 - [x] Lessons 1–10: project setup, AI agent pipeline, 3 SauceDemo features, 2 Restful Booker API features (lesson 6 healer: no broken test to heal)
 - [x] Lesson 11: this README + [test summary report](docs/test-summary-report.md)
 - [x] Lesson 11: local Restful Booker (Docker) in CI, fast PR smoke job + ESLint (PR #4: whole CI run 65 s, web smoke 16/16, API smoke on the local container 11/11)
-- [x] Lesson 11: [audit of older `test.fail()` uses](docs/audit-test-fail-l18.md) against the hard-gate pattern (41 uses: 9 safe, 10 at risk, 22 high risk; currently 0 masked errors, fixes for the top 10 in backlog)
+- [x] Lesson 11: [audit of older `test.fail()` uses](docs/audit-test-fail-l18.md) against the hard-gate pattern (41 uses: 9 safe, 10 at risk, 22 high risk; currently 0 masked errors, top 3 fixed on 2026-11-30 with a shared gate helper and mutation-checked, 7 in backlog)
 - [x] Lesson 11: [lesson notes](docs/learning/11-eslint-ci-va-hoan-thien.md), [test plan & kickoff](docs/ke-hoach-kiem-thu.md), [MCP doc](docs/mcp.md), tools inventory ([overview §4](docs/tong-quan-du-an.md))
 - [ ] Optional: publish the HTML report on GitHub Pages (not done)
 - [ ] The Internet (herokuapp): planned

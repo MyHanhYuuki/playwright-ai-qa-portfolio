@@ -184,7 +184,7 @@ Quy tắc giao tiếp (chi tiết: [qa-orchestrator.md](../.claude/commands/qa-o
 | Máy chủ API công khai không ổn định (đặt lại dữ liệu, ngủ, 503, người khác sửa dữ liệu) | Dữ liệu riêng mỗi lần chạy, kiểm đặt lại bằng 3 dấu hiệu, `retries: 0`, smoke của PR chạy trên Docker cục bộ |
 | Bản Docker cục bộ khác bản công khai | Chưa đối chiếu; bug tìm trên bản công khai cần xác nhận lại trên bản cục bộ trước khi kết luận; `api-full` hằng tuần vẫn chạy trên bản công khai |
 | Phụ thuộc gói (chuỗi cung ứng phần mềm) | Lockfile + `npm ci`; chọn bản đã phát hành ít nhất 2 tuần, ngoại lệ ghi lý do ([ai-log](ai-log.md) #23); GitHub Actions dùng tag chính, chưa ghim SHA |
-| `test.fail()` che lỗi của chính code test | Typecheck + lint; cảnh báo trong `test:run`; mẫu 5 bước; [rà soát 41 lời gọi](audit-test-fail-l18.md), sửa top 10 nằm ở backlog (chưa làm) |
+| `test.fail()` che lỗi của chính code test | Typecheck + lint; cảnh báo trong `test:run`; mẫu 5 bước; [rà soát 41 lời gọi](audit-test-fail-l18.md), top 3 đã sửa (2026-11-30, `gateThenFail`), 7 mục còn lại ở backlog |
 | PR chỉ chạy smoke: lỗi ở test ngoài smoke chỉ lộ sau khi gộp | Lint + typecheck phủ mọi file test trên PR; bộ web đủ chạy trên `main`; có thể chạy tay `workflow_dispatch` trên nhánh trước khi gộp PR lớn |
 
 ## 12. Câu hỏi mở và giả định

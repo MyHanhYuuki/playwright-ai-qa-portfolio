@@ -18,6 +18,7 @@ import { CartPage } from '../pages/CartPage';
 import { users } from '../data/users';
 import { MSG, MSG_SHOP } from '../data/messages';
 import type { Evidence } from '../utils/evidence';
+import { CORRECT, gateThenFail } from '../utils/known-bug';
 import { TOLERANCE_PX, ready, box, expectNear, expectHeaderLike } from '../utils/layout';
 import { products, allProducts, sortOrders, sortLabels, priceText, type Product } from '../data/products';
 
@@ -506,18 +507,20 @@ test.describe('Chung: nhiều màn hình (tài khoản, giỏ, menu, kiểm soá
   });
 
   test('TC-018 problem_user: thêm và bỏ được cả 6 sản phẩm ở danh sách và chi tiết', { tag: ['@AC-3', '@AC-4', '@AC-5', '@list', '@detail', '@BUG-10'] }, async ({ loginAs, productDetailPage: detail, evidence }) => {
-    test.fail(true, 'BUG-10: problem_user không thêm / bỏ được 3 sản phẩm');
+    // L18: test.fail() only at the END, after the gate on the half that works today (gateThenFail)
     test.setTimeout(120_000);
     await checkAddRemoveAllProducts(await loginAs(users.problem), detail, evidence);
+    gateThenFail('BUG-10: problem_user không thêm / bỏ được 3 sản phẩm');
   });
 
   test('TC-019 error_user: thêm và bỏ được cả 6 sản phẩm ở danh sách và chi tiết', { tag: ['@AC-3', '@AC-4', '@AC-5', '@list', '@detail', '@BUG-13'] }, async ({ page, loginAs, productDetailPage: detail, evidence }) => {
-    test.fail(true, 'BUG-13: error_user không thêm / bỏ được 3 sản phẩm');
+    // L18: test.fail() only at the END, after the gate on the half that works today (gateThenFail)
     test.setTimeout(120_000);
     // Evidence only (not a fail condition): the app throws MSG-05 / MSG-06 as an uncaught JS error, not a console message
     const msgId = (m: string) => (m === MSG_SHOP.addFailed ? 'MSG-05' : m === MSG_SHOP.removeFailed ? 'MSG-06' : 'khác');
     page.on('pageerror', (e) => test.info().annotations.push({ type: `pageerror (${msgId(e.message)})`, description: e.message }));
     await checkAddRemoveAllProducts(await loginAs(users.error), detail, evidence);
+    gateThenFail('BUG-13: error_user không thêm / bỏ được 3 sản phẩm');
   });
 
   test('TC-031 problem_user: các thao tác không lỗi vẫn đúng (giá, bố cục, trang giỏ)', { tag: ['@AC-1', '@AC-6', '@list', '@cart'] }, async ({ page, loginAs, otherSession, cartPage: cart, evidence }) => {
@@ -863,40 +866,47 @@ async function checkAddRemoveAllProducts(inv: InventoryPage, detail: ProductDeta
   const shotIfWrong = async (ok: boolean, name: string, highlight: Locator[], note: string) => {
     if (!ok) await evidence.shot(name, { highlight, note });
   };
+  // BUG-10 / BUG-13 (known-issues): Add has no effect for Bolt T-Shirt, Fleece Jacket, Red T-Shirt; Remove has no effect
+  // for Backpack, Bike Light, Onesie (list and detail). Every other assertion works today: named CORRECT for the L18 gate.
+  const bugAdd = new Set<number>([boltTShirt.id, products.fleeceJacket.id, redTShirt.id]);
+  const bugRemove = new Set<number>([backpack.id, bikeLight.id, onesie.id]);
+  const mark = (isBug: boolean) => (isBug ? '' : ` ${CORRECT}`);
   for (const p of allProducts) {
+    const add = mark(bugAdd.has(p.id));
+    const remove = mark(bugRemove.has(p.id));
     // Danh sách: Add (giỏ trống)
     await inv.setCartStorage('[]');
     await inv.goto();
-    await expect.soft(inv.addButton(p), `Danh sách, Add ${p.name}: có nút Add to cart`).toBeVisible(QUICK);
+    await expect.soft(inv.addButton(p), `Danh sách, Add ${p.name}: có nút Add to cart ${CORRECT}`).toBeVisible();
     if (await inv.addButton(p).isVisible()) await inv.addButton(p).click();
-    await expect.soft(inv.cartButton(p), `Danh sách, Add ${p.name}: nút`).toHaveText('Remove', QUICK);
-    await expect.soft(inv.cartBadge, `Danh sách, Add ${p.name}: số giỏ`).toHaveText('1', QUICK);
+    await expect.soft(inv.cartButton(p), `Danh sách, Add ${p.name}: nút${add}`).toHaveText('Remove', QUICK);
+    await expect.soft(inv.cartBadge, `Danh sách, Add ${p.name}: số giỏ${add}`).toHaveText('1', QUICK);
     await shotIfWrong(await inv.cartBadge.isVisible(), `Danh sách, bấm Add ${p.name}`, [inv.cartButton(p), inv.cartLink], `Mong đợi: nút ${p.name} thành Remove, giỏ hiện 1`);
     // Danh sách: Remove (giỏ chỉ có sản phẩm này)
     await inv.setCartStorage(`[${p.id}]`);
     await inv.goto();
-    await expect.soft(inv.removeButton(p), `Danh sách, Remove ${p.name}: có nút Remove`).toBeVisible(QUICK);
+    await expect.soft(inv.removeButton(p), `Danh sách, Remove ${p.name}: có nút Remove ${CORRECT}`).toBeVisible();
     if (await inv.removeButton(p).isVisible()) await inv.removeButton(p).click();
-    await expect.soft(inv.cartButton(p), `Danh sách, Remove ${p.name}: nút`).toHaveText('Add to cart', QUICK);
-    await expect.soft(inv.cartBadge, `Danh sách, Remove ${p.name}: số giỏ`).toBeHidden(QUICK);
+    await expect.soft(inv.cartButton(p), `Danh sách, Remove ${p.name}: nút${remove}`).toHaveText('Add to cart', QUICK);
+    await expect.soft(inv.cartBadge, `Danh sách, Remove ${p.name}: số giỏ${remove}`).toBeHidden(QUICK);
     await shotIfWrong(!(await inv.cartBadge.isVisible()), `Danh sách, bấm Remove ${p.name}`, [inv.cartButton(p), inv.cartLink], `Mong đợi: nút ${p.name} về Add to cart, giỏ không còn số`);
     // Chi tiết: Add (giỏ trống)
     await inv.setCartStorage('[]');
     await detail.goto(p.id);
     await expect(detail.backButton).toBeVisible();
-    await expect.soft(detail.addButton, `Chi tiết, Add ${p.name}: có nút Add to cart`).toBeVisible(QUICK);
+    await expect.soft(detail.addButton, `Chi tiết, Add ${p.name}: có nút Add to cart ${CORRECT}`).toBeVisible();
     if (await detail.addButton.isVisible()) await detail.addButton.click();
-    await expect.soft(detail.removeButton, `Chi tiết, Add ${p.name}: nút`).toBeVisible(QUICK);
-    await expect.soft(detail.cartBadge, `Chi tiết, Add ${p.name}: số giỏ`).toHaveText('1', QUICK);
+    await expect.soft(detail.removeButton, `Chi tiết, Add ${p.name}: nút${add}`).toBeVisible(QUICK);
+    await expect.soft(detail.cartBadge, `Chi tiết, Add ${p.name}: số giỏ${add}`).toHaveText('1', QUICK);
     await shotIfWrong(await detail.cartBadge.isVisible(), `Chi tiết, bấm Add ${p.name}`, [detail.addButton, detail.removeButton, detail.cartLink], 'Mong đợi: nút thành Remove, giỏ hiện 1');
     // Chi tiết: Remove (giỏ chỉ có sản phẩm này)
     await inv.setCartStorage(`[${p.id}]`);
     await detail.goto(p.id);
     await expect(detail.backButton).toBeVisible();
-    await expect.soft(detail.removeButton, `Chi tiết, Remove ${p.name}: có nút Remove`).toBeVisible(QUICK);
+    await expect.soft(detail.removeButton, `Chi tiết, Remove ${p.name}: có nút Remove ${CORRECT}`).toBeVisible();
     if (await detail.removeButton.isVisible()) await detail.removeButton.click();
-    await expect.soft(detail.addButton, `Chi tiết, Remove ${p.name}: nút`).toBeVisible(QUICK);
-    await expect.soft(detail.cartBadge, `Chi tiết, Remove ${p.name}: số giỏ`).toBeHidden(QUICK);
+    await expect.soft(detail.addButton, `Chi tiết, Remove ${p.name}: nút${remove}`).toBeVisible(QUICK);
+    await expect.soft(detail.cartBadge, `Chi tiết, Remove ${p.name}: số giỏ${remove}`).toBeHidden(QUICK);
     await shotIfWrong(!(await detail.cartBadge.isVisible()), `Chi tiết, bấm Remove ${p.name}`, [detail.addButton, detail.removeButton, detail.cartLink], 'Mong đợi: nút về Add to cart, giỏ không còn số');
   }
 }

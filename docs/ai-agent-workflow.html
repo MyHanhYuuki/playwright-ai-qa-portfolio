@@ -159,7 +159,7 @@ var N=[
 {id:"script-gen",type:"agent",x:200,y:535,w:320,h:44,t1:"[3] script-gen",t2:"viết code test + Playwright MCP",title:"[3] script-gen",
  desc:"Viết code test Playwright. Mở web thật để kiểm tra locator rồi mới viết code.",
  inp:["test-cases.csv"],out:["tests/pages/*.ts (Page Object)","tests/specs/*.spec.ts"],
- rules:["Dùng Playwright MCP để xác nhận locator trên trình duyệt thật","Giao khi: --list khớp số TC tự động hóa, npm run typecheck + npm run lint 0 error","Không chạy test (việc của executor)"],rel:["hitl2","a3","mcp","orch"]},
+ rules:["Dùng Playwright MCP để xác nhận locator trên trình duyệt thật","Giao khi: --list khớp số TC tự động hóa, npm run typecheck + npm run lint 0 error","Bug đã biết có phần đang đúng: cổng gateThenFail trước test.fail() (L18)","Không chạy test (việc của executor)"],rel:["hitl2","a3","mcp","orch"]},
 {id:"a3",type:"artifact",x:200,y:610,w:320,h:44,t1:"tests/pages/*.ts",t2:"tests/specs/*.spec.ts",title:"Code test",
  desc:"Page Object và spec, dùng chung cả dự án trong thư mục tests/. qa-reviewer soát trước khi chạy.",
  inp:["Từ [3] script-gen"],out:["Chạy bởi [4] executor"],rules:["Thư mục tests/: pages, specs, api, data, fixtures, utils, repro"],rel:["script-gen","reviewer","executor"]},

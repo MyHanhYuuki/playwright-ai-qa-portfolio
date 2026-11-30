@@ -34,6 +34,7 @@ import {
 import { readReceipt, inOrder, productLines } from '../utils/pdf';
 import { ready, expectSamePlace, expectHeaderLike } from '../utils/layout';
 import type { Evidence } from '../utils/evidence';
+import { CORRECT, gateThenFail } from '../utils/known-bug';
 
 const { backpack, bikeLight, fleeceJacket, onesie } = products;
 /** Soft check of a UI state right after an action (bug variants). */
@@ -589,14 +590,15 @@ test.describe('Màn hình 2: Tổng quan (/checkout-step-two.html)', () => {
   });
 
   test('TC-020 Số tiền luôn dạng $x.xx (giỏ gây lỗi số thực, giỏ rỗng, mọi tài khoản)', { tag: ['@AC-4', '@overview', '@BUG-25'] }, async ({ page, loggedInPage: inv, cartPage: cart, infoPage: ip, overviewPage: ov, evidence }) => {
-    test.fail(true, 'BUG-25: Item total in số thực chưa làm tròn ($59.980000000000004), giỏ rỗng "$0"');
+    // L18: test.fail() only at the END, after the gate (gateThenFail). Correct today: Tax, Total, "đã quét đủ 120 giỏ";
+    // bug (BUG-25): Item total and the format check of the sweep.
     // HITL #2 decision 4: own timeout 180 s. Estimate: 120-cart sweep ~45 s + 10 variants (3 logins, one ~5 s; ~11 failing soft
     // checks × 2 s) ~40 s = ~85 s, +30 % ≈ 110 s (one local run: 80 s)
     test.setTimeout(180_000);
     const expectStrings = async (name: string, s: { item: string; tax: string; total: string }) => {
       await expect.soft(ov.subtotal, `${name}: Item total`).toHaveText(s.item, QUICK);
-      await expect.soft(ov.tax, `${name}: Tax`).toHaveText(s.tax, QUICK);
-      await expect.soft(ov.total, `${name}: Total`).toHaveText(s.total, QUICK);
+      await expect.soft(ov.tax, `${name}: Tax ${CORRECT}`).toHaveText(s.tax, QUICK);
+      await expect.soft(ov.total, `${name}: Total ${CORRECT}`).toHaveText(s.total, QUICK);
       await evidence.shot(name, { highlight: [ov.subtotal, ov.tax, ov.total], note: `Mong đợi: "${s.item}", "${s.tax}", "${s.total}"` });
     };
     const FORMAT = /^\$\d+\.\d{2}$/;
@@ -653,7 +655,7 @@ test.describe('Màn hình 2: Tổng quan (/checkout-step-two.html)', () => {
       return bad.length ? `[${ids.join(',')}] ${bad.map(([, t]) => t).join(' / ')}` : null;
     });
     await evidence.shot('Biến thể 10: kết thúc quét 120 giỏ', { highlight: [ov.subtotal, ov.tax, ov.total], note: `Đã quét ${n}/120 giỏ, ${wrong.length} giỏ sai định dạng $x.xx` });
-    expect.soft(n, 'Biến thể 10: đã quét đủ 120 giỏ (thiếu = script-issue, lesson L4)').toBe(120);
+    expect.soft(n, `Biến thể 10: đã quét đủ 120 giỏ ${CORRECT} (thiếu = script-issue, lesson L4)`).toBe(120);
     expect.soft(wrong, `Biến thể 10: giỏ sai định dạng (${wrong.length}):\n${wrong.join('\n')}`).toEqual([]);
     // Biến thể 11: problem_user [4,0,2], chỉ kiểm định dạng (giá trị gấp đôi là BUG-29, TC-026)
     await freshLogin(page, users.problem);
@@ -663,10 +665,11 @@ test.describe('Màn hình 2: Tổng quan (/checkout-step-two.html)', () => {
       note('blocked', 'Biến thể 11 problem_user: blocked: BUG-26 đã sửa');
     } else {
       for (const [what, l] of [['Item total', ov.subtotal], ['Tax', ov.tax], ['Total', ov.total]] as const) {
-        expect.soft(amountPart(await l.innerText()), `Biến thể 11 problem_user: ${what} dạng $x.xx`).toMatch(FORMAT);
+        expect.soft(amountPart(await l.innerText()), `Biến thể 11 problem_user: ${what} dạng $x.xx${what === 'Item total' ? '' : ` ${CORRECT}`}`).toMatch(FORMAT);
       }
       await evidence.shot('Biến thể 11 problem_user [4,0,2]', { highlight: [ov.subtotal, ov.tax, ov.total], note: 'Mong đợi: cả 3 số dạng $x.xx (không kiểm giá trị)' });
     }
+    gateThenFail('BUG-25: Item total in số thực chưa làm tròn ($59.980000000000004), giỏ rỗng "$0"');
   });
 
   test('TC-021 Payment / Shipping Information là 2 dòng cố định nguyên văn', { tag: ['@AC-4', '@overview'] }, async ({ page, loggedInPage: _inv, overviewPage: ov, evidence }) => {
@@ -1521,7 +1524,7 @@ test.describe('Chung: nhiều màn hình (luồng chính, kiểm soát truy cậ
   });
 
   test('TC-052 Bấm đúp Continue / Finish chỉ chuyển trang một lần, Back một lần về trang trước', { tag: ['@AC-3', '@AC-5', '@info', '@overview', '@complete', '@BUG-36'] }, async ({ page, infoPage: ip, overviewPage: ov, completePage: co, evidence }) => {
-    test.fail(true, 'BUG-36: bấm đúp Continue / Finish chạy 2 lần, history.length tăng 2, Back lần 1 vẫn ở cùng trang');
+    // L18: test.fail() only at the END, after the gate on the "(dự kiến đúng)" assertions (gateThenFail)
     test.setTimeout(60_000);
     const errors = watchErrors(page);
     const historyLength = () => page.evaluate(() => history.length);
@@ -1558,6 +1561,7 @@ test.describe('Chung: nhiều màn hình (luồng chính, kiểm soát truy cậ
     await expect.soft(co.header, 'Biến thể 2 (BUG-36): 1 lần Back đã rời trang Hoàn tất').toBeHidden({ timeout: NEG });
     await evidence.shot('Biến thể 2: bấm đúp Finish rồi Back 1 lần', { highlight: [co.header, co.title], note: 'Mong đợi: đã rời trang Hoàn tất sau 1 lần Back' });
     expect.soft(errors.pageErrors, 'dương tính (dự kiến đúng): 0 pageerror').toEqual([]);
+    gateThenFail('BUG-36: bấm đúp Continue / Finish chạy 2 lần, history.length tăng 2, Back lần 1 vẫn ở cùng trang');
   });
 
   test('TC-053 Đơn thứ 2 sau đơn thứ nhất trong cùng phiên', { tag: ['@AC-3', '@AC-4', '@AC-5', '@info', '@overview', '@complete'] }, async ({ page, loggedInPage: inv, cartPage: cart, infoPage: ip, overviewPage: ov, completePage: co, evidence }) => {
