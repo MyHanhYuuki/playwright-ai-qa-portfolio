@@ -40,6 +40,8 @@ Lưu ý số liệu: `grep "test.fail("` ra **51 dòng** nhưng 10 dòng là ch�
 | saucedemo-checkout-screen | 22 | 4 | 6 | 12 |
 | **Tổng** | **41** | **9** | **10** | **22** |
 
+Sau khi sửa top 3 (2026-11-30, mục 6): 4 test checkout TC-020, TC-052 và products TC-018, TC-019 chuyển sang mẫu `gateThenFail`, nên còn **18** test rủi ro cao (C). Bảng §5 giữ phân loại lúc soát, cột cuối ghi "Đã sửa".
+
 ## 5. Bảng chi tiết
 Viết tắt: `pc` = products-cart, `co` = checkout. "Dòng" = dòng có `test.fail(`.
 
@@ -59,8 +61,8 @@ Viết tắt: `pc` = products-cart, `co` = checkout. "Dòng" = dòng có `test.f
 | pc | TC-036 | 430 | BUG-18 | B | Mốc `standard_user: 2 nút cùng hàng` (soft, là mốc của oracle); 2 phiên | Đổi mốc thành `expect` cứng trước `test.fail()` |
 | pc | TC-013 | 448 | BUG-14 | C | `giá ở chi tiết`, `giá ở giỏ` (đang đúng); tải lại, mở chi tiết, thêm giỏ, mở giỏ | Thu giá ở chi tiết / giỏ → soft → cổng → `test.fail()` → soft giá danh sách |
 | pc | TC-035 | 478 | BUG-16 | C | `nút Add Red T-Shirt lệch dọc`; 3 màn hình × 2 phiên, `ready()` | Guard cứng (2 phiên mở xong danh sách) trước `test.fail()`; soft "lệch dọc" trước cổng |
-| pc | TC-018 | 509 | BUG-10 | C | Nửa Add / Remove chạy được (3 + 3 sản phẩm) và các mục "có nút …": ~48 soft đang đúng; 24 lần mở trang | Vòng 1 thu trạng thái 24 biến thể → soft nhóm đúng → cổng → `test.fail()` → soft nhóm bug |
-| pc | TC-019 | 515 | BUG-13 | C | Như TC-018 (cùng 3 + 3 sản phẩm) | Như TC-018 (dùng chung helper) |
+| pc | TC-018 (đã sửa 2026-11-30) | 509 | BUG-10 | C | Nửa Add / Remove chạy được (3 + 3 sản phẩm) và các mục "có nút …": ~48 soft đang đúng; 24 lần mở trang | Vòng 1 thu trạng thái 24 biến thể → soft nhóm đúng → cổng → `test.fail()` → soft nhóm bug |
+| pc | TC-019 (đã sửa 2026-11-30) | 515 | BUG-13 | C | Như TC-018 (cùng 3 + 3 sản phẩm) | Như TC-018 (dùng chung helper) |
 | pc | TC-040 | 688 | BUG-07 | C | ~10 lần đăng nhập / đăng xuất (`loginAs`, `restart`); mọi assertion đều là bug | Guard cứng biến thể 1 (đăng nhập lần 2 ra danh sách) trước `test.fail()` |
 | pc | TC-041 | 746 | BUG-05 | C | `số giỏ` biến mất ở cả 3 trang (đang đúng); điều kiện trước cứng (giỏ 1, `backButton`, giỏ 1 dòng) | Soft 3 `số giỏ` + điều kiện trước → cổng → `test.fail()` → soft nút / dòng |
 | pc | TC-045 | 844 | BUG-02 | A | Không (2 trang, mọi assertion là bug) | Giữ |
@@ -72,7 +74,7 @@ Viết tắt: `pc` = products-cart, `co` = checkout. "Dòng" = dòng có `test.f
 | co | TC-015 | 492 | BUG-32 | B | Biến thể 1: `vẫn ở /checkout-step-one.html`, `còn ô First Name`, `không có nút Finish` (đang đúng) | Thu kết quả 2 biến thể → soft phần đúng → cổng → `test.fail()` → soft thông báo + biến thể 2 |
 | co | TC-040 | 508 | BUG-26 | A | Không (8 assertion đều lỗi) | Giữ |
 | co | TC-042 | 529 | BUG-19 | A | Điều kiện trước `primary-header` hiện (cứng) | Chuyển dòng đó lên trước `test.fail()` |
-| co | TC-020 | 592 | BUG-25 | C | Tax / Total của 9 biến thể (đang đúng) và chốt `đã quét đủ 120 giỏ` (chốt L4 bắt script-issue); timeout riêng 180 s, 3 lần đăng nhập | Soft Tax / Total + chốt quét → cổng → `test.fail()` → soft Item total (phần bug) |
+| co | TC-020 (đã sửa 2026-11-30) | 592 | BUG-25 | C | Tax / Total của 9 biến thể (đang đúng) và chốt `đã quét đủ 120 giỏ` (chốt L4 bắt script-issue); timeout riêng 180 s, 3 lần đăng nhập | Soft Tax / Total + chốt quét → cổng → `test.fail()` → soft Item total (phần bug) |
 | co | TC-025 | 722 | BUG-11 | A | Guard vòng đầu có; vòng 2–6: `finishButton` hiện (cứng) | Giữ (mẫu guard tốt) |
 | co | TC-026 | 742 | BUG-29 | B | `giá <sản phẩm>` từng dòng (14 soft, đang đúng); `finishAsPrecondition` | Soft giá từng dòng → cổng → `test.fail()` → soft tổng, PDF |
 | co | TC-028 | 765 | BUG-24 | C | 2 lần `freshLogin`, `cartList` cứng, nhánh `note(...)`; assertion đều là bug | Guard cứng đường 1 (đăng nhập + giỏ hiện) trước `test.fail()` |
@@ -85,10 +87,18 @@ Viết tắt: `pc` = products-cart, `co` = checkout. "Dòng" = dòng có `test.f
 | co | TC-038 | 1201 | BUG-02 | C | 8 phiên giả (`fake`), mọi assertion là bug | Guard: `fake()` vòng đầu ra trang `/` trước `test.fail()` |
 | co | TC-043 | 1264 | BUG-07 | C | 6 lần đăng nhập / đăng xuất + đặt hàng; mọi assertion là bug | Guard biến thể 1 (đăng nhập người 2 ra danh sách) trước `test.fail()` |
 | co | TC-044 | 1297 | BUG-16 | C | Vị trí ~15 phần tử × 3 trang (`expectSamePlace`, đang đúng); 2 phiên × 3 trang | Thu vị trí phần tử → soft → cổng → `test.fail()` → soft biểu tượng giỏ / menu |
-| co | TC-052 | 1524 | BUG-36 | C | 9 soft ghi rõ **"dương tính (dự kiến đúng)"**: tiêu đề, 2 dòng, Total, Thank you, giỏ trống, PDF, 0 pageerror; 2 lần đăng nhập | Thu kết quả 2 biến thể → soft 9 mục dương tính → cổng → `test.fail()` → soft history / Back |
+| co | TC-052 (đã sửa 2026-11-30) | 1524 | BUG-36 | C | 9 soft ghi rõ **"dương tính (dự kiến đúng)"**: tiêu đề, 2 dòng, Total, Thank you, giỏ trống, PDF, 0 pageerror; 2 lần đăng nhập | Thu kết quả 2 biến thể → soft 9 mục dương tính → cổng → `test.fail()` → soft history / Back |
 
 ## 6. Top 10 việc sửa cho backlog Bài 11
 Xếp theo: phần đang đúng bị che quan trọng tới đâu (tiền, đơn hàng, bảo mật) và số assertion bị che.
+
+**Đã sửa (2026-11-30): mục 1, 3, 4** (co TC-052, pc TC-018 / TC-019, co TC-020: luồng đặt hàng, thêm / bỏ giỏ, tính tiền). Cách làm: helper dùng chung [`tests/utils/known-bug.ts`](../tests/utils/known-bug.ts):
+- mọi assertion của phần đang đúng mang tên có `(dự kiến đúng)` (hằng `CORRECT`); assertion của bug giữ tên cũ;
+- `test.fail()` chuyển từ dòng đầu xuống **cuối** test, gọi qua `gateThenFail(lý do)`: cổng cứng "không assertion `(dự kiến đúng)` nào lỗi" rồi mới khai báo bug. Điều kiện trước (`expect` cứng) hoặc hết giờ giữa chừng giờ cũng là đỏ thật, vì `test.fail()` chưa được gọi.
+- Chạy thử 2026-11-30 (không ghi `qa-runs/`): 4 test vẫn "fail như dự kiến" với đúng số lỗi cũ (TC-020: 11, TC-052: 4, TC-018: 24, TC-019: 24), 0 lỗi `(dự kiến đúng)`.
+- Kiểm đột biến (sửa tạm rồi hoàn lại, không commit): đổi Total mong đợi của TC-052 sang `$41.03`, và coi mọi biến thể Add của TC-018 là "đang đúng": cả 2 test chuyển **đỏ thật** ở cổng L18. Trước khi sửa, đột biến kiểu này bị `test.fail()` che.
+
+Còn lại 7 mục (2, 5–10): sửa cùng cách khi có dịp. Evidence của 4 test chưa chạy lại (tên assertion trong README evidence là tên cũ, kết quả không đổi), làm mới ở lần chạy chính thức kế tiếp.
 
 1. **co TC-052** (BUG-36): 9 kiểm tra "dương tính (dự kiến đúng)" của luồng đặt hàng (Total, PDF, giỏ trống) nằm sau `test.fail()`. Đặt hàng hỏng thật vẫn xanh.
 2. **co TC-027** (BUG-05): code tự đặt tên `Thông tin (dự kiến đúng)` nhưng vẫn đứng sau `test.fail()`; thêm `số giỏ`, `cart-contents` ở Tổng quan.
@@ -123,6 +133,8 @@ test('TC-xxx …', { tag: ['@AC-n', '@BUG-xx'] }, async ({ page, … }) => {
   for (const o of obs) expect.soft(o.badge, `${o.name}: không còn số giỏ`).toBe(false);
 });
 ```
+
+Biến thể đã dùng ở web (2026-11-30, top 3): không thu trạng thái riêng mà **đặt tên** assertion phần đúng có `CORRECT` "(dự kiến đúng)" ngay tại bước, rồi gọi `gateThenFail(lý do)` ở cuối ([`tests/utils/known-bug.ts`](../tests/utils/known-bug.ts)). Giới hạn: assertion phần đúng mà quên gắn `CORRECT` thì vẫn bị che.
 
 Ba lựa chọn, chọn theo test:
 - **Luồng ngắn, chỉ có điều kiện trước** (nhóm A còn rủi ro nhỏ): đưa các `expect` cứng của điều kiện trước lên **trước** `test.fail()` (như co TC-033). Không cần cổng.

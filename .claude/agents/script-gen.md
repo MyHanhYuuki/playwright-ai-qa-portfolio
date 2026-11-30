@@ -101,7 +101,9 @@ test.describe('AC-2: Đăng nhập thành công', () => {
     await evidence.shot('Kết quả', { note: 'Đã vào trang Products' })
   })
 
-  // Bug đã biết (có trong known-issues.md): assertion theo EXPECTED, đánh dấu test.fail() + tag @BUG-xx
+  // Bug đã biết (có trong known-issues.md): assertion theo EXPECTED, đánh dấu test.fail() + tag @BUG-xx.
+  // Test có phần ĐANG ĐÚNG xen với phần bug (web): đặt tên assertion phần đúng có CORRECT "(dự kiến đúng)" và gọi
+  // gateThenFail(lý do) ở CUỐI test thay cho test.fail() ở dòng đầu (tests/utils/known-bug.ts, L18, mẫu SD-103 TC-052).
   test('TC-028 chỉ ô bị thiếu mới bị đánh dấu lỗi', { tag: ['@AC-3', '@BUG-01'] }, async ({ loginPage, evidence }) => {
     test.fail(true, 'BUG-01: ô đã nhập cũng bị tô đỏ')
     // ... thao tác, evidence.shot() tại bước thấy bug ...
