@@ -190,7 +190,7 @@ var N=[
  desc:"qa-reviewer soát lại cả feature trước khi trình người duyệt commit / push (có ở cả 5 feature).",inp:["Toàn bộ qa-runs/<feature>/ và code test"],out:["reviews/review-final.md"],
  rules:["Sửa theo review, điền bảng Xử lý sau review","Còn phát hiện nghiêm trọng / lớn: kiểm lại lượt 2; chỉ còn góp ý nhỏ: orchestrator tự kiểm"],rel:["rtm","reviewer","done"]},
 {id:"done",type:"hitl",x:230,y:1135,w:260,h:40,t1:"Người duyệt commit / push",t2:"rồi CI",title:"Commit, push và CI",
- desc:"Người dùng duyệt danh sách commit rồi mới push. CI (GitHub Actions, không phải AI): PR chạy typecheck + lint + web @smoke và API @smoke trên Restful Booker cục bộ (Docker), lỗi là đỏ thật (chưa là check bắt buộc); push vào main chạy toàn bộ web; api-full chạy hằng tuần trên máy chủ công khai, chạy tay chọn public hoặc local.",inp:["reviews/review-final.md"],out:["Commit, push, kết quả CI"],rules:["Luôn hỏi người dùng trước mỗi commit / push"],rel:["final"]}
+ desc:"Người dùng duyệt danh sách commit rồi mới push. CI (GitHub Actions, không phải AI): PR chạy typecheck + lint + web @smoke và API @smoke trên Restful Booker cục bộ (Docker), là check bắt buộc (branch protection trên main); push vào main chạy toàn bộ web; api-full chạy hằng tuần trên máy chủ công khai, chạy tay chọn public hoặc local.",inp:["reviews/review-final.md"],out:["Commit, push, kết quả CI"],rules:["Luôn hỏi người dùng trước mỗi commit / push"],rel:["final"]}
 ];
 var E=[
 ["M360 54V83"],["M360 129V158"],["M360 204V233"],["M360 279V308"],["M360 354V383"],["M360 429V458"],

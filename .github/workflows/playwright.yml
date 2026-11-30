@@ -133,7 +133,7 @@ jobs:
   api-smoke:
     # PRs: API @smoke only, against Restful Booker LOCAL (Docker in the runner, Bài 11): 0 request to the public
     # shared server, no reset window, no outage → a failure is a real red (before: public server, continue-on-error).
-    # Not a REQUIRED check until branch protection on main lists it. Keep localhost:3001 in sync with RB_LOCAL_URL
+    # REQUIRED check: branch protection on main lists `test` + `api-smoke` (since 2026-11-30). Keep localhost:3001 in sync with RB_LOCAL_URL
     # (top-level env) and api-full's RB_BASE_URL expression.
     if: github.event_name == 'pull_request'
     timeout-minutes: 10

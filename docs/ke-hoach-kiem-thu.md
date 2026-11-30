@@ -76,7 +76,7 @@ Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_fe
 |---|---|---|---|
 | SauceDemo công khai | `https://www.saucedemo.com` (biến `BASE_URL`) | Mọi test web | Chromium, cấu hình Desktop Chrome; CI chạy 1 worker |
 | Restful Booker công khai | `https://restful-booker.herokuapp.com` (biến `RB_BASE_URL`) | Lần chạy chính thức RB-101 / RB-102; job `api-full` hằng tuần | Dùng chung; đặt lại dữ liệu khoảng 10 phút một lần, test nhận biết bằng 3 dấu hiệu trong cửa sổ x0:50 → x1:30 UTC (lịch hằng tuần chọn giờ bắt đầu ngoài cửa sổ này); có thể ngủ / 503 |
-| Restful Booker cục bộ (Docker) | `http://localhost:3001`; CI ghim ảnh theo digest, máy cá nhân dùng tag `latest` | Smoke API của PR (lỗi là đỏ thật, chưa là check bắt buộc); `api-full` khi chạy tay chọn `local` | Có thể khác bản công khai (phiên bản, dữ liệu mẫu, bug): **chưa đối chiếu**; bug tìm trên bản công khai cần xác nhận lại trên bản cục bộ trước khi kết luận về bản cục bộ |
+| Restful Booker cục bộ (Docker) | `http://localhost:3001`; CI ghim ảnh theo digest, máy cá nhân dùng tag `latest` | Smoke API của PR (check bắt buộc, chặn gộp khi đỏ); `api-full` khi chạy tay chọn `local` | Có thể khác bản công khai (phiên bản, dữ liệu mẫu, bug): **chưa đối chiếu**; bug tìm trên bản công khai cần xác nhận lại trên bản cục bộ trước khi kết luận về bản cục bộ |
 | The Internet công khai | `https://the-internet.herokuapp.com` | Dự kiến | Chốt ở buổi khởi động |
 | CI | GitHub Actions, `ubuntu-latest`, Node LTS | Mọi job | Chi tiết job: [Tổng quan §4.6](tong-quan-du-an.md) |
 
