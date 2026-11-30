@@ -113,7 +113,7 @@ Chạy lại `npx eslint .` ngày 2026-11-30 (chỉ đọc code, không gửi re
 | Job | PR vào `main` | Push vào `main` | Chạy tay (`workflow_dispatch`) | Hằng tuần (thứ Hai 03:20 UTC) |
 |---|---|---|---|---|
 | `test` (web, project `chromium`) | Type check + Lint + **16 test `@smoke`** | Type check + Lint + **toàn bộ 133 test** | Như push | Không chạy |
-| `api-smoke` | API `@smoke` trên Restful Booker **cục bộ** (mục 3), lỗi là **đỏ thật** (chưa là check bắt buộc) | Không chạy | Không chạy | Không chạy |
+| `api-smoke` | API `@smoke` trên Restful Booker **cục bộ** (mục 3), **check bắt buộc** (chặn gộp khi đỏ) | Không chạy | Không chạy | Không chạy |
 | `api-full` | Không chạy | Không chạy | Toàn bộ API, chọn `rb_target`: `public` hoặc `local` | Toàn bộ API trên server **public** |
 
 Số test lấy bằng `npx playwright test --project=chromium --grep @smoke --list` (16) và `--list` không lọc (133), ngày 2026-11-30: chỉ liệt kê, không chạy.
@@ -141,7 +141,7 @@ docker logs restful-booker; exit 1
 **Vì sao làm**:
 1. PR gửi **0 request** lên server dùng chung (lịch sự với chủ server, Bài 10).
 2. Không có cửa sổ đặt lại dữ liệu (x0:50 → x1:30 UTC), không bị Heroku "ngủ": **dự kiến** ổn định. Lần đầu trên CI ([PR #4](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169)): container sẵn sàng sau 4 giây, 11/11 test xanh; cần thêm nhiều lần chạy mới kết luận ổn định.
-3. Vì dự kiến ổn định nên bỏ `continue-on-error`: job lỗi là **đỏ thật**. Trước đó job này chạy trên server public với `continue-on-error` (đỏ cũng báo xanh), vì đỏ có thể do server chứ không do code. Muốn job đỏ **chặn được nút gộp** thì còn phải bật branch protection cho `main` và đặt `test`, `api-smoke` là check bắt buộc (người học quyết; hiện chưa bật).
+3. Vì dự kiến ổn định nên bỏ `continue-on-error`: job lỗi là **đỏ thật**. Trước đó job này chạy trên server public với `continue-on-error` (đỏ cũng báo xanh), vì đỏ có thể do server chứ không do code. Muốn job đỏ **chặn được nút gộp** thì còn phải bật branch protection cho `main` và đặt `test`, `api-smoke` là check bắt buộc Người học quyết bật ngày 2026-11-30 sau lần CI xanh đầu tiên của PR #4: bắt buộc `test` + `api-smoke`, áp cả admin, không cho force push. Hệ quả: không push thẳng lên `main` được nữa, gộp bằng `gh pr merge --merge` (nút gộp trên GitHub) thay cho `git merge --no-ff` trên máy.
 
 **Giới hạn, nói thật**:
 - Bản cục bộ có thể **khác** bản public (phiên bản, dữ liệu mẫu, bug). Bug đã biết tìm trên public cần xác nhận lại trên bản cục bộ trước khi kết luận. Tại ngày viết bài, kết quả chạy đã lưu (`run-results/` của RB-101, RB-102) đều là lần chạy trên public: việc đối chiếu 2 bản **chưa làm**.

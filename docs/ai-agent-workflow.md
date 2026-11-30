@@ -104,7 +104,7 @@ Mỗi feature một thư mục `qa-runs/<feature>/` (requirement, tài liệu ph
 ## 7. Sau pipeline: CI
 
 CI (GitHub Actions, không phải AI, [playwright.yml](../.github/workflows/playwright.yml)) có 3 job:
-- **PR**: job `test` chạy typecheck + lint rồi web `@smoke`; job `api-smoke` chạy API `@smoke` trên Restful Booker cục bộ (Docker trong runner, ảnh ghim theo digest). Cả hai lỗi là đỏ thật (không `continue-on-error`); chưa là check bắt buộc vì `main` chưa bật branch protection.
+- **PR**: job `test` chạy typecheck + lint rồi web `@smoke`; job `api-smoke` chạy API `@smoke` trên Restful Booker cục bộ (Docker trong runner, ảnh ghim theo digest). Cả hai lỗi là đỏ thật (không `continue-on-error`); cả hai là **check bắt buộc**: `main` bật branch protection (2026-11-30), đỏ thì không gộp được.
 - **Push vào `main`** (và chạy tay): job `test` chạy typecheck + lint rồi toàn bộ test web.
 - **`api-full`**: toàn bộ API, hằng tuần trên máy chủ công khai; chạy tay chọn `public` hoặc `local`.
 

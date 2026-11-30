@@ -18,7 +18,7 @@
 ## 2. Environment
 - Web: Chromium (Playwright 1.65.1, Desktop Chrome profile), public SauceDemo site. API: Playwright `APIRequestContext` (no browser); the official runs below used the public shared Restful Booker server.
 - CI: GitHub Actions, `ubuntu-latest`, Node LTS; web job 1 worker with 2 retries; API project 1 worker, `retries: 0`.
-- CI since lesson 11: PRs run type check + ESLint + web `@smoke` (16 tests) and API `@smoke` against a local Restful Booker container (image pinned by digest; a failure turns the PR check red, not yet a required check). Push to `main` / manual run: full web suite (133 tests). `api-full`: weekly on the public server; manual run targets `public` or `local`.
+- CI since lesson 11: PRs run type check + ESLint + web `@smoke` (16 tests) and API `@smoke` against a local Restful Booker container (image pinned by digest; required check: branch protection on `main` since 2026-11-30). Push to `main` / manual run: full web suite (133 tests). `api-full`: weekly on the public server; manual run targets `public` or `local`.
 
 ## 3. Results
 | Feature | TC | Passed | Known bug (expected fail) | Unexpected fail / flaky | AC covered | AC met | Test conditions (viewpoints) in scope | Run time |
