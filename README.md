@@ -25,7 +25,7 @@ traceability. A human approves every gate (HITL) and a separate **qa-reviewer** 
 | **Oracles that can fail** | Expected results come from the requirement or approved Q&A, never from current behaviour. Known-bug tests hard-check the still-correct part before `test.fail()` (older web tests [audited](docs/audit-test-fail-l18.md): 41 uses, 22 high-risk, fixes in backlog) | [lesson 10](docs/learning/10-test-api.md) · [auth spec](tests/specs/restful-booker-auth-api.spec.ts) · [ai-log #10, #14](docs/ai-log.md) |
 | **Bugs reproduced independently** | A separate script, not the test code, reproduces each bug (2/2 runs for products, checkout, booking API) | [tests/repro/](tests/repro/) · [repro evidence](qa-runs/saucedemo-checkout-screen/evidence/README.md) |
 | **Safe on a shared public API** | Own data only, owner check before every write, teardown with 0 leftovers, request and bad-login budgets. PR smoke runs on a local Docker copy | [lesson 10](docs/learning/10-test-api.md) · [tests/api/](tests/api/) |
-| **Evidence + machine checks** | Screenshots with a red box and a "what to look at" note; API request / response logs with secrets masked; `check:docs` runs 8 doc checks before review | [web evidence](qa-runs/saucedemo-checkout-screen/evidence/README.md) · [API evidence](qa-runs/restful-booker-booking-api/evidence/README.md) · [check-docs.mjs](scripts/check-docs.mjs) |
+| **Evidence + machine checks** | Screenshots with a red box and a "what to look at" note; API request / response logs with secrets masked; `check:docs` runs 10 doc checks before review and in CI | [web evidence](qa-runs/saucedemo-checkout-screen/evidence/README.md) · [API evidence](qa-runs/restful-booker-booking-api/evidence/README.md) · [check-docs.mjs](scripts/check-docs.mjs) |
 | **AI mistakes logged openly** | What the AI got wrong, who caught it, which rule was added | [docs/ai-log.md](docs/ai-log.md) |
 
 ## Results at a glance
@@ -149,7 +149,7 @@ npm run rtm -- saucedemo-login-screen            # build the traceability matrix
 npm run test:stability -- saucedemo-products-cart-screen  # run a feature N times (default 2), save a stability summary
 npm run repro -- saucedemo-products-cart-screen         # independent bug reproduction (tests/repro/) → evidence/bugs/*/manual/
 npm run repro -- restful-booker-booking-api             # same for API features: raw requests, own data, owner check before every write (see lesson 10)
-npm run check:docs           # mechanical doc checks (CRLF, links, CSV columns, TC / BUG ids, bug status, privacy); 0 ERROR before any review
+npm run check:docs           # mechanical doc checks (CRLF, links, CSV columns, TC / BUG ids, bug status, privacy, cut table rows, forbidden word) on every feature + README / docs/; also a CI step; 0 ERROR before any review
 npm run typecheck            # TypeScript type check (Playwright does not type-check)
 npm run lint                 # ESLint on the test code
 npm run report               # open HTML report

@@ -73,6 +73,11 @@ jobs:
     - name: Lint
       run: npm run lint
 
+    # Mechanical doc checks (every qa-runs feature + README, CLAUDE.md, docs/, reviews/, .claude/): CRLF, links,
+    # CSV, TC / BUG ids, privacy, cut table rows, forbidden word. ~1 s; any ERROR fails the job.
+    - name: Doc checks
+      run: npm run check:docs
+
     # Web project only: API specs (*-api.spec.ts) run in the api jobs below, never on every push / PR.
     # PR: @smoke only (fast feedback, target "PR < 3 phút", tong-quan §10). Push to main / manual: the full web suite.
     - name: Run Playwright tests (PR, smoke only)
