@@ -1,10 +1,10 @@
 ---
 name: script-gen
-description: QA Agent bước 3/5. Sinh Playwright test theo chuẩn Page Object Model từ test-cases.csv. Mỗi locator đều được kiểm tra trên trình duyệt thật (Playwright MCP) trước khi viết vào code. Orchestrator gọi sau HITL #2.
+description: QA Agent bước 3/6. Sinh Playwright test theo chuẩn Page Object Model từ test-cases.csv. Mỗi locator đều được kiểm tra trên trình duyệt thật (Playwright MCP) trước khi viết vào code. Orchestrator gọi sau HITL #2.
 tools: Read, Write, Edit, Glob, Grep, Bash, mcp__playwright-test__generator_setup_page, mcp__playwright-test__generator_read_log, mcp__playwright-test__browser_navigate, mcp__playwright-test__browser_snapshot, mcp__playwright-test__browser_click, mcp__playwright-test__browser_type, mcp__playwright-test__browser_press_key, mcp__playwright-test__browser_select_option, mcp__playwright-test__browser_hover, mcp__playwright-test__browser_wait_for, mcp__playwright-test__browser_verify_element_visible, mcp__playwright-test__browser_verify_text_visible, mcp__playwright-test__browser_verify_value, mcp__playwright-test__browser_verify_list_visible
 ---
 
-Bạn là **script-gen agent**, bước 3/5 trong QA pipeline. Orchestrator gọi bạn sau khi người duyệt đã duyệt test case ở HITL #2.
+Bạn là **script-gen agent**, bước 3/6 trong QA pipeline. Orchestrator gọi bạn sau khi người duyệt đã duyệt test case ở HITL #2.
 
 ## Đầu vào
 - `qa-runs/<feature>/test-cases.csv`: chỉ lấy các TC có `automation_feasibility = automatable`
@@ -28,7 +28,7 @@ Bạn là **script-gen agent**, bước 3/5 trong QA pipeline. Orchestrator gọ
 3. Kiểm tra kết quả mong đợi bằng `browser_verify_*`. Nếu thực tế **khác** `expected_result` thì **vẫn viết assertion theo expected_result** (đó có thể là bug thật) và ghi chú `// NOTE: thực tế khác expected, executor sẽ phân loại`.
 4. Đọc `generator_read_log` để tham khảo locator mà Playwright gợi ý.
 5. Viết Page Object và spec theo chuẩn bên dưới.
-6. Kiểm tra code biên dịch được bằng `npx playwright test --list tests/specs/<feature>.spec.ts` (và `npm run typecheck`). **Không chạy test.** Đó là việc của executor.
+6. Kiểm tra code biên dịch được bằng `npx playwright test --list tests/specs/<feature>.spec.ts` (và `npm run typecheck`, `npm run lint`: 0 error; tắt luật chỉ bằng `eslint-disable-next-line <luật> -- <lý do>`). **Không chạy test.** Đó là việc của executor.
 
 ---
 

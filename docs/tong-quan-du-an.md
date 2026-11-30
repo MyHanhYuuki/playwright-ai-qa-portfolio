@@ -1,7 +1,8 @@
 # Tổng quan dự án: Playwright AI QA Portfolio
 
-> Tài liệu giới thiệu dự án, kiêm **Test Plan rút gọn**. Đọc file này đầu tiên.
-> Cập nhật lần cuối: 2026-11-29
+> Hồ sơ dự án (portfolio): mục đích học, người làm, công cụ, tiến độ theo bài, số liệu nổi bật. Trả lời câu hỏi "dự án này là gì, đã đi tới đâu". Đọc file này đầu tiên.
+> Kế hoạch kiểm thử (test cái gì, bằng cách nào, khi nào bắt đầu / dừng, ai quyết) nằm riêng ở [Kế hoạch kiểm thử và họp khởi động](ke-hoach-kiem-thu.md).
+> Cập nhật lần cuối: 2026-11-30
 
 ## 1. Mục đích
 1. **Học và chứng minh** khả năng tự thiết kế, xây dựng test automation bằng **Playwright**, có **AI agent** hỗ trợ.
@@ -24,22 +25,87 @@
 | [Restful Booker](https://restful-booker.herokuapp.com) | REST API | Xác thực, CRUD đặt phòng | Có tài liệu API, có bug cố ý |
 | [The Internet](https://the-internet.herokuapp.com) | Web (UI) | iframe, alert, upload, nội dung động | Luyện các tình huống khó |
 
-## 4. Công cụ và ngôn ngữ
-| Hạng mục | Công cụ | Ghi chú |
-|---|---|---|
-| Framework test | **Playwright Test 1.65** | UI và API test |
-| Ngôn ngữ | **TypeScript** | Chạy trên Node.js |
-| Trình duyệt | Chromium | Firefox/WebKit bổ sung sau |
-| AI agent | **Claude Code** + 6 agent tự định nghĩa (gồm bug-reporter) + 1 agent review | `.claude/agents/` |
-| Cầu nối AI ↔ trình duyệt | **Playwright MCP** | Agent thao tác trên web thật |
-| Quản lý mã nguồn | Git + GitHub | |
-| CI | **GitHub Actions** | Tự chạy test mỗi lần push |
-| IDE | VS Code + extension Playwright Test | |
-| Tài liệu | Markdown, CSV, HTML | Test case dạng CSV mở được bằng Excel |
+## 4. Công nghệ, công cụ và kết quả áp dụng
+Mục này kể lại những công cụ đã thật sự dùng sau 10 bài thực hành và phần đầu Bài 11: dùng để làm gì, đã áp dụng cụ thể thế nào, kết quả kiểm được ở đâu. Phiên bản lấy từ `package-lock.json`; số dễ thay đổi ghi kèm ngày đếm (2026-11-30). Công cụ không kiểm được từ repo (vd trình soạn thảo code) không ghi. Trình duyệt: chỉ Chromium (Firefox / WebKit chưa làm).
+
+### 4.1 Kiểm thử và ngôn ngữ
+| Công cụ / công nghệ | Dùng để làm gì trong dự án | Đã áp dụng thế nào | Kết quả / bằng chứng (link) |
+|---|---|---|---|
+| Playwright Test 1.65.1 | Khung chạy test cho cả web (SauceDemo) và API (Restful Booker) | 3 project tách theo tên file (`chromium`, `api`, `api-teardown`); tag `@smoke`, `@AC-x`, `@BUG-xx`, `@full`, `@bad-login` để chọn nhóm bằng `--grep`; web-first assertion và `expect.soft`; ảnh khi lỗi, trace khi chạy lại, video khi `EVIDENCE=1`; reporter line + JSON + HTML cho lần chạy chính thức | [playwright.config.ts](../playwright.config.ts) · 231 TC trong 5 spec ([README](../README.md)) · 133 test web, trong đó 16 test `@smoke` (đếm bằng `--list`, 2026-11-30) |
+| Playwright cho tình huống khó | Kiểm các điểm khó của luồng thanh toán | `timezoneId` chạy test theo múi giờ khác UTC (ngày trên biên nhận); bắt sự kiện tải file để lấy biên nhận PDF; config riêng cho script tái hiện | [saucedemo-checkout-screen.spec.ts](../tests/specs/saucedemo-checkout-screen.spec.ts) · [playwright.repro.config.ts](../playwright.repro.config.ts) |
+| `APIRequestContext` | Test API không mở trình duyệt | Client riêng: đếm request, che token / mật khẩu trong log, sổ lần chạy, chỉ coi là "máy chủ đã reset" khi đủ 3 dấu hiệu, dọn dẹp và teardown; project `api` chạy 1 worker, `retries: 0` | [tests/api/](../tests/api/) · 2 lần chạy chính thức: 1119 request, dọn sót 0 (§12) |
+| Chrome DevTools Protocol (CDP, qua Playwright) | Giả lập máy chậm để lộ lỗi chờ thiếu | Fixture mở phiên CDP và gọi `Emulation.setCPUThrottlingRate`; bật bằng `npm run test:stability -- <feature> N --cpu 4` | [tests/fixtures/index.ts](../tests/fixtures/index.ts) · [run-stability.mjs](../scripts/run-stability.mjs) · tái hiện được lỗi "chỉ chờ URL" của CI ([ai-log](ai-log.md) #9) |
+| TypeScript 5.9.3 + `tsc --noEmit` | Ngôn ngữ viết test; kiểm kiểu trước khi chạy | Playwright chạy TypeScript **mà không kiểm kiểu**, nên thêm `npm run typecheck`, chạy tay và trong CI | [ai-log](ai-log.md) #10 (lỗi biến chưa khai báo bị `test.fail()` che) · bước Type check trong [workflow](../.github/workflows/playwright.yml) |
+| Node.js (LTS trong CI) + npm | Môi trường chạy test và script | `package-lock.json` được commit; CI cài bằng `npm ci` (đúng phiên bản đã ghim) | [package.json](../package.json) · [workflow](../.github/workflows/playwright.yml) |
+
+### 4.2 Thiết kế code test
+| Công cụ / công nghệ | Dùng để làm gì trong dự án | Đã áp dụng thế nào | Kết quả / bằng chứng (link) |
+|---|---|---|---|
+| Page Object Model (POM) | Tách locator và thao tác của từng màn hình khỏi test | 8 Page Object: `AppPage` dùng chung (đầu trang, giỏ, menu) + 7 màn hình; sau mỗi lần đổi trang, Page Object tự chờ phần tử chỉ trang đích mới có; locator theo thứ tự `getByRole` → `getByLabel` → `getByTestId` | [tests/pages/](../tests/pages/) · lỗi TC-022, TC-043 hết sau khi đổi cách chờ ([ai-log](ai-log.md) #9) |
+| Fixture tùy biến | Chuẩn bị và dọn dẹp dùng chung | `index.ts` (web: trang đã đăng nhập, đăng nhập theo tài khoản, phiên thứ hai, evidence, giả lập CPU), `api.ts` (API: client, sổ lần chạy, không mở trình duyệt) | [tests/fixtures/](../tests/fixtures/) |
+| Dữ liệu tách riêng | Một nguồn dữ liệu cho mọi spec | `users`, `messages`, `products` (giá chuẩn để tính tiền kỳ vọng, không đọc số từ trang), `checkout`, `bugs`, `restful-booker`; mật khẩu đọc từ `process.env`, không ghi cứng | [tests/data/](../tests/data/) · [.env.example](../.env.example) |
+| Mẫu test cho bug đã biết | Giữ test đỏ có chủ đích, không che bug | `test.fail()` + tag `@BUG-xx`; test API dùng mẫu 5 bước: kiểm cứng phần còn đúng trước assertion của bug (bài học L18) | 89 test "bug đã biết" fail đúng chỗ ([README](../README.md)) · [rà soát 41 lời gọi `test.fail()`](audit-test-fail-l18.md) |
+
+### 4.3 Bằng chứng và tiện ích tự viết
+| Công cụ / công nghệ | Dùng để làm gì trong dự án | Đã áp dụng thế nào | Kết quả / bằng chứng (link) |
+|---|---|---|---|
+| Evidence tự viết | Bằng chứng cho từng TC và từng bug | Ảnh khoanh đỏ + ghi chú "cần nhìn gì", video, mục lục README tự sinh; evidence API ghi request / response đã che bí mật | [evidence.ts](../tests/utils/evidence.ts) · [api-evidence.ts](../tests/api/api-evidence.ts) · [mục lục evidence thanh toán](../qa-runs/saucedemo-checkout-screen/evidence/README.md) |
+| Đọc PDF bằng `node:zlib` | Kiểm nội dung biên nhận PDF mà không thêm thư viện | Giải nén luồng nội dung bằng `zlib.inflateSync`, ghép chữ từ toán tử `TJ` | [pdf.ts](../tests/utils/pdf.ts) · dùng ở SD-103 |
+| Đo bố cục | Phát hiện lệch giao diện của `visual_user` | So vị trí phần tử với `standard_user`, sai số 5 px, không so ảnh từng pixel | [layout.ts](../tests/utils/layout.ts) |
+| Tái hiện độc lập | Chứng minh bug có thật, không do code test | Script riêng trong `tests/repro/`, không dùng Page Object / client của bộ test; mỗi bug chạy 2 lần | [tests/repro/](../tests/repro/) · 2/2 lần cho mọi bug của SD-102, SD-103, RB-102 (§12) |
+
+### 4.4 Script Node tự động hóa quy trình
+Mọi script chỉ dùng thư viện có sẵn của Node và gọi Playwright **không qua shell**: trên Windows, shell cắt `-g "A|B"` ở dấu `|` nên 0 test chạy mà không báo lỗi ([ai-log](ai-log.md) #7).
+
+| Công cụ / công nghệ | Dùng để làm gì trong dự án | Đã áp dụng thế nào | Kết quả / bằng chứng (link) |
+|---|---|---|---|
+| `run-tests.mjs` (`npm run test:run`) | Lần chạy chính thức của một feature | Tự chọn project theo tên feature, lưu JSON kết quả vào `run-results/` (tên theo giờ UTC), cảnh báo khi lỗi trong test `test.fail()` giống lỗi của code test | [run-tests.mjs](../scripts/run-tests.mjs) · [kết quả RB-102](../qa-runs/restful-booker-booking-api/run-results/) |
+| `run-evidence.mjs` (`npm run test:evidence`) | Chạy kèm evidence | Bật `EVIDENCE=1`, dựng lại mục lục; `EVIDENCE_KEEP_VIDEOS=1` giữ video cũ | [run-evidence.mjs](../scripts/run-evidence.mjs) |
+| `run-stability.mjs` (`npm run test:stability`) | Đo độ chập chờn | Chạy lặp N lần, `--cpu 4` giả lập máy chậm, lưu bản tóm tắt | [stability SD-102](../qa-runs/saucedemo-products-cart-screen/run-results/stability-20261126-1636.json) · chạy lặp 66/66, 92/92, 106/106, không test chập chờn (§12) |
+| `build-rtm.mjs` (`npm run rtm`) | Sinh ma trận truy vết | Đọc requirement, viewpoint, test case, kết quả chạy, defects → `rtm.md` + `rtm-report.html` tự chứa | [RTM RB-102](../qa-runs/restful-booker-booking-api/rtm.md) |
+| `check-docs.mjs` (`npm run check:docs`) | Máy kiểm tài liệu trước khi người / agent review | 8 kiểm tra: CRLF, link tương đối, số cột CSV, TC id khớp giữa CSV và spec, truy vết AC, BUG id giữa các file, đọc trạng thái bug, thông tin cá nhân | [check-docs.mjs](../scripts/check-docs.mjs) · ra đời sau [ai-log](ai-log.md) #19 (CRLF làm RTM đọc 0/4 trạng thái bug) |
+| `lib/csv.mjs` | Bộ đọc CSV tự viết | Xử lý dấu ngoặc kép, dấu phẩy và xuống dòng trong ô; dùng chung cho `build-rtm` và `run-evidence` | [csv.mjs](../scripts/lib/csv.mjs) |
+
+### 4.5 Chất lượng code
+| Công cụ / công nghệ | Dùng để làm gì trong dự án | Đã áp dụng thế nào | Kết quả / bằng chứng (link) |
+|---|---|---|---|
+| ESLint 10.15.0 + typescript-eslint 8.74.0 + eslint-plugin-playwright 2.12.2 | Kiểm tra tĩnh code test (đọc code, không chạy) | Chỉ bật 13 luật gắn với lỗi đã gặp (thiếu `await`, chờ cứng, `force`, `networkidle`, test bị skip / only…), mỗi luật có comment lý do; luật có kiểu đọc `tsconfig`; tắt luật chỉ bằng `eslint-disable-next-line <luật> -- <lý do>`; chạy trong job CI `test` trước khi chạy test | [eslint.config.mjs](../eslint.config.mjs) · tại 2026-11-30: 0 error, 15 warning (`no-nth-methods`), 2 chỗ tắt luật có lý do · [Bài 11](learning/11-eslint-ci-va-hoan-thien.md) |
+| Chọn phiên bản gói | Giảm rủi ro chuỗi cung ứng (gói quá mới / gói có lỗ hổng) | Quy tắc chọn bản đã phát hành ít nhất 2 tuần; ngoại lệ có ghi lý do cho `typescript-eslint` 8.74.0 để tránh cảnh báo lỗ hổng của `npm audit` | [ai-log](ai-log.md) #23 |
+
+### 4.6 Môi trường, CI và quản lý mã
+| Công cụ / công nghệ | Dùng để làm gì trong dự án | Đã áp dụng thế nào | Kết quả / bằng chứng (link) |
+|---|---|---|---|
+| Docker | Chạy Restful Booker cục bộ trong runner CI | `docker run` ảnh `mwinteringham/restfulbooker` **ghim theo digest** (`@sha256:…`; tag `latest` có thể đổi bất cứ lúc nào), chờ `/ping` tối đa 60 lần × 2 giây, lỗi thì in `docker logs`; chạy `local` thì không truyền secrets | job `api-smoke` trong [workflow](../.github/workflows/playwright.yml) · PR gửi 0 request lên máy chủ dùng chung; job này lỗi là đỏ thật (trước Bài 11: máy chủ công khai, `continue-on-error`); chưa là check bắt buộc vì `main` chưa bật branch protection |
+| GitHub Actions | CI | 3 job theo sự kiện: `test` (typecheck + ESLint; PR chạy 16 test web `@smoke`, push `main` / chạy tay chạy đủ 133 test web), `api-smoke` (PR, Docker cục bộ), `api-full` (thứ Hai hằng tuần 03:20 UTC trên máy chủ công khai; chạy tay chọn `public` / `local`); cache npm và cache Chromium theo phiên bản Playwright; `concurrency` hủy lần chạy cũ (có `event_name` để push không hủy `api-full`); Secrets / Variables cho tài khoản API; tải báo cáo HTML lên artifact | [workflow](../.github/workflows/playwright.yml) · cache: 11 phút 8 giây → 36 giây ở lần đo đầu (§12) · PR #1 (còn chạy đủ bộ web): 16 phút 9 giây · PR #4 sau Bài 11: cả lần chạy 65 giây ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169)) |
+| Git + GitHub | Quản lý mã, review qua PR | Nhánh tính năng `feat/*` → PR → gộp vào `main` bằng merge commit (`--no-ff`, giữ lịch sử nhánh); Conventional Commits (loại tiếng Anh + mô tả tiếng Việt, thân ghi vì sao); danh tính noreply `MyHanhYuuki`; quét thông tin cá nhân trước commit; hỏi người dùng trước mỗi commit / push | Tại 2026-11-30 (`git log`): 92 commit trên `main`, 3 merge commit (PR #1, #2, #3), 1 tác giả, 0 dòng `Co-Authored-By` · [ai-log](ai-log.md) #11 (suýt commit đường dẫn máy) |
+
+### 4.7 AI
+| Công cụ / công nghệ | Dùng để làm gì trong dự án | Đã áp dụng thế nào | Kết quả / bằng chứng (link) |
+|---|---|---|---|
+| Claude Code: 6 subagent + `qa-reviewer` | Pipeline QA có người duyệt | test-design, test-impl, script-gen, executor, healer, bug-reporter: mỗi agent một file định nghĩa vai, đầu vào / đầu ra và công cụ được dùng; `qa-reviewer` soát sau mỗi bước; agent chỉ trao đổi qua file trong `qa-runs/<feature>/`. Healer đã thiết kế nhưng chưa chạy lần nào (chưa có test hỏng do script) | [.claude/agents/](../.claude/agents/) · [sơ đồ pipeline](ai-agent-workflow.md) · tại 2026-11-30: 31 file review trong `qa-runs/*/reviews/` + 4 ở [reviews/](../reviews/) (cấp repo, Bài 11) |
+| Lệnh `/qa-orchestrator` | Điều phối từng bước và 3 điểm người duyệt (HITL) | Chỉ orchestrator gọi agent; dừng ở HITL #1 (trả lời câu hỏi), #2 (duyệt test case), #3 (duyệt bug); phiếu HITL do orchestrator tóm tắt cũng qua qa-reviewer | [qa-orchestrator.md](../.claude/commands/qa-orchestrator.md) · 5 feature đi hết pipeline (§7) |
+| MCP server `playwright-test` | Cho agent thao tác trên trình duyệt thật | Cấu hình trong `.mcp.json`, chạy bằng `@playwright/test` của dự án; 5 agent có công cụ trình duyệt theo quyền tối thiểu (test-impl, executor không có) | [MCP trong dự án](mcp.md) · [.mcp.json](../.mcp.json) |
+| Nhật ký dùng AI | Ghi AI sai ở đâu, ai bắt, thêm luật gì | Mỗi sai sót hoặc quyết định quan trọng thêm một mục | [ai-log.md](ai-log.md): 23 mục (2026-11-30) |
+
+### 4.8 Tài liệu và truy vết
+| Công cụ / công nghệ | Dùng để làm gì trong dự án | Đã áp dụng thế nào | Kết quả / bằng chứng (link) |
+|---|---|---|---|
+| Markdown + Mermaid | Tài liệu QA, bài học, sơ đồ | Sơ đồ Mermaid hiện trực tiếp trên GitHub; tài liệu lưu LF (CRLF bị `check:docs` chặn ở `qa-runs/`) | [README](../README.md) · [ai-agent-workflow.md](ai-agent-workflow.md) |
+| CSV | Viewpoint và test case | Mở được bằng Excel; cột cố định (`priority`, `technique`, `linked_ac`, `screen`…) để script đọc | [test-cases.csv RB-102](../qa-runs/restful-booker-booking-api/test-cases.csv) |
+| HTML | Báo cáo đọc được khi không có mạng | RTM HTML tự chứa; sơ đồ pipeline tương tác; báo cáo HTML của Playwright (artifact CI) | [rtm-report.html](../qa-runs/saucedemo-login-screen/rtm-report.html) · [ai-agent-workflow.html](ai-agent-workflow.html) |
+| RTM (ma trận truy vết hai chiều) | Truy AC → viewpoint → TC → kết quả → bug | Sinh từ file, không gõ tay; AC viết dạng `- **AC-n**` để script đọc | 34/34 AC có test case ([README](../README.md)) |
+
+### 4.9 Chuẩn và phương pháp
+| Chuẩn | Áp dụng ở đâu |
+|---|---|
+| ISTQB (thuật ngữ; kỹ thuật EP, BVA, bảng quyết định, chuyển trạng thái, đoán lỗi) | Thiết kế test case (test-impl), review ([qa-reviewer.md](../.claude/agents/qa-reviewer.md)), [Bài 3](learning/03-thiet-ke-test-case.md) |
+| ISO/IEC/IEEE 29119-3 | Mẫu bug report ([bug-reporter.md](../.claude/agents/bug-reporter.md)); khung [kế hoạch kiểm thử](ke-hoach-kiem-thu.md) |
+| ISO/IEC 25010 | Phân loại đặc tính chất lượng khi review ([qa-reviewer.md](../.claude/agents/qa-reviewer.md) mục 3.5) |
+| RFC 9110 | Kiểm mã trạng thái HTTP của test API ([qa-reviewer.md](../.claude/agents/qa-reviewer.md)) |
+| Conventional Commits | Commit message ([CLAUDE.md](../CLAUDE.md) mục Git) |
 
 ## 5. Phạm vi
-- **Trong phạm vi**: kiểm thử chức năng (functional), dữ liệu đúng/sai/biên, luồng end-to-end, kiểm soát truy cập, API.
-- **Ngoài phạm vi**: kiểm thử hiệu năng, bảo mật chuyên sâu, kiểm thử trên mobile thật. Các mục này chỉ ghi nhận quan sát, không đánh pass/fail.
+Tóm tắt: trong phạm vi là kiểm thử chức năng, dữ liệu đúng / sai / biên, luồng end-to-end, kiểm soát truy cập và API; ngoài phạm vi là hiệu năng, bảo mật chuyên sâu, mobile thật (chỉ ghi quan sát). Bản đầy đủ theo từng hệ thống: [Kế hoạch kiểm thử §4](ke-hoach-kiem-thu.md#4-phạm-vi-trong-và-ngoài).
 
 ## 6. Cách tiếp cận
 **Pipeline 6 AI agent, có 3 điểm người duyệt (HITL):**
@@ -68,13 +134,14 @@ Chi tiết: [Sơ đồ AI agent](ai-agent-workflow.md) · [Bản tương tác](a
 | 7 | Bug report + RTM | defects.md, rtm.md / rtm-report.html (`npm run rtm`) | ✅ |
 | 8 | Sản phẩm + Chi tiết + Giỏ hàng (cả pipeline) | `qa-runs/saucedemo-products-cart-screen/`: 46 TC, 17 bug, RTM, evidence chia theo màn hình | ✅ Xong (review cuối đã xử lý) |
 | 9 | Giỏ hàng → Thanh toán → Hoàn tất (cả pipeline, E2E mua hàng) | `qa-runs/saucedemo-checkout-screen/`: 53 TC (1 bán tự động: PDF làm tay), 21 bug, RTM, evidence + tái hiện độc lập | ✅ Xong (review cuối đã xử lý; gộp vào `main` qua PR #1, CI xanh) |
-| 10 | Test API: Restful Booker (cả pipeline, 2 feature: RB-101 `restful-booker-auth-api`, RB-102 `restful-booker-booking-api`) | `qa-runs/restful-booker-*-api/`: 99 TC (30 + 69), 24 bug (BUG-37 → BUG-60), RTM, evidence + tái hiện độc lập; `tests/api` (client đếm request, che token, sổ lần chạy, kiểm reset 3 dấu hiệu, ngân sách đăng nhập sai, teardown), `npm run check:docs`; [bài 10](learning/10-test-api.md) | ✅ Xong (19 lượt review đã xử lý; nhánh `feat/bai10-restful-booker-api`, chưa gộp vào `main`) |
-| 11 | Hoàn thiện CI, README, tổng kết | Báo cáo tổng kết | ⏳ |
+| 10 | Test API: Restful Booker (cả pipeline, 2 feature: RB-101 `restful-booker-auth-api`, RB-102 `restful-booker-booking-api`) | `qa-runs/restful-booker-*-api/`: 99 TC (30 + 69), 24 bug (BUG-37 → BUG-60), RTM, evidence + tái hiện độc lập; `tests/api` (client đếm request, che token, sổ lần chạy, kiểm reset 3 dấu hiệu, ngân sách đăng nhập sai, teardown), `npm run check:docs`; [bài 10](learning/10-test-api.md) | ✅ Xong (21 lượt review đã xử lý; PR #3 đã gộp vào `main` 2026-11-29) |
+| 11 | Hoàn thiện CI, README, tổng kết | README cho nhà tuyển dụng, [báo cáo tổng kết](test-summary-report.md); Restful Booker cục bộ (Docker) trong CI; PR chỉ chạy smoke + ESLint; [soát `test.fail()` theo L18](audit-test-fail-l18.md); [kế hoạch kiểm thử](ke-hoach-kiem-thu.md); [MCP trong dự án](mcp.md); [bài 11](learning/11-eslint-ci-va-hoan-thien.md). Chưa làm: đo thời gian PR, báo cáo HTML trên GitHub Pages (tùy chọn). Backlog: mở rộng `check:docs` sang `docs/` + README (kiểm dòng bảng bị cắt, ai-log #22), sửa top 10 của bản soát `test.fail()`, bật branch protection cho `main` (người học quyết) | ⏳ |
 
 ## 8. Sản phẩm bàn giao
 - **Tài liệu QA** cho mỗi chức năng (`qa-runs/<feature>/`): requirement, spec review, viewpoint, test case, triage, bug report, RTM.
 - **Code test automation** (`tests/`): Page Object, spec, test data.
-- **CI** tự động chạy và lưu báo cáo HTML sau mỗi lần push.
+- **Kế hoạch kiểm thử** ([`docs/ke-hoach-kiem-thu.md`](ke-hoach-kiem-thu.md)): phạm vi, rủi ro và chiến lược theo tính năng, tiêu chí, vai trò.
+- **CI** chạy theo sự kiện (PR: smoke + lint; `main`: bộ web đầy đủ; hằng tuần: API đầy đủ) và lưu báo cáo HTML.
 - **Ghi chú học tập** (`docs/learning/`): giải thích từng bước bằng tiếng Việt. Kèm [bảng thuật ngữ](thuat-ngu.md).
 - **Nhật ký dùng AI** ([`docs/ai-log.md`](ai-log.md)): AI làm gì, sai ở đâu, người kiểm soát thế nào.
 
@@ -83,37 +150,31 @@ Chi tiết: [Sơ đồ AI agent](ai-agent-workflow.md) · [Bản tương tác](a
 |---|---|
 | Tư duy QA | Review requirement, thiết kế test case bằng các kỹ thuật chuẩn, viết bug report, truy vết RTM |
 | Automation | Playwright + TypeScript, Page Object Model, locator ổn định, xử lý test chập chờn, test API |
-| AI trong kiểm thử | Thiết kế pipeline AI agent, dùng Playwright MCP, kiểm soát và duyệt kết quả AI |
-| DevOps cơ bản | Git, GitHub, CI với GitHub Actions, tối ưu thời gian chạy |
+| AI trong kiểm thử | Thiết kế pipeline AI agent, cho agent dùng trình duyệt thật qua MCP server `playwright-test`, kiểm soát và duyệt kết quả AI |
+| DevOps cơ bản | Git, GitHub, CI với GitHub Actions, Docker, ESLint, tối ưu thời gian chạy |
+
+Công cụ cụ thể và cách áp dụng từng công cụ: xem §4.
 
 ## 10. Tiêu chí hoàn thành
-- 100% AC có ít nhất 1 test case. Mỗi test case truy vết được về AC.
-- Mọi test case `automatable` đã có code, và hoặc **pass**, hoặc **fail kèm bug report đã duyệt**.
-- Không còn test chập chờn chưa rõ nguyên nhân.
-- CI xanh, thời gian chạy dưới 2 phút.
+Tóm tắt: 100 % AC có test case; mọi TC `automatable` có code và pass hoặc fail kèm bug đã duyệt; không còn test chập chờn chưa rõ nguyên nhân; CI xanh, PR chạy smoke dưới 3 phút (PR #4: 65 giây), bộ web đầy đủ trên `main` không quá 30 phút. Bản đầy đủ (kèm tiêu chí bắt đầu, tạm dừng, chạy lại): [Kế hoạch kiểm thử §7](ke-hoach-kiem-thu.md#7-tiêu-chí-bắt-đầu-kết-thúc-tạm-dừng).
 
 ## 11. Rủi ro và cách xử lý
-| Rủi ro | Cách xử lý |
-|---|---|
-| Web demo thay đổi giao diện hoặc tạm ngưng | Locator ổn định, healer sửa script, chạy lại sau |
-| AI sinh kết quả sai nhưng trông hợp lý | 3 điểm người duyệt (HITL). Người thực hiện tự kiểm tra lại mọi kết quả AI |
-| Test chập chờn do mạng | Chờ theo điều kiện, retry chỉ trên CI, phân loại flaky riêng |
-| Chi phí token AI | Làm theo từng chức năng nhỏ, không chạy lại cả pipeline khi không cần |
+Tóm tắt: web demo đổi giao diện, AI sinh kết quả sai mà trông hợp lý, test chập chờn do mạng, chi phí token, máy chủ API công khai không ổn định. Bảng rủi ro dự án và cách xử lý: [Kế hoạch kiểm thử §11](ke-hoach-kiem-thu.md#11-rủi-ro-dự-án-và-cách-xử-lý).
 
 ## 12. Số liệu nổi bật (cập nhật dần)
 | Chỉ số | Giá trị |
 |---|---|
-| Thời gian CI | 11 phút 8 giây → 36 giây ở lần đo đầu. Lần sau 5,5 phút do bước apt của Ubuntu không ổn định. **Đo lại và xử lý ở Bài 10** (dùng Docker image Playwright) |
+| Thời gian CI | 11 phút 8 giây → 36 giây ở lần đo đầu. Lần sau 5,5 phút do bước apt của Ubuntu không ổn định. Đo lại sau Bài 9: xem dòng "Thời gian CI sau Bài 9"; xử lý ở Bài 11 |
 | Đăng nhập: phân tích yêu cầu | 7 AC, 25 quan sát, 25 viewpoint (20 trong phạm vi), 14 câu hỏi, 6 đề xuất cải tiến |
 | Đăng nhập: bug phát hiện sớm (trước khi chạy test) | 4, trong đó 1 lỗi bảo mật: vượt đăng nhập bằng cookie tự tạo |
 | Đăng nhập: test case | 33 TC, phủ 20/20 viewpoint, 7/7 AC |
 | Đăng nhập: code test | 33 test (POM: 2 Page Object, 3 fixture gồm evidence), 5 test smoke (+1 seed = 6 khi chạy `test:smoke`) |
-| Đăng nhập: kết quả chạy | 31 Passed + 2 Failed (bug đã biết, fail đúng chỗ), 0 chập chờn (chạy lặp 66/66). Lần chạy mới nhất `run-20261124-184137`: 17,9 giây |
+| Đăng nhập: kết quả chạy | 31 Passed + 2 Failed (bug đã biết, fail đúng chỗ), 0 chập chờn (chạy lặp 66/66). Lần chạy mới nhất (RTM dùng) `run-20261125-192636`: 27,3 giây |
 | Đăng nhập: RTM | 7/7 AC có test case, 5/7 AC đạt, 2 bug đang mở (1 High bảo mật, 1 Low giao diện) |
 | Sản phẩm + giỏ: phân tích yêu cầu | 7 AC, 36 quan sát, ma trận 6 tài khoản × 3 trang, 45 viewpoint (36 trong phạm vi), 14 câu hỏi, 8 đề xuất cải tiến, tổng 17 bug (BUG-05 → BUG-21) + 1 biến thể BUG-02: khám phá ban đầu thấy phần lớn, các vòng review tìm thêm BUG-20, BUG-21 và nhiều biến thể (BUG-07 chiều ghi, xóa; BUG-11 ở trang giỏ; BUG-21 mất mô tả…) |
 | Sản phẩm + giỏ: test case | 46 TC (45 duyệt ở HITL #2 + TC-046 cho BUG-21), phủ 36/36 viewpoint trong phạm vi, 7/7 AC |
 | Sản phẩm + giỏ: code test | 46 test, 4 Page Object (AppPage dùng chung + 3 màn hình), tag theo màn hình `@list` / `@detail` / `@cart`; script tái hiện độc lập riêng (`npm run repro`) |
-| Sản phẩm + giỏ: kết quả chạy | 29 Passed + 17 Failed (bug đã biết, fail đúng chỗ), 0 chập chờn (chạy lặp 92/92). Lần chạy `run-20261125-150817`: 84 giây |
+| Sản phẩm + giỏ: kết quả chạy | 29 Passed + 17 Failed (bug đã biết, fail đúng chỗ), 0 chập chờn (chạy lặp 92/92). Lần chạy mới nhất (RTM dùng) `run-20261126-163230`: 83,8 giây |
 | Sản phẩm + giỏ: bug report | 17 bug: 1 Critical (sai giá), 7 High (gồm 2 bảo mật), 5 Medium, 4 Low; BUG-17 chỉ ghi nhận (hiệu năng). Tái hiện độc lập 2/2 lần cho mọi bug |
 | Sản phẩm + giỏ: RTM | 7/7 AC có test case, 0/7 AC đạt (AC nào cũng có bug), 17 bug đang mở |
 | Thanh toán: phân tích yêu cầu | 7 AC, 47 quan sát, ma trận 5 tài khoản × 3 trang, 58 viewpoint (47 trong phạm vi), 14 câu hỏi, 11 đề xuất cải tiến, 15 bug mới (BUG-22 → BUG-36) + 6 biến thể bug cũ (BUG-02, 05, 07, 11, 16, 19) + biến thể BUG-03 chỉ ghi nhận (hiệu năng, chưa có AC) |
@@ -123,6 +184,7 @@ Chi tiết: [Sơ đồ AI agent](ai-agent-workflow.md) · [Bản tương tác](a
 | Thanh toán: bug report | 21 bug: 8 High (gồm BUG-29 tính gấp đôi tiền, Critical nếu là hệ thống thật; 2 bảo mật / dữ liệu: cookie tự tạo, giỏ của người trước), 7 Medium, 6 Low. Tái hiện độc lập 2/2 lần cho mọi bug |
 | Thanh toán: RTM | 7/7 AC có test case, 0/7 AC đạt, 21 bug đang mở |
 | Thời gian CI sau Bài 9 | PR #1 (2026-11-26): 133 test đúng dự kiến, 0 chập chờn; chạy test 15,3 phút, cả job 16 phút 9 giây (1 worker, giới hạn 30 phút; ước lượng trước là ~21 phút). Rút ngắn: Bài 11 |
+| Thời gian CI sau Bài 11 | [PR #4](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169) (2026-11-30): cả lần chạy **65 giây** (trước: 16 phút 9 giây). Job `test` 1 phút 0 giây: typecheck + lint (0 error) + 16 test web `@smoke` (11,1 giây). Job `api-smoke` 36 giây: Restful Booker cục bộ sẵn sàng sau 4 giây, 11/11 test xanh, 0 request lên máy chủ công khai. Bộ web đầy đủ chạy khi gộp vào `main` |
 | API (Restful Booker): test case | 99 TC: RB-101 30 TC (5 AC, 31 viewpoint trong phạm vi), RB-102 69 TC (8 AC, 56 viewpoint trong phạm vi); 2 TC `@full` tốn nhiều request (TC-013, TC-067) |
 | API: code test | 30 + 69 test, mỗi feature một lần chạy kèm 1 teardown (project `api`: không mở trình duyệt, `retries: 0`, 1 worker); 4 file hạ tầng `tests/api` + `tests/fixtures/api.ts`; mẫu 5 bước cho bug đã biết (bài học L18); script tái hiện độc lập `tests/repro/restful-booker-*.repro.ts` |
 | API: kết quả chạy chính thức | RB-101 `run-20261128-051405`: 17 Passed + 13 Failed (bug đã biết, fail đúng chỗ), 71,4 giây, 141 request + 1 teardown, 30 lần đăng nhập sai (hết ngân sách TD-27). RB-102 `run-20261128-052139`: 34 Passed + 35 Failed (bug đã biết), 390,6 giây, 962 request + 15 teardown (ước lượng trước: ~864). Tổng 1119 request; 0 chập chờn, 0 `env-reset`, dọn sót 0 (sổ 8 + 159 booking) |
