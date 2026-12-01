@@ -102,7 +102,7 @@
 | D10 | Link trong `review-readme-bai11.md` đổi sang `../docs/…`, `../qa-runs/…` | ✅ |
 | E1 | Ghi nhận: review CI phải đọc cả cài đặt repo (branch protection), không chỉ workflow; đưa vào backlog checklist qa-reviewer cùng đợt mở rộng `check:docs` | ⏭ Backlog |
 | ❓1 | Orchestrator đã kiểm Docker Hub API 2026-11-29: tag `latest` có digest `sha256:a87ae093…` = digest đã ghim. `PORT`: chưa kiểm, vô hại vì 3001 là mặc định; CI của PR sẽ xác nhận | ✅ |
-| ❓2 | Hỏi người dùng khi trình danh sách commit | Chờ người dùng |
+| ❓2 | Người dùng chọn bật (2026-11-30): `test` + `api-smoke` là check bắt buộc, áp cả admin; tài liệu cập nhật ở PR #5 | ✅ |
 
 ## Orchestrator tự kiểm
 - 2026-11-30: không còn 🔴; 3 🟠 đã sửa (A2 chờ link CI). Không cần lượt 2 (quy tắc tinh gọn). Sửa bằng script thay chuỗi chính xác (dừng nếu chuỗi không xuất hiện đúng 1 lần, không có ký tự thoát) và Edit; YAML parse lại OK; `npm run lint` 0 error; `npm run typecheck` sạch; `check:docs` chạy lại trước commit.

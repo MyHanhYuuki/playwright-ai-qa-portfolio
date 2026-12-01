@@ -68,7 +68,7 @@ Không có.
 |---|---|---|---|---|
 | B1 | 🟡 | `README.md` Progress: dòng Checkout `[x]` + link bug report, RTM | ✅ | `README.md` Progress: `[x] SauceDemo Checkout (Your Information → Overview → Complete, PDF receipt): 53 TC, 21 bugs` + link bug reports, RTM, lesson 9 |
 | C1 | 🟡 | `triage.md`: "22 test của 21 bug", BUG-29 High, N1 ghi kết quả Q14 | ✅ | `triage.md`: dòng Failed "22 test của 21 bug đã biết (BUG-24 có 2 TC)"; BUG-29 "High (HITL #3; Critical nếu là hệ thống thật)"; N1 thêm "Kết quả Q14 (HITL #3): cải tiến IMP-12, không cấp số bug" |
-| E1 | 🟡 | `tong-quan-du-an.md` §7 dòng 9 ✅; ghi thời gian CI thật sau lần chạy đầu | ⏳ Một phần | §7 dòng 9 đã ✅ (ghi chú thời gian CI ghi sau). Thời gian CI thật: ghi vào §12 sau lần chạy đầu trên `main` (cần người dùng duyệt gộp nhánh) |
+| E1 | 🟡 | `tong-quan-du-an.md` §7 dòng 9 ✅; ghi thời gian CI thật sau lần chạy đầu | ✅ | §7 dòng 9 ✅; thời gian CI thật đã ghi vào tổng quan §12 ("Thời gian CI sau Bài 9": PR #1, cả job 16 phút 9 giây) |
 
 ## Kiểm lại lượt 2 (2026-11-26)
 Phạm vi: chỉ diff của `README.md`, `triage.md`, `docs/tong-quan-du-an.md`, và kiểm link `README.md` một lần nữa.
