@@ -69,7 +69,8 @@ Phần nào không có nội dung thì bỏ hẳn, không ghi "không có" (gi�
 Được hỏi % hay thời gian thì ước lượng và nói rõ là ước lượng (người dùng chốt 2026-11-26).
 
 ## Quy ước tài liệu
-- Tài liệu tiếng Việt. README và `docs/test-summary-report.md` tiếng Anh (cho nhà tuyển dụng).
+- Tài liệu tiếng Việt. README và `docs/test-summary-report.md` tiếng Anh.
+- Mở đầu mọi file Markdown theo [`docs/chuan-mo-dau-tai-lieu.md`](docs/chuan-mo-dau-tai-lieu.md): sau `# Tiêu đề` là 1 câu mô tả + 3–6 dòng `- **Nhãn**: giá trị` (≤ ~80 từ), không `>`, không emoji; chi tiết đặt ở mục `##` riêng. Không viết câu về đối tượng đọc ("cho ai xem").
 - Đổi `.claude/commands/qa-orchestrator.md` hoặc `.claude/agents/*.md` thì cập nhật `docs/ai-agent-workflow.md` + `.html` **trong cùng commit** (md là nguồn chuẩn).
 - Mỗi bài học trong `docs/learning/` theo khung: 🎯 Tại sao học · 🏭 Ngoài thực tế · 👨‍🏫 Làm mẫu → giải thích → tự làm · ⚠️ Lỗi hay gặp · ✅ Checklist · ❓ Câu hỏi liên quan. Thêm link vào README.
 - Tiêu đề phần hỏi đáp dùng "Câu hỏi liên quan".

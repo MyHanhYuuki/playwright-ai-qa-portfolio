@@ -1,10 +1,11 @@
 # SD-101: Đăng nhập vào Swag Labs (SauceDemo)
 
-> Ticket mô phỏng. SauceDemo là web demo công khai nên không có tài liệu đặc tả chính thức.
-> Ticket này được viết theo đúng kiểu ticket ngoài thực tế: có user story, có AC, và còn vài chỗ chưa rõ.
+Ticket mô phỏng cho màn hình đăng nhập Swag Labs (SauceDemo): user story, 7 AC và các điểm ticket chưa nói rõ.
 
-- **Target URL**: https://www.saucedemo.com
 - **Loại**: Feature · **Sprint**: 1 · **Priority**: High
+- **Target URL**: https://www.saucedemo.com
+- **Màn hình**: trang đăng nhập `/`
+- **Nguồn đặc tả**: không có tài liệu chính thức (mục "Ghi chú")
 
 ## User story
 **Là** khách hàng của Swag Labs,
@@ -27,3 +28,7 @@ Password chung: `secret_sauce`
 ## Ngoài phạm vi
 - Đăng ký tài khoản, quên mật khẩu (web không có chức năng này)
 - Kiểm thử hiệu năng, bảo mật chuyên sâu (SQL injection, brute force)
+
+## Ghi chú
+- Ticket mô phỏng. SauceDemo là web demo công khai nên không có tài liệu đặc tả chính thức.
+- Ticket này được viết theo đúng kiểu ticket ngoài thực tế: có user story, có AC, và còn vài chỗ chưa rõ.

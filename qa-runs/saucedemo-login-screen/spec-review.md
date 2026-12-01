@@ -1,5 +1,13 @@
 # Spec Review: SD-101 Đăng nhập Swag Labs (SauceDemo)
 
+Phân tích yêu cầu SD-101: AC, business rule, quan sát trên web thật, phạm vi test và checklist review.
+
+- **Phạm vi**: màn hình đăng nhập · 7 AC ([`requirement.md`](requirement/requirement.md))
+- **Business rule**: BR-1 → BR-3
+- **Quan sát**: O-01 → O-25 (khám phá web 2026-11-24, Chromium)
+- **Viewpoint**: 20 trong phạm vi · 5 ngoài phạm vi ([`viewpoint.csv`](viewpoint.csv))
+- **Liên quan**: [`q-and-a.md`](q-and-a.md) · [`known-issues.md`](known-issues.md) · [`improvements.md`](improvements.md)
+
 ## Tóm tắt
 Người dùng đăng nhập bằng username và password để vào trang danh sách sản phẩm. Hệ thống phải báo lỗi khi bỏ trống, khi sai thông tin và khi tài khoản bị khóa. Đồng thời phải chặn người chưa đăng nhập vào các trang bên trong và cho phép đăng xuất.
 

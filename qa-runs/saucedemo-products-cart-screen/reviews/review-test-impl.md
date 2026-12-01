@@ -1,12 +1,22 @@
-> Tiến độ: ✅ Hoàn tất
-
 # Review: test-impl, saucedemo-products-cart-screen (SD-102)
 
-- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB) · **Kết luận**: ⚠️ **Cần sửa trước HITL #2**
+Biên bản review bước test-impl của SD-102 (test case bản nháp và dữ liệu test), trước HITL #2.
+
+- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB)
+- **Phạm vi**: `test-cases.csv` (45 TC, `draft`), `test-data.md`, `tests/data/products.ts`
+- **Kết luận**: **Cần sửa trước HITL #2** · 0 Critical · 8 Major · 18 Minor · 0 điểm nghi ngờ
+- **Xử lý**: hoàn tất
+- **Nguồn**: tài liệu SD-102, `review-test-design.md`, mẫu SD-101 · kiểm chứng trên web
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa trước HITL #2**. Tiến độ xử lý: ✅ Hoàn tất.
+
+0 🔴 · 8 🟠 · 18 🟡. Vấn đề chính: thiếu biến thể bug (A1, A2, B1, B2), TC-018/TC-019 không chạy được hết biến thể như đang viết (D1), cách đo xoay biểu tượng ở TC-035 sẽ cho kết quả PASS sai (D2), TC-027 so mô tả với dữ liệu không tồn tại (C1), thiếu cột `screen` theo quy ước mới (D9).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `test-cases.csv` (45 TC, `draft`), `test-data.md`, `tests/data/products.ts`. Đối chiếu `requirement.md`, `spec-review.md` (kể cả ma trận), `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md`, `review-test-design.md`, mẫu `qa-runs/saucedemo-login-screen/`.
 - **Phủ**: 37/37 viewpoint `scope=in` có ≥ 1 TC. 17/17 bug (BUG-05 → BUG-20 + biến thể BUG-02) có TC bắt, expected theo câu trả lời Q&A. Mọi ô ❌ của ma trận có TC. Thứ tự sắp xếp ở TC-006 → TC-009 khớp `sortOrders` trong `products.ts` (cùng giá $15.99: Bolt trước Red ở cả 2 chiều, theo Q6). Không có mật khẩu thật trong TC. Mọi mã TD / MSG được tham chiếu đều có trong `test-data.md`.
 - **Kiểm chứng trên web** (Chromium, 1280×720, mỗi tình huống một context mới, chờ phần tử riêng của trang đích, mỗi tình huống chạy 2 lần, kết quả 2 lần giống nhau). **Khớp với TC**: `?id=99` hiện đúng chữ `ITEM NOT FOUND` (MSG-03) và vẫn có nút `Add to cart`; `?id=4.9`, `?id=0x4` mở Backpack, `abc` và rỗng hiện `ITEM NOT FOUND`; đăng xuất ở trang chi tiết rồi Back → `/` với `…'/inventory-item.html' when you are logged in.` (không có `?id`); 2 tab (TC-044): tab B bấm biểu tượng giỏ thấy số 1 và dòng Backpack, tải lại vẫn đúng, nên expected thực tế được; `visual_user` giá sai cả 6 sản phẩm, khác nhau mỗi lần tải, trang giỏ vẫn $29.99; tọa độ bố cục ổn định qua 2 lần (biểu tượng giỏ 1034,39 so với 1220,10; nút Add Red 1029 so với 975; Checkout 1060,0 so với 1045,412, `standard_user` Checkout và Continue Shopping cùng y 412); `problem_user` bấm Add ở Bolt T-Shirt thì không có nút Remove và không có số giỏ; id, giá, khóa ảnh của TD-06 đúng; trang giỏ có `Your Cart`, `QTY`, `Description`.
-- **Tóm tắt**: 0 🔴 · 8 🟠 · 18 🟡. Vấn đề chính: thiếu biến thể bug (A1, A2, B1, B2), TC-018/TC-019 không chạy được hết biến thể như đang viết (D1), cách đo xoay biểu tượng ở TC-035 sẽ cho kết quả PASS sai (D2), TC-027 so mô tả với dữ liệu không tồn tại (C1), thiếu cột `screen` theo quy ước mới (D9).
 
 ## A. Phát hiện mới (đã kiểm chứng trên web)
 | # | Vấn đề | Bằng chứng | Mức | Đề xuất |

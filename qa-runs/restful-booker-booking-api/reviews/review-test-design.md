@@ -1,11 +1,20 @@
 # Review: test-design, restful-booker-booking-api (RB-102)
 
-- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB) · **Kết luận**: ⚠️ **Cần sửa trước HITL #1**
+Biên bản review bước test-design của RB-102, trước HITL #1.
+
+- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB)
+- **Phạm vi**: requirement, `spec-review.md`, `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md`
+- **Kết luận**: **Cần sửa trước HITL #1** · 0 Critical · 6 Major · 12 Minor
+- **Nguồn**: API thật (145 request, đã dọn) · `CLAUDE.md` · `knowledge-base/q-and-a-archive.md` · RB-101
+
+## Tóm tắt
+0 🔴 · 6 🟠 · 12 🟡. Phân tích rất kỹ, 7 bug High đều **tái hiện đúng** trên API thật. Vấn đề chính: BUG-B2 nặng hơn mô tả vì định dạng **urlencoded** (có trong tài liệu) không bao giờ lưu được `depositpaid = false` (A1); tham số lọc dạng object bị **bỏ qua**, trả toàn bộ danh sách, chưa có viewpoint (A2); "cắt khoảng trắng khi lưu" được chấm "không phải bug" mà không có oracle, ngược AC-1 (B1); DELETE trả 201 được đề xuất là hợp đồng trong khi RB-101 chấm cùng mẫu tài liệu (`GET /ping` 201) là bug (C1).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `requirement/requirement.md` (8 AC), `requirement/apidoc.txt`, `spec-review.md` (O-01 → O-36, 2 bảng ma trận, BR-1 → BR-14), `viewpoint.csv` (57 dòng), `q-and-a.md` (Q1 → Q12), `known-issues.md` (BUG-B1 → BUG-B17, lưu ý cho bước sau), `improvements.md` (IMP-01 → IMP-12).
 - **Nguồn đối chiếu**: `CLAUDE.md` (điểm 4 "biến thể hay số mới", điểm 7 cột `screen`), `knowledge-base/q-and-a-archive.md`, `scripts/build-rtm.mjs` (cách tách cột `screen`), `qa-runs/restful-booker-auth-api/` (RB-101, phân tích song song: `known-issues.md`, `q-and-a.md`, `improvements.md`, `viewpoint.csv`), mẫu SD-103 `qa-runs/saucedemo-checkout-screen/`.
 - **Cách kiểm**: script Node `fetch` đặt **ngoài repo** (thư mục tạm của hệ điều hành), mỗi request độc lập, không cookie phiên. Mọi booking tạo ra có `firstname` = `QA-RB102-REV`, `lastname` mang mã lần chạy; chỉ sửa / xóa booking của mình; trước mỗi lần xóa `GET` lại và kiểm `firstname` + `lastname`. BUG-B11 chỉ dùng **2 booking của mình** (X, Y). Mật khẩu quản trị đọc từ biến môi trường, mặc định giải mã từ giá trị công khai trong tài liệu (không in ra, không ghi vào báo cáo). Mỗi bug High chạy **2 lần** (lần 1 / lần 2 dùng bộ ngày lọc khác nhau). **Tổng 145 request**. Dọn dẹp: xóa 26 bản ghi (gồm 2 bản ghi trùng id của mỗi lần thử BUG-B11), kiểm lại `GET /booking?firstname=QA-RB102-REV` → `[]` sau mỗi lần chạy.
 - **Tự đếm lại**: `viewpoint.csv` 57 dòng, **50 `in` / 7 `out`**, đủ 8 cột; trục data 33 · functional 11 · non-functional 7 · flow 6; priority high 23 · medium 20 · low 14. AC-1 → AC-8 đều có viewpoint `in` (AC-1: 20, AC-2: 4, AC-3: 8, AC-4: 11, AC-5: 11, AC-6: 5, AC-7: 3, AC-8: 6). O-01 → O-36 (36). `q-and-a.md` 12 câu (8 Blocking: Q1–Q8; 4 Non-blocking: Q9–Q12), cả 12 `Open`. `known-issues.md` 17 bug BUG-B1 → BUG-B17, bug nào cũng có ≥ 1 viewpoint. `improvements.md` 12 mục. Cột `screen`: 6 endpoint + `Cả 6`; `build-rtm.mjs` (dòng 68–71) tách theo `+ → ; ,` nên tên endpoint (`/`, `:`) không bị cắt sai, `Cả 6` được hiểu là mọi endpoint ✅.
-- **Tóm tắt**: 0 🔴 · 6 🟠 · 12 🟡. Phân tích rất kỹ, 7 bug High đều **tái hiện đúng** trên API thật. Vấn đề chính: BUG-B2 nặng hơn mô tả vì định dạng **urlencoded** (có trong tài liệu) không bao giờ lưu được `depositpaid = false` (A1); tham số lọc dạng object bị **bỏ qua**, trả toàn bộ danh sách, chưa có viewpoint (A2); "cắt khoảng trắng khi lưu" được chấm "không phải bug" mà không có oracle, ngược AC-1 (B1); DELETE trả 201 được đề xuất là hợp đồng trong khi RB-101 chấm cùng mẫu tài liệu (`GET /ping` 201) là bug (C1).
 
 ## Kiểm chứng bug High trên API thật
 | Bug | Kết quả | Cách kiểm (2 lần) |

@@ -1,8 +1,11 @@
 # Evidence: restful-booker-booking-api
 
-> Mục lục dựng lại bằng `npm run test:evidence -- restful-booker-booking-api --index-only` lúc 2026-11-28T06:02:03.111Z từ evidence có sẵn (không chạy test). Thời điểm chạy của từng test case ghi trong README của nó.
-> Feature API: mỗi test case có README liệt kê từng bước, request / response (method, đường dẫn, mã, header chính, trích body) và dòng **"Cần xem"**. Không có ảnh / video.
-> Token, cookie, Authorization, mật khẩu đã được che (`***`).
+Mục lục bằng chứng test của `restful-booker-booking-api` theo bug và theo test case; chi tiết nằm trong README của từng thư mục.
+
+- **Tạo bởi**: `npm run test:evidence -- restful-booker-booking-api --index-only` · 2026-12-01T06:24:10.904Z (dựng lại mục lục, không chạy test)
+- **Số liệu**: 69 test case · 20 thư mục bug
+- **Nội dung**: request / response từng bước và dòng "Cần xem"; token, mật khẩu che bằng `***`
+- **Tái hiện độc lập**: thư mục `manual/` của từng bug (`npm run repro`)
 
 ## Bug (theo ticket)
 | Ticket_BUG | Endpoint của TC | Nội dung | Thư mục |
@@ -10,38 +13,58 @@
 | [id_bug_41]_BUG-41 | POST /booking | TC-004 | [bugs/[id_bug_41]_BUG-41/TC-004](<bugs/[id_bug_41]_BUG-41/TC-004/README.md>) |
 | [id_bug_41]_BUG-41 | POST /booking | TC-005 | [bugs/[id_bug_41]_BUG-41/TC-005](<bugs/[id_bug_41]_BUG-41/TC-005/README.md>) |
 | [id_bug_41]_BUG-41 | POST /booking | TC-007 | [bugs/[id_bug_41]_BUG-41/TC-007](<bugs/[id_bug_41]_BUG-41/TC-007/README.md>) |
+| [id_bug_41]_BUG-41 |  | Tái hiện độc lập | [bugs/[id_bug_41]_BUG-41/manual](<bugs/[id_bug_41]_BUG-41/manual/README.md>) |
 | [id_bug_42]_BUG-42 | POST /booking | TC-012 | [bugs/[id_bug_42]_BUG-42/TC-012](<bugs/[id_bug_42]_BUG-42/TC-012/README.md>) |
 | [id_bug_42]_BUG-42 | PUT /booking/:id → GET /booking/:id | TC-045 | [bugs/[id_bug_42]_BUG-42/TC-045](<bugs/[id_bug_42]_BUG-42/TC-045/README.md>) |
 | [id_bug_42]_BUG-42 | PATCH /booking/:id → GET /booking/:id | TC-051 | [bugs/[id_bug_42]_BUG-42/TC-051](<bugs/[id_bug_42]_BUG-42/TC-051/README.md>) |
 | [id_bug_42]_BUG-42 | POST /booking + PUT /booking/:id + PATCH /booking/:id | TC-058 | [bugs/[id_bug_42]_BUG-42/TC-058](<bugs/[id_bug_42]_BUG-42/TC-058/README.md>) |
+| [id_bug_42]_BUG-42 |  | Tái hiện độc lập | [bugs/[id_bug_42]_BUG-42/manual](<bugs/[id_bug_42]_BUG-42/manual/README.md>) |
 | [id_bug_43]_BUG-43 | POST /booking | TC-008 | [bugs/[id_bug_43]_BUG-43/TC-008](<bugs/[id_bug_43]_BUG-43/TC-008/README.md>) |
 | [id_bug_43]_BUG-43 | POST /booking → GET /booking/:id | TC-009 | [bugs/[id_bug_43]_BUG-43/TC-009](<bugs/[id_bug_43]_BUG-43/TC-009/README.md>) |
 | [id_bug_43]_BUG-43 | PUT /booking/:id → GET /booking/:id | TC-044 | [bugs/[id_bug_43]_BUG-43/TC-044](<bugs/[id_bug_43]_BUG-43/TC-044/README.md>) |
 | [id_bug_43]_BUG-43 | PATCH /booking/:id → GET /booking/:id | TC-050 | [bugs/[id_bug_43]_BUG-43/TC-050](<bugs/[id_bug_43]_BUG-43/TC-050/README.md>) |
+| [id_bug_43]_BUG-43 |  | Tái hiện độc lập | [bugs/[id_bug_43]_BUG-43/manual](<bugs/[id_bug_43]_BUG-43/manual/README.md>) |
 | [id_bug_44]_BUG-44 | POST /booking | TC-013 | [bugs/[id_bug_44]_BUG-44/TC-013](<bugs/[id_bug_44]_BUG-44/TC-013/README.md>) |
 | [id_bug_44]_BUG-44 | POST /booking | TC-014 | [bugs/[id_bug_44]_BUG-44/TC-014](<bugs/[id_bug_44]_BUG-44/TC-014/README.md>) |
 | [id_bug_44]_BUG-44 | PATCH /booking/:id → GET /booking/:id | TC-052 | [bugs/[id_bug_44]_BUG-44/TC-052](<bugs/[id_bug_44]_BUG-44/TC-052/README.md>) |
+| [id_bug_44]_BUG-44 |  | Tái hiện độc lập | [bugs/[id_bug_44]_BUG-44/manual](<bugs/[id_bug_44]_BUG-44/manual/README.md>) |
 | [id_bug_45]_BUG-45 | PATCH /booking/:id → GET /booking/:id | TC-048 | [bugs/[id_bug_45]_BUG-45/TC-048](<bugs/[id_bug_45]_BUG-45/TC-048/README.md>) |
+| [id_bug_45]_BUG-45 |  | Tái hiện độc lập | [bugs/[id_bug_45]_BUG-45/manual](<bugs/[id_bug_45]_BUG-45/manual/README.md>) |
 | [id_bug_46]_BUG-46 | GET /booking | TC-035 | [bugs/[id_bug_46]_BUG-46/TC-035](<bugs/[id_bug_46]_BUG-46/TC-035/README.md>) |
+| [id_bug_46]_BUG-46 |  | Tái hiện độc lập | [bugs/[id_bug_46]_BUG-46/manual](<bugs/[id_bug_46]_BUG-46/manual/README.md>) |
 | [id_bug_47]_BUG-47 | GET /booking | TC-033 | [bugs/[id_bug_47]_BUG-47/TC-033](<bugs/[id_bug_47]_BUG-47/TC-033/README.md>) |
+| [id_bug_47]_BUG-47 |  | Tái hiện độc lập | [bugs/[id_bug_47]_BUG-47/manual](<bugs/[id_bug_47]_BUG-47/manual/README.md>) |
 | [id_bug_48]_BUG-48 | GET /booking | TC-037 | [bugs/[id_bug_48]_BUG-48/TC-037](<bugs/[id_bug_48]_BUG-48/TC-037/README.md>) |
 | [id_bug_48]_BUG-48 | GET /booking | TC-038 | [bugs/[id_bug_48]_BUG-48/TC-038](<bugs/[id_bug_48]_BUG-48/TC-038/README.md>) |
+| [id_bug_48]_BUG-48 |  | Tái hiện độc lập | [bugs/[id_bug_48]_BUG-48/manual](<bugs/[id_bug_48]_BUG-48/manual/README.md>) |
 | [id_bug_49]_BUG-49 | POST /booking + GET /booking/:id | TC-062 | [bugs/[id_bug_49]_BUG-49/TC-062](<bugs/[id_bug_49]_BUG-49/TC-062/README.md>) |
+| [id_bug_49]_BUG-49 |  | Tái hiện độc lập | [bugs/[id_bug_49]_BUG-49/manual](<bugs/[id_bug_49]_BUG-49/manual/README.md>) |
 | [id_bug_50]_BUG-50 | GET /booking/:id + POST /booking + PUT /booking/:id | TC-061 | [bugs/[id_bug_50]_BUG-50/TC-061](<bugs/[id_bug_50]_BUG-50/TC-061/README.md>) |
+| [id_bug_50]_BUG-50 |  | Tái hiện độc lập | [bugs/[id_bug_50]_BUG-50/manual](<bugs/[id_bug_50]_BUG-50/manual/README.md>) |
 | [id_bug_51]_BUG-51 | PUT /booking/:id + PATCH /booking/:id | TC-064 | [bugs/[id_bug_51]_BUG-51/TC-064](<bugs/[id_bug_51]_BUG-51/TC-064/README.md>) |
+| [id_bug_51]_BUG-51 |  | Tái hiện độc lập | [bugs/[id_bug_51]_BUG-51/manual](<bugs/[id_bug_51]_BUG-51/manual/README.md>) |
 | [id_bug_52]_BUG-52 | DELETE /booking/:id → PUT /booking/:id + PATCH /booking/:id | TC-055 | [bugs/[id_bug_52]_BUG-52/TC-055](<bugs/[id_bug_52]_BUG-52/TC-055/README.md>) |
 | [id_bug_52]_BUG-52 | PUT /booking/:id + PATCH /booking/:id + DELETE /booking/:id | TC-065 | [bugs/[id_bug_52]_BUG-52/TC-065](<bugs/[id_bug_52]_BUG-52/TC-065/README.md>) |
+| [id_bug_52]_BUG-52 |  | Tái hiện độc lập | [bugs/[id_bug_52]_BUG-52/manual](<bugs/[id_bug_52]_BUG-52/manual/README.md>) |
 | [id_bug_53]_BUG-53 | PUT /booking/:id → GET /booking/:id | TC-042 | [bugs/[id_bug_53]_BUG-53/TC-042](<bugs/[id_bug_53]_BUG-53/TC-042/README.md>) |
+| [id_bug_53]_BUG-53 |  | Tái hiện độc lập | [bugs/[id_bug_53]_BUG-53/manual](<bugs/[id_bug_53]_BUG-53/manual/README.md>) |
 | [id_bug_54]_BUG-54 | GET /booking/:id + PUT /booking/:id + PATCH /booking/:id + DELETE /booking/:id | TC-063 | [bugs/[id_bug_54]_BUG-54/TC-063](<bugs/[id_bug_54]_BUG-54/TC-063/README.md>) |
+| [id_bug_54]_BUG-54 |  | Tái hiện độc lập | [bugs/[id_bug_54]_BUG-54/manual](<bugs/[id_bug_54]_BUG-54/manual/README.md>) |
 | [id_bug_55]_BUG-55 | POST /booking | TC-003 | [bugs/[id_bug_55]_BUG-55/TC-003](<bugs/[id_bug_55]_BUG-55/TC-003/README.md>) |
 | [id_bug_55]_BUG-55 | POST /booking | TC-017 | [bugs/[id_bug_55]_BUG-55/TC-017](<bugs/[id_bug_55]_BUG-55/TC-017/README.md>) |
 | [id_bug_55]_BUG-55 | PATCH /booking/:id → GET /booking/:id | TC-053 | [bugs/[id_bug_55]_BUG-55/TC-053](<bugs/[id_bug_55]_BUG-55/TC-053/README.md>) |
+| [id_bug_55]_BUG-55 |  | Tái hiện độc lập | [bugs/[id_bug_55]_BUG-55/manual](<bugs/[id_bug_55]_BUG-55/manual/README.md>) |
 | [id_bug_56]_BUG-56 | POST /booking | TC-016 | [bugs/[id_bug_56]_BUG-56/TC-016](<bugs/[id_bug_56]_BUG-56/TC-016/README.md>) |
 | [id_bug_56]_BUG-56 | PUT /booking/:id → GET /booking/:id | TC-046 | [bugs/[id_bug_56]_BUG-56/TC-046](<bugs/[id_bug_56]_BUG-56/TC-046/README.md>) |
+| [id_bug_56]_BUG-56 |  | Tái hiện độc lập | [bugs/[id_bug_56]_BUG-56/manual](<bugs/[id_bug_56]_BUG-56/manual/README.md>) |
 | [id_bug_57]_BUG-57 | POST /booking | TC-011 | [bugs/[id_bug_57]_BUG-57/TC-011](<bugs/[id_bug_57]_BUG-57/TC-011/README.md>) |
+| [id_bug_57]_BUG-57 |  | Tái hiện độc lập | [bugs/[id_bug_57]_BUG-57/manual](<bugs/[id_bug_57]_BUG-57/manual/README.md>) |
 | [id_bug_58]_BUG-58 | POST /booking | TC-023 | [bugs/[id_bug_58]_BUG-58/TC-023](<bugs/[id_bug_58]_BUG-58/TC-023/README.md>) |
+| [id_bug_58]_BUG-58 |  | Tái hiện độc lập | [bugs/[id_bug_58]_BUG-58/manual](<bugs/[id_bug_58]_BUG-58/manual/README.md>) |
 | [id_bug_59]_BUG-59 | POST /booking → GET /booking/:id | TC-019 | [bugs/[id_bug_59]_BUG-59/TC-019](<bugs/[id_bug_59]_BUG-59/TC-019/README.md>) |
+| [id_bug_59]_BUG-59 |  | Tái hiện độc lập | [bugs/[id_bug_59]_BUG-59/manual](<bugs/[id_bug_59]_BUG-59/manual/README.md>) |
 | [id_bug_60]_BUG-60 | GET /booking/:id | TC-026 | [bugs/[id_bug_60]_BUG-60/TC-026](<bugs/[id_bug_60]_BUG-60/TC-026/README.md>) |
+| [id_bug_60]_BUG-60 |  | Tái hiện độc lập | [bugs/[id_bug_60]_BUG-60/manual](<bugs/[id_bug_60]_BUG-60/manual/README.md>) |
 
 ## Tất cả test case
 

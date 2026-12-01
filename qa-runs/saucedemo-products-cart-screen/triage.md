@@ -1,12 +1,12 @@
 # Triage Report: run-20261126-163230
 
-- **Phạm vi**: toàn bộ `tests/specs/saucedemo-products-cart-screen.spec.ts` (46 test, 3 màn hình) · 84 giây (lần chạy lại 2026-11-26 sau khi dọn backlog: TC-013 thêm bước tải lại, TC-044 thêm ảnh tab B; kết quả như cũ 29 Passed + 17 Failed đúng bug)
-- **Môi trường**: Playwright 1.65.1 · Chromium (Desktop Chrome, 1280×720) · Node 26 · Windows 11 · https://www.saucedemo.com · 9 workers (mặc định của Playwright: một nửa số nhân, máy có 18 nhân logic; trên CI là 1), `--retries=0` khi chạy lặp
-- **Kết quả chi tiết**: [`run-results/run-20261126-163230.json`](run-results/run-20261126-163230.json). Mỗi test có `errors` (tên assertion), `error_details` (đủ Expected / Received) và `annotations`. Mọi giá trị "Actual" dưới đây trích từ `error_details`.
-- **Kiểm tra độ ổn định**: [`run-results/stability-20261125-1512.json`](run-results/stability-20261125-1512.json): cả bộ × 2 lần, 92/92 đúng như mong đợi, không test chập chờn. File này chỉ ghi "đúng như mong đợi / không", không chứa nội dung lỗi, nên chỉ chứng minh test ổn định.
-- **Kiểm tra lỗi bị che**: `test:run` không cảnh báo lỗi code test (dò **toàn bộ** nội dung lỗi). Đọc `error_details` của 17 test bug đã biết: mọi lỗi đều là assertion của bug.
-- **Evidence** là một lần chạy riêng (`npm run test:evidence`) ngay sau lần chạy chính thức, cùng code. Với BUG-14 giá đổi ngẫu nhiên mỗi lần tải, nên giá trên ảnh khác giá trong run JSON.
-- Các lần chạy trước giữ lại làm lịch sử, không dùng cho RTM: `run-20261125-002432` (bản nháp code), `run-20261125-105852` (trước khi sửa theo review-executor, review-test-impl-r2), `run-20261125-123044` (45 test, trước review-defects), `run-20261125-140215` (trước review cuối: TC-046 chưa kiểm mô tả), `run-20261125-150817` (trước khi dọn backlog 2026-11-26: TC-013 chưa tải lại).
+Phân loại kết quả lần chạy của SD-102 (3 màn hình), làm đầu vào cho HITL #3.
+
+- **Phạm vi**: SD-102 `saucedemo-products-cart-screen` · 46 TC, 3 màn hình
+- **Kết quả**: Passed 29 · Failed 17 (bug đã biết) · 0 flaky · 0 script-issue
+- **Độ ổn định**: chạy lặp ×2, 92/92 đúng như mong đợi
+- **Quyết định**: HITL #3 (2026-11-25) duyệt 16 bug + BUG-21 sau review ([`defects.md`](defects.md))
+- **Nguồn**: [`run-20261126-163230.json`](run-results/run-20261126-163230.json)
 
 ## Summary
 | Status | Count | Ghi chú |
@@ -16,6 +16,15 @@
 | flaky | 0 | |
 | script-issue | 0 | Đã sửa hết trong bước này, xem mục "Lỗi code test đã sửa" |
 | real-bug | **17** | HITL #3: ✅ approved cả 16 bug (2026-11-25), giữ mức đề xuất, riêng **BUG-06 nâng lên Medium**. **BUG-21** phát hiện ở review-defects A3, người duyệt chốt Low, sau review cuối (mất mô tả) nâng **Medium** (2026-11-25) |
+
+## Thông tin lần chạy
+- **Phạm vi**: toàn bộ `tests/specs/saucedemo-products-cart-screen.spec.ts` (46 test, 3 màn hình) · 84 giây (lần chạy lại 2026-11-26 sau khi dọn backlog: TC-013 thêm bước tải lại, TC-044 thêm ảnh tab B; kết quả như cũ 29 Passed + 17 Failed đúng bug)
+- **Môi trường**: Playwright 1.65.1 · Chromium (Desktop Chrome, 1280×720) · Node 26 · Windows 11 · https://www.saucedemo.com · 9 workers (mặc định của Playwright: một nửa số nhân, máy có 18 nhân logic; trên CI là 1), `--retries=0` khi chạy lặp
+- **Kết quả chi tiết**: [`run-results/run-20261126-163230.json`](run-results/run-20261126-163230.json). Mỗi test có `errors` (tên assertion), `error_details` (đủ Expected / Received) và `annotations`. Mọi giá trị "Actual" trong file này trích từ `error_details`.
+- **Kiểm tra độ ổn định**: [`run-results/stability-20261125-1512.json`](run-results/stability-20261125-1512.json): cả bộ × 2 lần, 92/92 đúng như mong đợi, không test chập chờn. File này chỉ ghi "đúng như mong đợi / không", không chứa nội dung lỗi, nên chỉ chứng minh test ổn định.
+- **Kiểm tra lỗi bị che**: `test:run` không cảnh báo lỗi code test (dò **toàn bộ** nội dung lỗi). Đọc `error_details` của 17 test bug đã biết: mọi lỗi đều là assertion của bug.
+- **Evidence** là một lần chạy riêng (`npm run test:evidence`) ngay sau lần chạy chính thức, cùng code. Với BUG-14 giá đổi ngẫu nhiên mỗi lần tải, nên giá trên ảnh khác giá trong run JSON.
+- Các lần chạy trước giữ lại làm lịch sử, không dùng cho RTM: `run-20261125-002432` (bản nháp code), `run-20261125-105852` (trước khi sửa theo review-executor, review-test-impl-r2), `run-20261125-123044` (45 test, trước review-defects), `run-20261125-140215` (trước review cuối: TC-046 chưa kiểm mô tả), `run-20261125-150817` (trước khi dọn backlog 2026-11-26: TC-013 chưa tải lại).
 
 ## Real Bugs (→ HITL #3: ✅ đã duyệt 2026-11-25)
 "Lỗi bắt được" = số điểm kiểm sai trong `error_details`. Màn hình theo `known-issues.md`.

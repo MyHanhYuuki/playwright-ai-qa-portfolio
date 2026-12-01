@@ -1,13 +1,17 @@
 # Q&A sheet: SD-102 Sản phẩm, chi tiết, giỏ hàng
 
-> **Phiếu hỏi đáp duy nhất** của chức năng: test-design đặt câu hỏi, người duyệt (PO/BA) trả lời ở HITL #1.
-> Trạng thái: `Open` (chờ trả lời) · `Answered` (đã chốt).
-> O-xx = quan sát trong [`spec-review.md`](spec-review.md). IMP-xx = [`improvements.md`](improvements.md). BUG-xx = [`known-issues.md`](known-issues.md). TVP-xxx = [`viewpoint.csv`](viewpoint.csv).
-> Câu hỏi **chia theo màn hình** để không nhầm giữa các màn hình. Câu ảnh hưởng nhiều màn hình nằm ở mục "Chung". Cột "Loại": Blocking = phải trả lời trước khi viết test case.
-> Câu có ghi "(knowledge-base)" là đề xuất dựa trên quy tắc đã chốt ở SD-101, vẫn cần người duyệt xác nhận.
+Phiếu hỏi đáp duy nhất của SD-102: test-design đặt câu hỏi, người duyệt (PO/BA) trả lời ở HITL #1; câu hỏi chia theo màn hình.
 
-**Tổng hợp**: 14 câu (6 blocking, 8 non-blocking) · Answered 14 · Open 0
+- **Tổng hợp**: 14 câu (6 blocking, 8 non-blocking) · Answered 14 · Open 0
+- **Chốt**: HITL #1 (2026-11-24) "đồng ý tất cả đề xuất" (Q1–Q14)
+- **Liên quan**: [`spec-review.md`](spec-review.md) · [`known-issues.md`](known-issues.md) · [`improvements.md`](improvements.md) · [`viewpoint.csv`](viewpoint.csv)
 
+## Quy ước
+- **Trạng thái**: `Open` (chờ trả lời) · `Answered` (đã chốt).
+- **Mã**: O-xx = quan sát trong [`spec-review.md`](spec-review.md). IMP-xx = [`improvements.md`](improvements.md). BUG-xx = [`known-issues.md`](known-issues.md). TVP-xxx = [`viewpoint.csv`](viewpoint.csv).
+- **Cách chia**: câu hỏi **chia theo màn hình** để không nhầm giữa các màn hình. Câu ảnh hưởng nhiều màn hình nằm ở mục "Chung".
+- **Cột "Loại"**: Blocking = phải trả lời trước khi viết test case.
+- **"(knowledge-base)"**: câu có ghi này là đề xuất dựa trên quy tắc đã chốt ở SD-101, vẫn cần người duyệt xác nhận.
 
 ## Chung: cả 3 màn hình (tài khoản, menu, dữ liệu giỏ)
 | # | Loại | Câu hỏi | Context | Đề xuất | Trả lời | Trạng thái | Ảnh hưởng tới test |

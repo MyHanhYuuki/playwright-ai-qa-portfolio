@@ -1,8 +1,11 @@
 # Evidence: saucedemo-products-cart-screen
 
-> Tạo tự động bởi `npm run test:evidence` lúc 2026-11-26T09:41:13.587Z.
-> Mỗi ảnh có **khung đỏ** khoanh vùng cần xem và dòng **"Cần xem"** nói rõ phải kiểm tra gì. Test case có bug (hoặc kết quả bất thường) có thêm video.
-> Thư mục `manual/` trong từng bug: ảnh **tái hiện độc lập** (script riêng `npm run repro`, không dùng code test), tách khỏi ảnh của test tự động.
+Mục lục bằng chứng test của `saucedemo-products-cart-screen` theo bug và theo test case; chi tiết nằm trong README của từng thư mục.
+
+- **Tạo bởi**: `npm run test:evidence -- saucedemo-products-cart-screen --index-only` · 2026-12-01T06:24:08.892Z (dựng lại mục lục, không chạy test)
+- **Số liệu**: 46 test case · 17 thư mục bug
+- **Nội dung**: ảnh khung đỏ và dòng "Cần xem"; test case có bug có thêm video
+- **Tái hiện độc lập**: thư mục `manual/` của từng bug (`npm run repro`)
 
 ## Bug (theo ticket)
 | Ticket_BUG | Màn hình của TC | Nội dung | Thư mục |

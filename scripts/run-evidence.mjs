@@ -92,20 +92,20 @@ if (fs.existsSync(evDir)) {
   const lines = [
     `# Evidence: ${feature}`,
     '',
+    `Mục lục bằng chứng test của \`${feature}\` theo bug và theo test case; chi tiết nằm trong README của từng thư mục.`,
+    '',
     // --index-only run by hand: the time is the index rebuild, NOT a test run (review-executor lượt 2 N1)
     indexOnly && !process.env.EVIDENCE_INDEX_CMD
-      ? `> Mục lục dựng lại bằng \`${madeBy}\` lúc ${new Date().toISOString()} từ evidence có sẵn (không chạy test). Thời điểm chạy của từng test case ghi trong README của nó.`
-      : `> Tạo tự động bởi \`${madeBy}\` lúc ${new Date().toISOString()}.`,
+      ? `- **Tạo bởi**: \`${madeBy}\` · ${new Date().toISOString()} (dựng lại mục lục, không chạy test)`
+      : `- **Tạo bởi**: \`${madeBy}\` · ${new Date().toISOString()}`,
+    `- **Số liệu**: ${cases.length} test case · ${list('bugs').length} thư mục bug`,
     ...(isApi
       ? [
-          '> Feature API: mỗi test case có README liệt kê từng bước, request / response (method, đường dẫn, mã, header chính, trích body) và dòng **"Cần xem"**. Không có ảnh / video.',
-          '> Token, cookie, Authorization, mật khẩu đã được che (`***`).' + (hasBadLogin ? ' Nhóm `@bad-login` lấy evidence từ lần chạy có nhóm này (mặc định không chạy lại ở đây, TD-27).' : ''),
+          '- **Nội dung**: request / response từng bước và dòng "Cần xem"; token, mật khẩu che bằng `***`',
+          ...(hasBadLogin ? ['- **Nhóm `@bad-login`**: lấy từ lần chạy có nhóm này, mặc định không chạy lại (TD-27)'] : []),
         ]
-      : [
-          '> Mỗi ảnh có **khung đỏ** khoanh vùng cần xem và dòng **"Cần xem"** nói rõ phải kiểm tra gì. Test case có bug (hoặc kết quả bất thường) có thêm video.',
-          '> Thư mục `manual/` trong từng bug: ảnh **tái hiện độc lập** (script riêng `npm run repro`, không dùng code test), tách khỏi ảnh của test tự động.',
-        ]),
-    ...(isApi && hasManual ? ['> Thư mục `manual/` trong từng bug: **tái hiện độc lập** (script riêng `npm run repro`, không dùng code test), tách khỏi evidence của test tự động.'] : []),
+      : ['- **Nội dung**: ảnh khung đỏ và dòng "Cần xem"; test case có bug có thêm video']),
+    ...(hasManual || !isApi ? ['- **Tái hiện độc lập**: thư mục `manual/` của từng bug (`npm run repro`)'] : []),
     '',
     '## Bug (theo ticket)',
     hasScreens ? `| Ticket_BUG | ${screenLabel} | Nội dung | Thư mục |` : '| Ticket_BUG | Nội dung | Thư mục |',

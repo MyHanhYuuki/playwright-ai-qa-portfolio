@@ -1,8 +1,12 @@
 # Triage Report: run-20261124-150906
 
-- **Phạm vi**: toàn bộ `tests/specs/saucedemo-login-screen.spec.ts` (33 test) · Chromium · 9 workers · 15,8 giây
-- **Kết quả chi tiết**: [`run-results/run-20261124-150906.json`](run-results/run-20261124-150906.json)
-- **Kiểm tra độ ổn định**: chạy lặp thêm 2 lần (`--repeat-each=2`): **66/66 pass**, không có test chập chờn
+Phân loại kết quả lần chạy của SD-101, làm đầu vào cho HITL #3.
+
+- **Phạm vi**: SD-101 `saucedemo-login-screen` · 33 TC
+- **Kết quả**: Passed 31 · Failed 2 (bug đã biết BUG-01, BUG-02) · 0 flaky · 0 script-issue
+- **Độ ổn định**: chạy lặp ×2, 66/66 pass
+- **Quyết định**: HITL #3 (2026-11-24) approved BUG-01 Low, BUG-02 High ([`defects.md`](defects.md))
+- **Nguồn**: [`run-20261124-150906.json`](run-results/run-20261124-150906.json)
 
 ## Summary
 | Status | Count | Ghi chú |
@@ -12,6 +16,11 @@
 | flaky | 0 | |
 | script-issue | 0 | Không cần healer |
 | real-bug | **2** | HITL #3: ✅ approved (BUG-01 Low, BUG-02 High), 2026-11-24 |
+
+## Thông tin lần chạy
+- **Phạm vi**: toàn bộ `tests/specs/saucedemo-login-screen.spec.ts` (33 test) · Chromium · 9 workers · 15,8 giây
+- **Kết quả chi tiết**: [`run-results/run-20261124-150906.json`](run-results/run-20261124-150906.json)
+- **Kiểm tra độ ổn định**: chạy lặp thêm 2 lần (`--repeat-each=2`): **66/66 pass**, không có test chập chờn
 
 ## Real Bugs (→ HITL #3)
 

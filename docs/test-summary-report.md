@@ -1,7 +1,12 @@
 # Test Summary Report
 
-> Playwright AI QA Portfolio · prepared by MyHanhYuuki (QC) · test results of lessons 1–10, CI state of lesson 11 (updated 2026-12-01) · ISTQB-style, one page.
-> Numbers come from each feature's `rtm.md`, `defects.md`, `test-cases.csv` and official `run-results/*.json`; see [README](../README.md#results-at-a-glance).
+Summary of the test results of 5 features (SauceDemo web, Restful Booker API) from lessons 1–10, plus the CI state of lesson 11.
+
+- **Prepared by**: MyHanhYuuki (QC) · 2026-12-01
+- **Scope**: SauceDemo (3 features), Restful Booker (2 features)
+- **Results**: 231 TC · Passed 142 · known-bug fail 89 · 0 unexpected / 0 flaky
+- **Defects**: 64 reports, all Open (1 Critical · 22 High · 21 Medium · 20 Low)
+- **Source**: each feature's `rtm.md`, `defects.md`, `test-cases.csv`, official `run-results/*.json`
 
 ## 1. Scope
 | Feature (id) | System | In scope | Official run |
@@ -79,3 +84,7 @@ Flaky: SauceDemo suites were re-run twice (66/66, 92/92, 106/106) with no flaky 
 ## 8. Recommendation
 - **System under test**: not release-ready. Fix the proposed P1 items first, including wrong prices / totals (BUG-14, BUG-29), access control and cart leakage (BUG-02, BUG-07), silent booking data corruption or loss (BUG-42, BUG-43, BUG-44, BUG-45, BUG-46, BUG-51).
 - **Test suite**: keep the 89 known-bug tests as regression guards (they turn red when a bug is fixed); apply the remaining 7 of the top-10 fixes from the [`test.fail()` audit](audit-test-fail-l18.md) (41 uses in the web suites, 22 high-risk, 0 errors masked in the latest runs; the 3 most important were fixed on 2026-11-30 with a shared gate helper).
+
+## Notes
+- Project: Playwright AI QA Portfolio. ISTQB-style test summary report, one page; test results of lessons 1–10, CI state of lesson 11 (updated 2026-12-01).
+- Numbers come from each feature's `rtm.md`, `defects.md`, `test-cases.csv` and official `run-results/*.json`; see [README](../README.md#results-at-a-glance).

@@ -1,13 +1,20 @@
 # Review: defects, saucedemo-products-cart-screen
-- 2026-11-25 · Reviewer: qa-reviewer · Kết luận: ⚠️ Cần sửa
 
-> **Phạm vi**: `defects.md` (16 bug đã duyệt ở HITL #3), `evidence/bugs/*/manual/` (README + ảnh), `rtm.md`, `rtm-report.html`, phần mới của `scripts/build-rtm.mjs` (mục "Theo màn hình", cột "Màn hình").
-> **Nguồn đối chiếu**: `requirement/requirement.md`, `q-and-a.md`, `known-issues.md`, `spec-review.md`, `test-cases.csv`, `viewpoint.csv`, `test-data.md`, `triage.md`, `run-results/run-20261125-123044.json` (`error_details`, `annotations`), `run-results/stability-20261125-1206.json`, `evidence/bugs/*/TC-*/`, `evidence/README.md`, `.claude/agents/bug-reporter.md`, `.claude/commands/qa-orchestrator.md`, mẫu `qa-runs/saucedemo-login-screen/defects.md`.
-> **Cách kiểm**:
-> - Tái hiện trên https://www.saucedemo.com bằng script Node dùng `chromium` của Playwright, **đặt ngoài repo**, mỗi tình huống một context mới (giỏ trống), locator CSS khác code test, 1280×720. Chạy **2 lần** cho BUG-05 (3 trang), BUG-06 (id 99, 6, -1, `[4,4]`, `[4,"x"]`), BUG-07 (3 biến thể + thử thêm chiều **xóa**), BUG-11 (tên, ảnh, giỏ), BUG-13 (danh sách và chi tiết, theo dõi `pageerror`, `console`, request `backtrace`), BUG-20 (10 giá trị); thêm BUG-02, BUG-14, BUG-19 (1 lần mỗi lượt chạy, tổng 2). Thêm một script dò lỗi console khi mở trang chi tiết / danh sách / giỏ của `error_user` và `standard_user` (2 lần). Script đã xóa sau khi xong, không sửa file nào của dự án.
-> - Tự đếm lại số liệu RTM từ `test-cases.csv`, `viewpoint.csv` và run JSON (Python). Kiểm 69 link trong `defects.md`, 164 link trong `rtm.md`, 143 link trong `rtm-report.html` (file có thật, anchor khớp). Mở 15 ảnh (tay và tự động), đếm điểm ảnh màu đỏ khung của cả 34 ảnh tay. So thời điểm trong README evidence với thời điểm ghi file run JSON.
+Biên bản review bước defects của SD-102: bug report, tái hiện độc lập và RTM theo màn hình.
 
-**Những phần đã đạt, không cần sửa**
+- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer
+- **Phạm vi**: `defects.md` (16 bug), `evidence/bugs/*/manual/`, `rtm.md`, `rtm-report.html`, `scripts/build-rtm.mjs`
+- **Kết luận**: **Cần sửa** · 0 Critical · 2 Major · 17 Minor · 0 điểm nghi ngờ
+- **Nguồn**: tài liệu SD-102, `run-20261125-123044.json`, evidence · tái hiện trên web 2 lần
+
+## Phạm vi và cách kiểm
+- **Phạm vi**: `defects.md` (16 bug đã duyệt ở HITL #3), `evidence/bugs/*/manual/` (README + ảnh), `rtm.md`, `rtm-report.html`, phần mới của `scripts/build-rtm.mjs` (mục "Theo màn hình", cột "Màn hình").
+- **Nguồn đối chiếu**: `requirement/requirement.md`, `q-and-a.md`, `known-issues.md`, `spec-review.md`, `test-cases.csv`, `viewpoint.csv`, `test-data.md`, `triage.md`, `run-results/run-20261125-123044.json` (`error_details`, `annotations`), `run-results/stability-20261125-1206.json`, `evidence/bugs/*/TC-*/`, `evidence/README.md`, `.claude/agents/bug-reporter.md`, `.claude/commands/qa-orchestrator.md`, mẫu `qa-runs/saucedemo-login-screen/defects.md`.
+- **Cách kiểm**:
+  - Tái hiện trên https://www.saucedemo.com bằng script Node dùng `chromium` của Playwright, **đặt ngoài repo**, mỗi tình huống một context mới (giỏ trống), locator CSS khác code test, 1280×720. Chạy **2 lần** cho BUG-05 (3 trang), BUG-06 (id 99, 6, -1, `[4,4]`, `[4,"x"]`), BUG-07 (3 biến thể + thử thêm chiều **xóa**), BUG-11 (tên, ảnh, giỏ), BUG-13 (danh sách và chi tiết, theo dõi `pageerror`, `console`, request `backtrace`), BUG-20 (10 giá trị); thêm BUG-02, BUG-14, BUG-19 (1 lần mỗi lượt chạy, tổng 2). Thêm một script dò lỗi console khi mở trang chi tiết / danh sách / giỏ của `error_user` và `standard_user` (2 lần). Script đã xóa sau khi xong, không sửa file nào của dự án.
+  - Tự đếm lại số liệu RTM từ `test-cases.csv`, `viewpoint.csv` và run JSON (Python). Kiểm 69 link trong `defects.md`, 164 link trong `rtm.md`, 143 link trong `rtm-report.html` (file có thật, anchor khớp). Mở 15 ảnh (tay và tự động), đếm điểm ảnh màu đỏ khung của cả 34 ảnh tay. So thời điểm trong README evidence với thời điểm ghi file run JSON.
+
+## Đã kiểm chứng, đạt (không cần sửa)
 - **Tái hiện**: cả 9 bug đã thử (BUG-02, 05, 06, 07, 11, 13, 14, 19, 20) đều **tái hiện được 2/2 lần**, kết quả khớp `defects.md` từng giá trị:
   - BUG-05: số giỏ mất, `localStorage` `cart-contents` = `null`, nhưng nút vẫn `Remove` (danh sách, chi tiết), giỏ vẫn 1 dòng; tải lại thì đúng.
   - BUG-06: id 99 / 6 / -1 có nút `Add to cart`, bấm xong số giỏ 1, giỏ 0 dòng. `[4,4]` → số giỏ 2, 2 dòng Backpack số lượng 1, 1. `[4,"x"]` → số giỏ 2, 1 dòng.

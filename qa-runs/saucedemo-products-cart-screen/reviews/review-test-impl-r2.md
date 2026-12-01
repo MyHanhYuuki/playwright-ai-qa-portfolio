@@ -1,6 +1,13 @@
 # Review lần 2: test-impl (test case), saucedemo-products-cart-screen (SD-102)
 
-- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (bản mới: ISTQB 3.4, góc nhìn thực chiến, bài học L1–L9) · **Kết luận**: ⚠️ **Cần sửa** (0 🔴 · 3 🟠 · 20 🟡)
+Biên bản review lần 2 bước test-impl của SD-102, kèm kiểm lại xử lý của lần 1.
+
+- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (bản mới: ISTQB 3.4, góc nhìn thực chiến, bài học L1–L9)
+- **Phạm vi**: `test-cases.csv` (45 TC, `approved`), `test-data.md`
+- **Kết luận**: **Cần sửa** · 0 Critical · 3 Major · 20 Minor · 0 điểm nghi ngờ
+- **Nguồn**: tài liệu SD-102, spec, Page Object · kiểm trên web thật 2 lần
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `test-cases.csv` (45 TC, `approved`), `test-data.md`. Kiểm lại phần "Xử lý sau review" của `review-test-impl.md` (lần 1).
 - **Nguồn đối chiếu**: `requirement/requirement.md` (AC-1 → AC-7), `spec-review.md` (O-01 → O-35, BR-1, ma trận tài khoản × trang × thao tác), `viewpoint.csv` (44 TVP), `q-and-a.md` (Q1–Q14 đã trả lời), `known-issues.md` (BUG-05 → BUG-20 + biến thể BUG-02), `improvements.md`, `tests/specs/saucedemo-products-cart-screen.spec.ts`, `tests/pages/*.ts`, `tests/data/*.ts`, `tests/fixtures/index.ts`, `scripts/build-rtm.mjs`, SD-101 `test-cases.csv` (TC-023, 024, 032, 033).
 - **Cách kiểm**:

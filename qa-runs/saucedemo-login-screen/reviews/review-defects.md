@@ -1,10 +1,17 @@
 # Review: defects, saucedemo-login-screen
-- 2026-11-24 · Reviewer: qa-reviewer · Kết luận: ⚠️ Cần sửa
 
-> Phạm vi: `defects.md`, `rtm.md`, `rtm-report.html`, `scripts/build-rtm.mjs`. Đối chiếu với requirement, q-and-a, known-issues, viewpoint.csv, test-cases.csv, triage.md, `run-results/run-20261124-150906.json`, evidence/, spec.
-> Kiểm chứng trên web: Node script dùng `chromium` của `@playwright/test`, mỗi lần kiểm tra một context mới, đóng trình duyệt sau khi xong, script đã xóa.
+Biên bản review bước defects của SD-101: bug report, RTM và script tạo RTM.
 
-**Những phần đã đạt, không cần sửa**
+- **Ngày**: 2026-11-24 · **Reviewer**: qa-reviewer
+- **Phạm vi**: `defects.md`, `rtm.md`, `rtm-report.html`, `scripts/build-rtm.mjs`
+- **Kết luận**: **Cần sửa** · 0 Critical · 3 Major · 18 Minor · 0 điểm nghi ngờ
+- **Nguồn**: tài liệu SD-101, `run-20261124-150906.json`, evidence, spec · kiểm chứng trên web
+
+## Phạm vi và cách kiểm
+- **Phạm vi**: `defects.md`, `rtm.md`, `rtm-report.html`, `scripts/build-rtm.mjs`. Đối chiếu với requirement, q-and-a, known-issues, viewpoint.csv, test-cases.csv, triage.md, `run-results/run-20261124-150906.json`, evidence/, spec.
+- **Kiểm chứng trên web**: Node script dùng `chromium` của `@playwright/test`, mỗi lần kiểm tra một context mới, đóng trình duyệt sau khi xong, script đã xóa.
+
+## Đã kiểm chứng, đạt (không cần sửa)
 - Mọi link tương đối trong `defects.md` và `rtm.md` đều trỏ tới file có thật. 4 anchor `defects.md#bug-0x-...` khớp heading theo quy tắc slug của GitHub (file ở dạng NFC, xuống dòng LF).
 - Số liệu RTM khớp nguồn: 33 TC, 31 Passed / 2 Failed (TC-028, TC-033) khớp `triage.md:10-11`. Số viewpoint và số TC của từng AC đều khớp `viewpoint.csv` và `test-cases.csv` (TC gắn 2 AC được tính ở cả 2 AC). Có 20 viewpoint trong phạm vi, 5 viewpoint ngoài phạm vi, viewpoint nào cũng có nguồn quyết định.
 - Severity khớp HITL #3 (`triage.md:14`: BUG-01 Low, BUG-02 High). Cột "Liên quan" (AC, TVP, TC, Q, O) khớp q-and-a và known-issues. Phiên bản Playwright 1.65.1 khớp `node_modules`. Spec có `test.fail()` kèm BUG id ở dòng 142 và 235.

@@ -1,5 +1,16 @@
 # Review: toàn bộ pipeline (review cuối Bài 10), restful-booker-auth-api
-- 2026-11-29 · Reviewer: qa-reviewer · Kết luận: ✅ **Đạt** (phần riêng RB-101: 0 🔴, 0 🟠, 0 🟡, 0 ❓). Phần chung của Bài 10 (docs, README, bài 10, số tổng, RTM mẫu chữ) có 1 🟠 + 9 🟡, ghi ở [`../../restful-booker-booking-api/reviews/review-final.md`](../../restful-booker-booking-api/reviews/review-final.md), trong đó 🟠 A1 (`docs/ai-log.md` #19, chính là bài học CRLF của RB-101) phải sửa trước PR.
+
+Biên bản review cuối Bài 10 cho RB-101: nhất quán đầu cuối AC → TC → lần chạy → defects → RTM.
+
+- **Ngày**: 2026-11-29 · **Reviewer**: qa-reviewer
+- **Phạm vi**: phần riêng RB-101 (`rtm.md`, `rtm-report.html`, HITL "tần suất 1/1"); phần chung ở file review cuối RB-102
+- **Kết luận**: **Đạt** · phần riêng RB-101: 0 Critical · 0 Major · 0 Minor · 0 điểm nghi ngờ
+- **Nguồn**: tài liệu RB-101, run JSON, `check:docs` 0 ERROR · không gửi request
+
+## Tóm tắt
+Kết luận: ✅ **Đạt** (phần riêng RB-101: 0 🔴, 0 🟠, 0 🟡, 0 ❓). Phần chung của Bài 10 (docs, README, bài 10, số tổng, RTM mẫu chữ) có 1 🟠 + 9 🟡, ghi ở [`../../restful-booker-booking-api/reviews/review-final.md`](../../restful-booker-booking-api/reviews/review-final.md), trong đó 🟠 A1 (`docs/ai-log.md` #19, chính là bài học CRLF của RB-101) phải sửa trước PR.
+
+## Phạm vi và cách kiểm
 - **Phạm vi riêng RB-101**: `rtm.md`, `rtm-report.html` (mới), quyết định HITL "tần suất 1/1", phần sửa ở `known-issues.md` / `triage.md`, nhất quán AC → TC → test → lần chạy → bug → defects → RTM. Cách kiểm: như file chung (không gửi request nào; bộ đếm đăng nhập sai ngày 20261129 không đổi).
 
 ## Đã kiểm chứng, đạt

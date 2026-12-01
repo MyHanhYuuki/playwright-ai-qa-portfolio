@@ -1,6 +1,18 @@
 # Review: test-impl, restful-booker-booking-api (RB-102)
 
-- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB) · **Kết luận**: ⚠️ **Cần sửa trước HITL #2** (1 🔴 sửa ở cách viết TC, không phải làm lại)
+Biên bản review bước test-impl của RB-102, trước HITL #2.
+
+- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB)
+- **Phạm vi**: `test-cases.csv` (70 TC), `test-data.md`, phần áp dụng HITL #1
+- **Kết luận**: **Cần sửa trước HITL #2** · 1 Critical · 2 Major · 6 Minor
+- **Nguồn**: requirement (8 AC), Q1 → Q12, `review-test-design.md`, RB-101 · API thật (15 request)
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa trước HITL #2** (1 🔴 sửa ở cách viết TC, không phải làm lại)
+
+1 🔴 · 2 🟠 · 6 🟡. Bộ TC kỹ, truy vết đủ hai chiều, expected theo đúng quyết định HITL #1 (400 / 404 / 406 / 415, 201, 403, lưu nguyên văn), oracle "giống hệt mốc" (chuỗi byte) cho mọi thao tác bị từ chối, an toàn dữ liệu dùng chung làm cẩn thận (kiểm chủ sở hữu trước mọi request ghi, BUG-51 chỉ trên 2 booking của test, dọn booking ẩn của BUG-49). Vấn đề chính: **chưa TC nào áp cổng của L18**: nhiều TC bug chứa phần **đang đúng** (không tạo booking, `PUT` `null` → 400) sẽ bị `test.fail()` nuốt (D1, A1); **lưới dọn dẹp cuối (TC-070) bỏ sót** booking có `firstname` biến thể vì bộ lọc khớp chính xác (B1).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `test-cases.csv` (70 TC, 16 cột, cả 70 `draft`), `test-data.md` (TD-01 → TD-28, MSG-01 → MSG-13, bảng ước lượng request), phần áp dụng HITL #1 trong `q-and-a.md`, `known-issues.md` (bảng "Số tạm → số chính thức", cột TC), `spec-review.md` (O-44), `viewpoint.csv`, `improvements.md`.
 - **Nguồn đối chiếu**: `requirement/requirement.md` (8 AC), câu trả lời Q1 → Q12, `reviews/review-test-design.md` (kể cả lượt 2: R1, R2), `CLAUDE.md`, `.claude/agents/qa-reviewer.md` §8 (L12, L15, L17, L18), `qa-runs/restful-booker-auth-api/test-cases.csv` (RB-101), `knowledge-base/q-and-a-archive.md`, `playwright.config.ts`.
 - **Cách kiểm**:
@@ -8,7 +20,6 @@
   - **HITL #1**: `q-and-a.md` 10 câu `Answered`, 0 `Open`, 2 dòng tham chiếu; `known-issues.md` có bảng "Số tạm → số chính thức" BUG-B1 → B19 = BUG-41 → BUG-59 (RB-101 dùng BUG-37 → BUG-40), mọi bug "Đã xác nhận (HITL #1, Qn)" kèm expected; không còn `BUG-Bx` ngoài bảng đối chiếu, không còn "chờ Qn" ở 5 file.
   - **Đọc từng TC bug** để xem phần nào **đang đúng** nằm trong TC `test.fail()` (L18), so với quan sát O-xx.
   - **API thật** (script Node `fetch` ngoài repo, booking `firstname` `QA-RB102-REV3` của mình, đã xóa, lọc lại `[]`; **15 request**): `PUT` `totalprice: null` và `PATCH` `totalprice: null`, mỗi cái **2/2**.
-- **Tóm tắt**: 1 🔴 · 2 🟠 · 6 🟡. Bộ TC kỹ, truy vết đủ hai chiều, expected theo đúng quyết định HITL #1 (400 / 404 / 406 / 415, 201, 403, lưu nguyên văn), oracle "giống hệt mốc" (chuỗi byte) cho mọi thao tác bị từ chối, an toàn dữ liệu dùng chung làm cẩn thận (kiểm chủ sở hữu trước mọi request ghi, BUG-51 chỉ trên 2 booking của test, dọn booking ẩn của BUG-49). Vấn đề chính: **chưa TC nào áp cổng của L18**: nhiều TC bug chứa phần **đang đúng** (không tạo booking, `PUT` `null` → 400) sẽ bị `test.fail()` nuốt (D1, A1); **lưới dọn dẹp cuối (TC-070) bỏ sót** booking có `firstname` biến thể vì bộ lọc khớp chính xác (B1).
 
 ## Checklist (mục 5: Test case)
 | Mục | Kết quả | Bằng chứng |

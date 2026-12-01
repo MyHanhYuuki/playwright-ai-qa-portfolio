@@ -1,11 +1,22 @@
 # Review: test-design, saucedemo-checkout-screen (SD-103)
 
-- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB) · **Kết luận**: ⚠️ **Cần sửa trước HITL #1**
+Biên bản review bước test-design của SD-103, trước HITL #1.
+
+- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB)
+- **Phạm vi**: requirement, `spec-review.md`, `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md`
+- **Kết luận**: **Cần sửa trước HITL #1** · 0 Critical · 6 Major · 17 Minor · 0 điểm nghi ngờ
+- **Nguồn**: mẫu SD-101, SD-102 · `knowledge-base/q-and-a-archive.md` · kiểm trên web thật 2 lần
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa trước HITL #1**.
+
+0 🔴 · 7 🟠 · 15 🟡. Tài liệu kỹ, phần lớn quan sát tái hiện đúng (bảng kiểm chứng dưới). Vấn đề chính: **BUG-25 bị đánh giá thấp**: `standard_user` cũng thấy `Item total: $59.980000000000004` với giỏ 2 sản phẩm thông thường (A1); **đặt trùng đơn bằng 2 tab** chưa ghi (A2); ma trận chưa chứng minh "lỗi chung của mọi tài khoản" (B1); cột `screen` có tên trang ngoài feature, sẽ làm lệch thống kê theo màn hình của RTM (C1).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `requirement/requirement.md` (7 AC), `spec-review.md` (O-01 → O-39, ma trận, Business Rules), `viewpoint.csv` (53 dòng), `q-and-a.md` (Q1 → Q11), `known-issues.md` (BUG-22 → BUG-34 + biến thể), `improvements.md` (IMP-01 → IMP-09).
 - **Nguồn đối chiếu**: `CLAUDE.md` (mục "Bắt đầu chức năng mới"), `.claude/agents/test-design.md`, `knowledge-base/q-and-a-archive.md`, `qa-runs/saucedemo-login-screen/` (BUG-01 → BUG-04, Q6), `qa-runs/saucedemo-products-cart-screen/` (BUG-05 → BUG-21), `scripts/build-rtm.mjs` (cách RTM đọc cột `screen`), `tests/data/products.ts` (giá chuẩn).
 - **Cách kiểm**: script Playwright riêng đặt **ngoài repo** (Chromium, viewport 1280×720), mỗi tình huống một context sạch, sau mỗi lần chuyển trang chờ phần tử riêng của trang đích (`firstName`, `finish`, `complete-header`, `checkout`, `inventory-list`). Mỗi bug mới chạy **2 lần** (trừ phép tính thuế: 1 lần quét toàn bộ, có lặp lại tổ hợp lỗi bằng giao diện 2 lần). Phép tính thuế: **63 tổ hợp giỏ × 5 tài khoản** (đặt `cart-contents` rồi mở Tổng quan) + 63 tổ hợp × 2 thứ tự cho `standard_user`. Đọc chữ trong file PDF bằng cách giải nén luồng nội dung (font WinAnsi). Không sửa file nào của dự án ngoài file này.
 - **Tự đếm lại**: `viewpoint.csv` 53 dòng, 41 `in` / 12 `out`, đủ 8 cột; trục functional 18 · data 17 · flow 9 · non-functional 9. AC-1 → AC-7 đều có ≥ 1 viewpoint `in`. `q-and-a.md` 11 câu (5 blocking: Q1–Q5; 6 non-blocking: Q6–Q11), cả 11 `Open`. `known-issues.md` 13 số mới BUG-22 → BUG-34 (đủ, không trùng, nối tiếp BUG-21 của SD-102) + 6 biến thể (BUG-02, 03?, 05, 07, 11, 16) + 2 tham chiếu (BUG-19, BUG-01). Bug nào cũng có ít nhất 1 viewpoint.
-- **Tóm tắt**: 0 🔴 · 7 🟠 · 15 🟡. Tài liệu kỹ, phần lớn quan sát tái hiện đúng (bảng kiểm chứng dưới). Vấn đề chính: **BUG-25 bị đánh giá thấp**: `standard_user` cũng thấy `Item total: $59.980000000000004` với giỏ 2 sản phẩm thông thường (A1); **đặt trùng đơn bằng 2 tab** chưa ghi (A2); ma trận chưa chứng minh "lỗi chung của mọi tài khoản" (B1); cột `screen` có tên trang ngoài feature, sẽ làm lệch thống kê theo màn hình của RTM (C1).
 
 ## Kiểm chứng bug mới trên web thật
 | Bug | Kết quả | Cách kiểm (2 lần, context sạch) |

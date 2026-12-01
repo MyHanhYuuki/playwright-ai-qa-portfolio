@@ -1,5 +1,13 @@
 # Review: sửa top 3 `test.fail()` theo L18 (SD-103 TC-052, TC-020; SD-102 TC-018 / TC-019)
-- Ngày: 2026-11-30 · Reviewer: qa-reviewer · Nhánh: `fix/test-fail-top3` (chưa commit) · Kết luận: ✅ **Đạt** (0 🔴 · 0 🟠 · 4 🟡 · 1 ❓)
+
+Biên bản review phần sửa 3 mục `test.fail()` rủi ro nhất theo bài học L18.
+
+- **Ngày**: 2026-11-30 · **Reviewer**: qa-reviewer · **Nhánh**: `fix/test-fail-top3` (chưa commit)
+- **Phạm vi**: 2 spec, 8 tài liệu, `tests/utils/known-bug.ts`
+- **Kết luận**: **Đạt** · 0 Critical · 0 Major · 4 Minor · 1 điểm nghi ngờ
+- **Nguồn**: `docs/audit-test-fail-l18.md` §6, 2 run JSON chính thức, mã nguồn Playwright 1.65.1 · không chạy lại test
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `git diff` (2 spec, 8 tài liệu) + file mới `tests/utils/known-bug.ts`. Đối chiếu `docs/audit-test-fail-l18.md` §6.
 - **Cách kiểm** (không chạy lại test: orchestrator đã chạy thử 4 test và kiểm đột biến; không ghi `qa-runs/`):
   - Đọc mã nguồn Playwright 1.65.1 (`node_modules/playwright/lib/common/index.js`, `_modifier`): `test.fail()` lấy `currentTestInfo()` toàn cục, không phụ thuộc đối tượng `test` nào gọi, nên `test` / `expect` import thẳng từ `@playwright/test` trong helper vẫn áp lên test đang chạy của fixtures mở rộng. Kiểm đột biến của orchestrator (gate đỏ thật) xác nhận thêm cho `test.info().errors`.

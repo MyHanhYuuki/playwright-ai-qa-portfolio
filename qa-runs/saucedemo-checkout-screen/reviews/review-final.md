@@ -1,6 +1,16 @@
 # Review: toàn bộ pipeline (review cuối), saucedemo-checkout-screen
 
-- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ⚠️ **Cần sửa nhẹ** (0 lỗi 🔴, 0 lỗi 🟠, 3 lỗi 🟡). Số liệu và ID khớp nhau giữa mọi file của feature, các quyết định HITL #1 → #3 đã áp dụng đủ, sẵn sàng gộp vào `main` sau 3 sửa nhỏ về câu chữ.
+Biên bản review cuối pipeline của SD-103: nhất quán đầu cuối và mức sẵn sàng gộp nhánh vào `main`.
+
+- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: nhánh `feat/checkout-sd103` (8 commit) + thay đổi chưa commit
+- **Kết luận**: **Cần sửa nhẹ** · 0 Critical · 0 Major · 3 Minor · 0 điểm nghi ngờ
+- **Nguồn**: 5 file review trước của feature · `CLAUDE.md` · không chạy lại test
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa nhẹ** (0 lỗi 🔴, 0 lỗi 🟠, 3 lỗi 🟡). Số liệu và ID khớp nhau giữa mọi file của feature, các quyết định HITL #1 → #3 đã áp dụng đủ, sẵn sàng gộp vào `main` sau 3 sửa nhỏ về câu chữ.
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: nhánh `feat/checkout-sd103` (`git diff main...HEAD`, 8 commit) và các thay đổi chưa commit, gồm:
   - tài liệu feature: requirement, spec-review, viewpoint, q-and-a, known-issues, improvements, test-cases, test-data, triage, defects, rtm, evidence index;
   - code: 3 spec, Page Object, `tests/utils/`, `tests/repro/`;

@@ -1,8 +1,11 @@
 # Quy trình AI agent của dự án
 
-> Cập nhật lần cuối: 2026-11-30. **Luật gốc**: [`.claude/commands/qa-orchestrator.md`](../.claude/commands/qa-orchestrator.md) và [`.claude/agents/*.md`](../.claude/agents/). Tài liệu này chỉ giải thích; khi lệch nhau thì luật gốc đúng.
->
-> Bản sơ đồ tương tác (bấm vào từng khối để xem chi tiết): [ai-agent-workflow.html](ai-agent-workflow.html). Bản HTML rút gọn từ tài liệu này, sửa cùng commit.
+Giải thích pipeline AI agent của dự án: các agent, điểm duyệt của người, luật vận hành và nơi lưu kết quả.
+
+- **Cập nhật**: 2026-11-30
+- **Nguồn chuẩn**: [`.claude/commands/qa-orchestrator.md`](../.claude/commands/qa-orchestrator.md) và [`.claude/agents/*.md`](../.claude/agents/); tài liệu này chỉ giải thích, khi lệch nhau thì luật gốc đúng
+- **Bản HTML**: [ai-agent-workflow.html](ai-agent-workflow.html), sơ đồ tương tác (bấm vào từng khối để xem chi tiết), rút gọn từ tài liệu này, sửa cùng commit
+- **Phạm vi**: 6 agent theo bước, qa-reviewer, `/qa-orchestrator`, 3 điểm HITL
 
 ## 1. Tóm tắt
 
@@ -96,6 +99,7 @@ Phiếu HITL do orchestrator tóm tắt (gộp câu hỏi, thêm đề xuất) c
 6. **Không tự đóng phát hiện review.** Không tái hiện được hay không làm được thì trao đổi lại với qa-reviewer, rồi báo người dùng 3 ý: khác ở đâu, chốt thế nào, phương án đề xuất. Lý do: một kết luận "không tái hiện được" vội vàng từng suýt bỏ sót bug thật (SD-102 B5).
 7. **Vòng bắt buộc trước khi push.** Sửa theo review và điền bảng "Xử lý sau review"; còn phát hiện mức nghiêm trọng / lớn thì qa-reviewer kiểm lại lượt 2 (chỉ phần thay đổi), chỉ còn góp ý nhỏ thì orchestrator tự kiểm; sau đó người dùng duyệt commit / push.
 8. **Mặc định chạy tuần tự từng feature** để không vượt hạn mức sử dụng (Bài 10 từng chạm hạn mức giữa chừng); chỉ chạy song song khi người dùng yêu cầu.
+9. **Mở đầu file theo chuẩn.** Mọi file agent viết ra mở đầu bằng 1 câu mô tả + 3–6 dòng thông tin chính (≤ ~80 từ), chi tiết đặt ở mục riêng bên dưới ([chuẩn phần mở đầu](chuan-mo-dau-tai-lieu.md)); qa-reviewer kiểm điểm này.
 
 ## 6. Nơi lưu kết quả
 

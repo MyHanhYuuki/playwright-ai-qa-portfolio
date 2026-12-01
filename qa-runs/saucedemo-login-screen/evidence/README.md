@@ -1,8 +1,11 @@
 # Evidence: saucedemo-login-screen
 
-> Tạo tự động bởi `npm run test:evidence` lúc 2026-11-25T12:27:30.902Z.
-> Mỗi ảnh có **khung đỏ** khoanh vùng cần xem và dòng **"Cần xem"** nói rõ phải kiểm tra gì. Test case có bug (hoặc kết quả bất thường) có thêm video.
-> Thư mục `manual/` trong từng bug: ảnh **tái hiện độc lập** (script riêng `npm run repro`, không dùng code test), tách khỏi ảnh của test tự động.
+Mục lục bằng chứng test của `saucedemo-login-screen` theo bug và theo test case; chi tiết nằm trong README của từng thư mục.
+
+- **Tạo bởi**: `npm run test:evidence -- saucedemo-login-screen --index-only` · 2026-12-01T06:24:08.261Z (dựng lại mục lục, không chạy test)
+- **Số liệu**: 33 test case · 2 thư mục bug
+- **Nội dung**: ảnh khung đỏ và dòng "Cần xem"; test case có bug có thêm video
+- **Tái hiện độc lập**: thư mục `manual/` của từng bug (`npm run repro`)
 
 ## Bug (theo ticket)
 | Ticket_BUG | Nội dung | Thư mục |

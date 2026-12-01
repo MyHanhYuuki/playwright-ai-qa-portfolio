@@ -1,6 +1,9 @@
 # Thuật ngữ
 
-> Tra nhanh các thuật ngữ dùng trong dự án. Sắp xếp theo nhóm, mỗi thuật ngữ có nghĩa ngắn gọn và ví dụ trong dự án.
+Bảng tra nhanh các thuật ngữ dùng trong dự án, sắp xếp theo nhóm.
+
+- **Số nhóm**: 7 (Quy trình QA, Kỹ thuật thiết kế test case, Bug, Automation và Playwright, API và máy chủ dùng chung, AI agent, Git và CI)
+- **Cách đọc**: mỗi thuật ngữ có nghĩa ngắn gọn và ví dụ trong dự án
 
 ## Quy trình QA
 | Thuật ngữ | Nghĩa | Ví dụ trong dự án |

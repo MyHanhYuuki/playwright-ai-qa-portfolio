@@ -1,7 +1,9 @@
 # Bài 0: Lời dặn trước khi bắt đầu
 
-> Những nguyên tắc rút ra từ thực tế làm QC manual và automation, áp dụng cho mọi bài sau.
-> Đọc lại file này mỗi khi bí hoặc khi bắt đầu một dự án mới.
+Những nguyên tắc rút ra từ thực tế làm QC manual và automation, kèm khung chung của mọi bài học.
+
+- **Áp dụng cho**: mọi bài sau
+- **Cách dùng**: đọc lại file này mỗi khi bí hoặc khi bắt đầu một dự án mới
 
 ## Cách học trong dự án này
 Mỗi bài đi theo cùng một khung:

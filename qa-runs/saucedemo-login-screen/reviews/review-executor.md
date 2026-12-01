@@ -1,7 +1,10 @@
 # Review: bước executor, SD-101 Đăng nhập
 
-- **Ngày**: 2026-11-24 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ✅ **Đạt**
+Biên bản review bước executor của SD-101: lần chạy và phân loại kết quả.
+
+- **Ngày**: 2026-11-24 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
 - **Phạm vi**: `triage.md`, `run-results/run-20261124-150906.json`, đối chiếu `known-issues.md`
+- **Kết luận**: **Đạt** · 0 Critical · 0 Major · 2 Minor · 0 điểm nghi ngờ
 
 ## Checklist
 | Mục | Kết quả |

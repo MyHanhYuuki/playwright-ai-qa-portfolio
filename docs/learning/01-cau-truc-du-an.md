@@ -1,6 +1,9 @@
 # Bài 1: Cấu trúc dự án Playwright
 
-> Sổ tay học tập: ghi lại những gì đã làm và đã hiểu, để sau này đọc lại vẫn hiểu.
+Bài này ghi lại cách dự án Playwright được tạo: lệnh khởi tạo, cây thư mục, vai trò từng file và lệnh hay dùng.
+
+- **Áp dụng cho**: cả repo (không gắn chức năng)
+- **Cách dùng**: sổ tay học tập, ghi lại những gì đã làm và đã hiểu, để sau này đọc lại vẫn hiểu
 
 ## 1. Dự án được tạo như thế nào
 
@@ -112,7 +115,7 @@ playwright-ai-qa-portfolio/
 - Thay đổi đã **hoàn chỉnh và chạy được**, nên không đẩy code đang dở.
 - Cần **CI kiểm chứng trên môi trường thật** (Linux), không chỉ trên máy mình.
 - Muốn **sao lưu**. Máy hỏng hay máy dùng chung thì việc trên máy dễ mất.
-- Muốn người khác (đồng đội, nhà tuyển dụng) **thấy tiến độ**.
+- Muốn người khác (đồng đội, người xem repo) **thấy tiến độ**.
 
 **Chưa nên push khi:**
 - Còn đang dở, test đang đỏ, hoặc chưa quét thông tin nhạy cảm.

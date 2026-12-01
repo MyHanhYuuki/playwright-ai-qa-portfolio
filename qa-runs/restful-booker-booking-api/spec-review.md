@@ -1,5 +1,13 @@
 # Spec Review: RB-102 Quản lý đặt phòng (Booking) của Restful Booker API (restful-booker-booking-api)
 
+Phân tích yêu cầu RB-102: business rule, quan sát trên API thật, ma trận endpoint × lớp đầu vào × quyền và phạm vi test.
+
+- **Phạm vi**: 6 endpoint `/booking` · 8 AC ([`requirement.md`](requirement/requirement.md))
+- **Business rule**: BR-1 → BR-16 (chốt theo HITL #1, 2026-11-26)
+- **Quan sát**: O-01 → O-44 (khám phá API 2026-11-26)
+- **Viewpoint**: 56 trong phạm vi · 8 ngoài phạm vi ([`viewpoint.csv`](viewpoint.csv))
+- **Liên quan**: [`q-and-a.md`](q-and-a.md) · [`known-issues.md`](known-issues.md) · [`improvements.md`](improvements.md)
+
 ## Tóm tắt
 Hệ thống đặt phòng gọi Restful Booker API để **tạo** (`POST /booking`), **xem** (`GET /booking/:id`), **tìm** (`GET /booking` có bộ lọc), **sửa toàn bộ** (`PUT`), **sửa một phần** (`PATCH`) và **xóa** (`DELETE`) booking. `PUT`, `PATCH`, `DELETE` cần quyền: token của RB-101 trong `Cookie: token=<token>` hoặc `Authorization: Basic …`.
 

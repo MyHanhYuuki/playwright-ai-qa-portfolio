@@ -1,6 +1,16 @@
 # Review: defects, restful-booker-booking-api
 
-- **Ngày**: 2026-11-29 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ⚠️ **Cần sửa nhẹ** (0 🔴, 0 🟠, 9 🟡, 0 ❓). 20 bug report khớp lần chạy chính thức và tái hiện độc lập, severity đúng HITL (BUG-60 Medium), biến thể đủ 3 method, script tái hiện an toàn với dữ liệu người khác. Còn một số câu lỗi thời sau lần chạy lại BUG-55 / BUG-59 hôm nay, vài chỗ lệch nguồn / AC.
+Biên bản review bước bug report của RB-102 (`defects.md` và tái hiện độc lập).
+
+- **Ngày**: 2026-11-29 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: `defects.md` (BUG-41 → BUG-60), script tái hiện, 20 README `manual/`
+- **Kết luận**: **Cần sửa nhẹ** · 0 Critical · 0 Major · 9 Minor · 0 điểm nghi ngờ
+- **Nguồn**: run JSON, `known-issues.md`, `q-and-a.md` (Q1 → Q13) · không gửi request
+
+## Tóm tắt
+20 bug report khớp lần chạy chính thức và tái hiện độc lập, severity đúng HITL (BUG-60 Medium), biến thể đủ 3 method, script tái hiện an toàn với dữ liệu người khác. Còn một số câu lỗi thời sau lần chạy lại BUG-55 / BUG-59 hôm nay, vài chỗ lệch nguồn / AC.
+
+## Phạm vi và cách kiểm
 - **Phạm vi** (một lượt review cho cả 24 bug, theo quyết định của người dùng; file này là phần RB-102):
   - `defects.md` (BUG-41 → BUG-60), `tests/repro/restful-booker-booking-api.repro.ts`, 20 README `evidence/bugs/*/manual/` (BUG-55, BUG-59 tạo lại 2026-11-29).
   - Phần sửa ở `known-issues.md` (biến thể 🆕 của 10 bug) và `triage.md` (tên file repro).

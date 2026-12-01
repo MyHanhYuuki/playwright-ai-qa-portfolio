@@ -1,16 +1,18 @@
 # Q&A sheet: RB-101 Xác thực và kiểm tra hệ thống (restful-booker-auth-api)
 
-> **Phiếu hỏi đáp duy nhất** của chức năng: test-design đặt câu hỏi, người duyệt (PO/BA) trả lời ở HITL #1.
-> Trạng thái: `Open` (chờ trả lời) · `Answered` (đã chốt).
-> O-xx = quan sát trong [`spec-review.md`](spec-review.md). IMP-xx = [`improvements.md`](improvements.md). BUG-xx = bug trong [`known-issues.md`](known-issues.md) (số chính thức BUG-37 → BUG-40 cấp ở HITL #1; bảng số tạm → số chính thức ở `known-issues.md`). TVP-xxx = [`viewpoint.csv`](viewpoint.csv).
-> Câu hỏi **chia theo endpoint**: `POST /auth`, `GET /ping`; câu ảnh hưởng cả hai (hoặc liên quan RB-102) nằm ở mục "Chung". Cột "Loại": Blocking = phải trả lời trước khi viết test case.
-> **Không hỏi lại** điều đã có quy tắc chung trong `knowledge-base/q-and-a-archive.md`, áp dụng thẳng: thông báo lỗi lấy nguyên văn hiện hành làm expected (`{"reason":"Bad credentials"}`); mật khẩu phân biệt hoa thường, không cắt khoảng trắng, tên đăng nhập theo hiện trạng; sai thông tin luôn dùng một thông báo chung, không lộ tài khoản tồn tại; độ dài không giới hạn thì thử chuỗi rất dài; không có AC hiệu năng thì chỉ ghi số đo; phiên / token tự tạo phải bị chặn (ở đây đã kiểm: bị chặn đúng, O-19).
-> Năm điểm "Chưa rõ" của ticket đều có câu hỏi tương ứng: mã ping (Q1), mã khi sai tài khoản (Q2), thời hạn token (Q6), giới hạn thử sai (Q5), định dạng khác JSON (Q4).
-> **Quyết định chung với RB-102** (orchestrator, áp dụng trước HITL #1): `201` của `/ping` và `DELETE` là hợp đồng tài liệu (Q1 ↔ RB-102 Q6); lỗi lớp đọc body tách bug riêng với lỗi kiểm tài khoản (BUG-39); mã từ chối `401` / `403` do **RB-102 Q4** quyết, RB-101 dùng theo; chiến lược reset dùng chung (Q6); phân chia RB-101 / RB-102 theo Q7.
-> Sửa sau `reviews/review-test-design.md`: Q1 (A2), Q4 (B1), Q6 (A3, B2), Q7 (C2, D1), Q9 (E1); thêm Q11 (A1), Q12 (C1).
-> **HITL #1 (2026-11-26)**: người dùng trả lời "theo đề xuất hết": mọi đề xuất được chấp nhận, riêng Q5 theo đính chính của qa-reviewer (không có yêu cầu → IMP-05, không phải bug). Q1 là dòng tham chiếu (quyết định chung với RB-102 Q6). Tóm tắt quyết định: `known-issues.md`, mục "Quyết định HITL #1".
+Phiếu hỏi đáp duy nhất của RB-101: test-design đặt câu hỏi, người duyệt (PO/BA) trả lời ở HITL #1; câu hỏi chia theo endpoint.
 
-**Tổng hợp**: 12 câu (7 blocking, 4 non-blocking, 1 tham chiếu Q1) · Answered 11 · Tham chiếu 1 · Open 0
+- **Tổng hợp**: 12 câu (7 blocking, 4 non-blocking, 1 tham chiếu Q1) · Answered 11 · Tham chiếu 1 · Open 0
+- **Chốt**: HITL #1 (2026-11-26) "theo đề xuất hết" (Q5 theo đính chính của qa-reviewer)
+- **Liên quan**: [`spec-review.md`](spec-review.md) · [`known-issues.md`](known-issues.md) · [`improvements.md`](improvements.md) · [`viewpoint.csv`](viewpoint.csv)
+
+## Quy ước
+- **Trạng thái**: `Open` (chờ trả lời) · `Answered` (đã chốt).
+- **Mã**: O-xx = quan sát trong [`spec-review.md`](spec-review.md). IMP-xx = [`improvements.md`](improvements.md). BUG-xx = bug trong [`known-issues.md`](known-issues.md) (số chính thức BUG-37 → BUG-40 cấp ở HITL #1; bảng số tạm → số chính thức ở `known-issues.md`). TVP-xxx = [`viewpoint.csv`](viewpoint.csv).
+- **Cách chia**: câu hỏi **chia theo endpoint**: `POST /auth`, `GET /ping`; câu ảnh hưởng cả hai (hoặc liên quan RB-102) nằm ở mục "Chung".
+- **Cột "Loại"**: Blocking = phải trả lời trước khi viết test case.
+- Năm điểm "Chưa rõ" của ticket đều có câu hỏi tương ứng: mã ping (Q1), mã khi sai tài khoản (Q2), thời hạn token (Q6), giới hạn thử sai (Q5), định dạng khác JSON (Q4).
+- **HITL #1 (2026-11-26)**: người dùng trả lời "theo đề xuất hết": mọi đề xuất được chấp nhận, riêng Q5 theo đính chính của qa-reviewer (không có yêu cầu → IMP-05, không phải bug). Q1 là dòng tham chiếu (quyết định chung với RB-102 Q6). Tóm tắt quyết định: `known-issues.md`, mục "Quyết định HITL #1".
 
 ## Chung: cả 2 endpoint / liên quan RB-102
 | # | Loại | Câu hỏi | Context | Đề xuất | Trả lời | Trạng thái | Ảnh hưởng tới test |
@@ -35,3 +37,10 @@
 |---|---|---|---|---|---|---|---|
 | Q1 | Tham chiếu | **`GET /ping` trả 201 `Created` có phải chủ ý?** | Hiện 201, text/plain, body `Created` (O-01). Tài liệu: ví dụ `HTTP/1.1 201 Created` **và dòng `Default HTTP 201 response`**, nhưng tiêu đề mục ghi "Success 200". Thông lệ của health check: 200 | Chấp nhận **201** theo tài liệu chính thức (hợp đồng đã công bố 2 lần, client có thể đang dựa vào); tiêu đề "Success 200" là mâu thuẫn tài liệu → cải tiến IMP-06 (sửa tài liệu), không phải bug. Về lâu dài đề xuất `200` + JSON (IMP-07). Cùng quy tắc với RB-102 Q6 (`DELETE` trả 201) | **Không hỏi PO** (quyết định chung RB-101 / RB-102 của orchestrator, cùng RB-102 Q6): 201 là hợp đồng tài liệu. Người dùng chỉ được báo một dòng ở HITL #1; nếu chọn 200 thì hiện trạng thành bug mới (Low) | Tham chiếu | TVP-030: expected 201. Nếu PO chọn 200 → hiện trạng là bug mới (Low) |
 | Q9 | Non-blocking | Header bảo mật còn lại, CORS có trong phạm vi không? | Mọi phản hồi có `X-Powered-By: Express`; phản hồi chứa token không có `Cache-Control`; `X-Content-Type-Options` chỉ có ở `OPTIONS`; `OPTIONS` có `Origin` không trả `Access-Control-Allow-Origin` (O-17). HTTP / HSTS tách sang Q11 | Đọc header là kiểm **thụ động** (1 request, không phải pentest). `Cache-Control: no-store` của phản hồi token: TVP-037 `in` (low), thiếu header là **cải tiến** IMP-02 (rủi ro thấp: POST qua HTTPS không được cache dùng chung), test chỉ ghi annotation trừ khi PO chốt là yêu cầu. Các header khác, CORS: `out` (TVP-020), IMP-02 | Theo đề xuất (HITL #1, 2026-11-26): `Cache-Control: no-store` thiếu là **cải tiến** IMP-02, TVP-037 chỉ ghi annotation; header khác, CORS ngoài phạm vi (TVP-020) | Answered | TVP-020, TVP-037; IMP-02 |
+
+## Quy tắc chung (không hỏi PO)
+- **Không hỏi lại** điều đã có quy tắc chung trong `knowledge-base/q-and-a-archive.md`, áp dụng thẳng: thông báo lỗi lấy nguyên văn hiện hành làm expected (`{"reason":"Bad credentials"}`); mật khẩu phân biệt hoa thường, không cắt khoảng trắng, tên đăng nhập theo hiện trạng; sai thông tin luôn dùng một thông báo chung, không lộ tài khoản tồn tại; độ dài không giới hạn thì thử chuỗi rất dài; không có AC hiệu năng thì chỉ ghi số đo; phiên / token tự tạo phải bị chặn (ở đây đã kiểm: bị chặn đúng, O-19).
+- **Quyết định chung với RB-102** (orchestrator, áp dụng trước HITL #1): `201` của `/ping` và `DELETE` là hợp đồng tài liệu (Q1 ↔ RB-102 Q6); lỗi lớp đọc body tách bug riêng với lỗi kiểm tài khoản (BUG-39); mã từ chối `401` / `403` do **RB-102 Q4** quyết, RB-101 dùng theo; chiến lược reset dùng chung (Q6); phân chia RB-101 / RB-102 theo Q7.
+
+## Lịch sử thay đổi
+- Sửa sau `reviews/review-test-design.md`: Q1 (A2), Q4 (B1), Q6 (A3, B2), Q7 (C2, D1), Q9 (E1); thêm Q11 (A1), Q12 (C1).

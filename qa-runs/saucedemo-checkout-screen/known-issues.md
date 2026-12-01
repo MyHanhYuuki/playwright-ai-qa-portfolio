@@ -1,16 +1,15 @@
 # Bug phát hiện sớm và lưu ý khi test: SD-103 Thanh toán (saucedemo-checkout-screen)
 
-> Các bug và vấn đề **đã thấy trong lúc phân tích, trước khi chạy test**. Mỗi bug phải được test tương ứng bắt được (fail đúng chỗ). Bug nào không bắt được tức là test sai.
-> Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`).
-> **BUG-xx đánh số chung cả repo**: SD-101 dùng BUG-01 → BUG-04, SD-102 dùng BUG-05 → BUG-21, nên ở đây là **BUG-22 → BUG-36** (BUG-35 thêm sau review-test-design A2; BUG-36 thêm sau quyết định của người dùng ở HITL #2, 2026-11-25).
-> **Quy tắc biến thể hay số mới** (review C6, `CLAUDE.md` điểm 4): **cùng thành phần / cùng chỗ sửa → biến thể của bug cũ** (giữ số cũ, tag `@BUG-xx` cũ); **khác form / khác điểm kiểm → số mới**, ghi "cùng kiểu với BUG-xx". Áp dụng ở đây:
-> - Biến thể: BUG-02 (cookie phiên, dùng chung mọi trang), BUG-03 (trang danh sách tải chậm, cùng chỗ với đăng nhập), BUG-05 (nút Reset App State không cập nhật trang), BUG-07 (`localStorage` không gắn tài khoản), BUG-11 (link tên sản phẩm của `problem_user`), BUG-16 (header của `visual_user`), BUG-19 (cổng "giỏ trống không vào thanh toán", nay đi bằng URL).
-> - Số mới: BUG-36 (bấm đúp Continue / Finish: trình xử lý chạy 2 lần; một chỗ sửa chung cho 2 nút nên một bug; **không** phải biến thể BUG-35 vì khác điểm kiểm: BUG-35 là Finish dùng dữ liệu cũ); BUG-22 (cùng kiểu BUG-01 nhưng **khác form**: sửa form đăng nhập không đóng được lỗi này); BUG-24 (cổng ở **Finish**, khác cổng ở nút Checkout của BUG-19; đường "Back sau khi đặt" không liên quan BUG-19); BUG-35 (điểm kiểm ở **Finish**, khác nút Reset của BUG-05); BUG-25 gộp cả `standard_user` và `problem_user` vì cùng một chỗ sửa (định dạng Item total).
->
-> **HITL #1 (2026-11-25) đã trả lời cả 13 câu**: mọi bug dưới đây được **xác nhận là bug** theo đề xuất (Q3, Q4, Q5, Q7, Q9, Q12) hoặc theo quy tắc knowledge-base (người duyệt xác nhận danh sách); BUG-35 **giữ số riêng** (Q12); BUG-22 là **số mới, Low** (Q9); biến thể BUG-03 **chỉ ghi nhận** (Q11). Những điều đã chốt **không phải bug** ở mục cuối. Cột "Trạng thái" ghi câu đã chốt. Cột "Viewpoint / TC phải bắt": TC do test-impl điền (`test-cases.csv`). Tài khoản đã thử cho từng bug: bảng 2 của ma trận trong `spec-review.md` (O-43); biến thể O-44 do test-impl thêm (2/2, `standard_user`).
-> **HITL #2 (2026-11-25) đã duyệt** test case và 9 quyết định (mục "Quyết định HITL #2" bên dưới): O-44 biến thể (4), (5) và O-46 biến thể (6) của BUG-35 **xác nhận**; người duyệt đồng ý thêm quy tắc "**không tạo được đơn thì giỏ phải giữ nguyên**" (bổ sung Q12); O-45 lúc đầu chốt không phải bug, **người dùng đổi thành bug BUG-36 (Low)** cùng ngày vì người dùng phải bấm Back 2 lần; "chặn bấm lặp" là expected của BUG-36, **không** còn là cải tiến (IMP-11 bỏ).
+Bug và vấn đề SD-103 thấy khi phân tích, trước khi chạy test; mỗi bug phải có test bắt được (fail đúng chỗ).
+
+- **Bug**: 15 số mới (BUG-22 → BUG-36) + 7 biến thể bug cũ (BUG-03 chỉ ghi nhận)
+- **Mức (dự kiến)**: 8 High · 7 Medium · 6 Low · 1 hiệu năng
+- **Trạng thái**: HITL #1 xác nhận (2026-11-25) · HITL #3 duyệt (2026-11-26)
+- **Bước sau**: [`defects.md`](defects.md)
+- **Nguồn**: [`spec-review.md`](spec-review.md) · [`q-and-a.md`](q-and-a.md)
 
 ## Bug đã biết (chia theo màn hình)
+Bug nào test không bắt được tức là test sai. Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`). **HITL #1 (2026-11-25) đã trả lời cả 13 câu**: mọi bug dưới đây được **xác nhận là bug** theo đề xuất (Q3, Q4, Q5, Q7, Q9, Q12) hoặc theo quy tắc knowledge-base (người duyệt xác nhận danh sách); BUG-35 **giữ số riêng** (Q12); BUG-22 là **số mới, Low** (Q9); biến thể BUG-03 **chỉ ghi nhận** (Q11). Những điều đã chốt **không phải bug** ở mục "Đã chốt không phải bug". Cột "Trạng thái" ghi câu đã chốt. Cột "Viewpoint / TC phải bắt": TC do test-impl điền (`test-cases.csv`). Tài khoản đã thử cho từng bug: bảng 2 của ma trận trong `spec-review.md` (O-43); biến thể O-44 do test-impl thêm (2/2, `standard_user`). Cách đánh số và tách biến thể: mục "Quy tắc biến thể và cấp số".
 
 ### Chung: lỗi ở nhiều màn hình
 | ID | Màn hình | Mô tả | Bằng chứng | Mức (dự kiến) | Viewpoint / TC phải bắt | Trạng thái |
@@ -79,6 +78,8 @@ IMP-01 → IMP-10 trong [`improvements.md`](improvements.md). (IMP-11 "chặn b�
 | 4 | Thời gian CI (triage R1) | **B**: giữ 1 worker, `timeout-minutes` 30 |
 
 ## Quyết định HITL #2 (người duyệt, 2026-11-25)
+**HITL #2 (2026-11-25) đã duyệt** test case và 9 quyết định (bảng dưới): O-44 biến thể (4), (5) và O-46 biến thể (6) của BUG-35 **xác nhận**; người duyệt đồng ý thêm quy tắc "**không tạo được đơn thì giỏ phải giữ nguyên**" (bổ sung Q12); O-45 lúc đầu chốt không phải bug, **người dùng đổi thành bug BUG-36 (Low)** cùng ngày vì người dùng phải bấm Back 2 lần; "chặn bấm lặp" là expected của BUG-36, **không** còn là cải tiến (IMP-11 bỏ).
+
 Nguồn: `reviews/review-test-impl.md` mục "Kiểm lại 9 điểm HITL #2 (lần 2)" (đề xuất **cuối** của qa-reviewer), người duyệt đồng ý cả 9 điểm. Đã áp dụng vào `test-cases.csv` (mọi TC `approved`), `test-data.md`, `spec-review.md`, `q-and-a.md`, `improvements.md`.
 
 | # | Quyết định | Kết luận | TC |
@@ -118,3 +119,10 @@ Nguồn: `reviews/review-test-impl.md` mục "Kiểm lại 9 điểm HITL #2 (l�
 9. **File PDF**: bắt sự kiện `download`, kiểm tên file và nội dung (chữ nằm trong luồng nén, font WinAnsi). Tải lại trang Hoàn tất làm mất nút (O-17; Q6: cải tiến IMP-10, không assert). Q6 đã chốt: trong phạm vi mức cơ bản. Chữ nằm trong luồng nén (FlateDecode), mỗi đoạn chữ là mảng hex trong toán tử `TJ` (vd `[<537761> 10 <67> …] TJ` = `Swag`): giải nén bằng `zlib` rồi ghép hex là đọc được, không cần thư viện PDF (test-impl kiểm 2/2). Bố cục, chữ đọc được khi mở bằng trình đọc PDF: làm tay (TC-035).
 10. **Không kiểm vị trí bằng ảnh chụp từng pixel**: so tọa độ phần tử với `standard_user`, cho phép sai số; chờ font và ảnh tải xong trước khi đo (O-36, lưu ý cuối mục quan sát).
 11. **Cột `screen`** của `test-cases.csv` chỉ dùng `Thông tin`, `Tổng quan`, `Hoàn tất` và tổ hợp (`Thông tin → Tổng quan`, `Cả 3`), **không** dùng Giỏ / Danh sách / Chi tiết hay `-` (RTM lấy danh sách màn hình từ dữ liệu, review C1). Điểm vào / ra ghi trong mô tả TC.
+
+## Quy tắc biến thể và cấp số
+**Cấp số**: **BUG-xx đánh số chung cả repo**: SD-101 dùng BUG-01 → BUG-04, SD-102 dùng BUG-05 → BUG-21, nên ở đây là **BUG-22 → BUG-36** (BUG-35 thêm sau review-test-design A2; BUG-36 thêm sau quyết định của người dùng ở HITL #2, 2026-11-25).
+
+**Quy tắc biến thể hay số mới** (review C6, `CLAUDE.md` điểm 4): **cùng thành phần / cùng chỗ sửa → biến thể của bug cũ** (giữ số cũ, tag `@BUG-xx` cũ); **khác form / khác điểm kiểm → số mới**, ghi "cùng kiểu với BUG-xx". Áp dụng ở đây:
+- Biến thể: BUG-02 (cookie phiên, dùng chung mọi trang), BUG-03 (trang danh sách tải chậm, cùng chỗ với đăng nhập), BUG-05 (nút Reset App State không cập nhật trang), BUG-07 (`localStorage` không gắn tài khoản), BUG-11 (link tên sản phẩm của `problem_user`), BUG-16 (header của `visual_user`), BUG-19 (cổng "giỏ trống không vào thanh toán", nay đi bằng URL).
+- Số mới: BUG-36 (bấm đúp Continue / Finish: trình xử lý chạy 2 lần; một chỗ sửa chung cho 2 nút nên một bug; **không** phải biến thể BUG-35 vì khác điểm kiểm: BUG-35 là Finish dùng dữ liệu cũ); BUG-22 (cùng kiểu BUG-01 nhưng **khác form**: sửa form đăng nhập không đóng được lỗi này); BUG-24 (cổng ở **Finish**, khác cổng ở nút Checkout của BUG-19; đường "Back sau khi đặt" không liên quan BUG-19); BUG-35 (điểm kiểm ở **Finish**, khác nút Reset của BUG-05); BUG-25 gộp cả `standard_user` và `problem_user` vì cùng một chỗ sửa (định dạng Item total).

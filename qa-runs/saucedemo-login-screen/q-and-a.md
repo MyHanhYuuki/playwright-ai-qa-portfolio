@@ -1,10 +1,14 @@
 # Q&A sheet: SD-101 Đăng nhập Swag Labs
 
-> **Phiếu hỏi đáp duy nhất** của chức năng: test-design đặt câu hỏi, người duyệt (PO/BA) trả lời ở HITL #1.
-> Trạng thái: `Open` (chờ trả lời) · `Answered` (đã chốt).
-> O-xx = quan sát trong [`spec-review.md`](spec-review.md). IMP-xx = [`improvements.md`](improvements.md). BUG-xx = [`known-issues.md`](known-issues.md).
+Phiếu hỏi đáp duy nhất của SD-101: test-design đặt câu hỏi, người duyệt (PO/BA) trả lời ở HITL #1.
 
-**Tổng hợp**: 14 câu (6 blocking, 8 non-blocking) · Answered 14 · Open 0
+- **Tổng hợp**: 14 câu (6 blocking, 8 non-blocking) · Answered 14 · Open 0
+- **Chốt**: HITL #1 (2026-11-24), Q1 → Q14 theo đề xuất
+- **Liên quan**: [`spec-review.md`](spec-review.md) · [`known-issues.md`](known-issues.md) · [`improvements.md`](improvements.md)
+
+## Quy ước
+- **Trạng thái**: `Open` (chờ trả lời) · `Answered` (đã chốt).
+- **Mã**: O-xx = quan sát trong [`spec-review.md`](spec-review.md). IMP-xx = [`improvements.md`](improvements.md). BUG-xx = [`known-issues.md`](known-issues.md).
 
 ## Câu hỏi blocking
 | # | Câu hỏi | Context | Đề xuất | Trả lời | Trạng thái | Ảnh hưởng tới test |

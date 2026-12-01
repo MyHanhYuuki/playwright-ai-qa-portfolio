@@ -1,8 +1,11 @@
 # Tổng quan dự án: Playwright AI QA Portfolio
 
-> Hồ sơ dự án (portfolio): mục đích học, người làm, công cụ, tiến độ theo bài, số liệu nổi bật. Trả lời câu hỏi "dự án này là gì, đã đi tới đâu". Đọc file này đầu tiên.
-> Kế hoạch kiểm thử (test cái gì, bằng cách nào, khi nào bắt đầu / dừng, ai quyết) nằm riêng ở [Kế hoạch kiểm thử và họp khởi động](ke-hoach-kiem-thu.md).
-> Cập nhật lần cuối: 2026-11-30
+Hồ sơ dự án: mục đích, công cụ, tiến độ theo bài và số liệu nổi bật.
+
+- **Cập nhật**: 2026-11-30
+- **Phạm vi**: SauceDemo (3 feature web), Restful Booker (2 feature API); The Internet dự kiến
+- **Số liệu**: 5 feature · 231 TC · bug BUG-01 → BUG-60 (chi tiết mục 12)
+- **Liên quan**: [kế hoạch kiểm thử](ke-hoach-kiem-thu.md) · [quy trình AI agent](ai-agent-workflow.md)
 
 ## 1. Mục đích
 1. **Học và chứng minh** khả năng tự thiết kế, xây dựng test automation bằng **Playwright**, có **AI agent** hỗ trợ.
@@ -135,7 +138,7 @@ Chi tiết: [Sơ đồ AI agent](ai-agent-workflow.md) · [Bản tương tác](a
 | 8 | Sản phẩm + Chi tiết + Giỏ hàng (cả pipeline) | `qa-runs/saucedemo-products-cart-screen/`: 46 TC, 17 bug, RTM, evidence chia theo màn hình | ✅ Xong (review cuối đã xử lý) |
 | 9 | Giỏ hàng → Thanh toán → Hoàn tất (cả pipeline, E2E mua hàng) | `qa-runs/saucedemo-checkout-screen/`: 53 TC (1 bán tự động: PDF làm tay), 21 bug, RTM, evidence + tái hiện độc lập | ✅ Xong (review cuối đã xử lý; gộp vào `main` qua PR #1, CI xanh) |
 | 10 | Test API: Restful Booker (cả pipeline, 2 feature: RB-101 `restful-booker-auth-api`, RB-102 `restful-booker-booking-api`) | `qa-runs/restful-booker-*-api/`: 99 TC (30 + 69), 24 bug (BUG-37 → BUG-60), RTM, evidence + tái hiện độc lập; `tests/api` (client đếm request, che token, sổ lần chạy, kiểm reset 3 dấu hiệu, ngân sách đăng nhập sai, teardown), `npm run check:docs`; [bài 10](learning/10-test-api.md) | ✅ Xong (21 lượt review đã xử lý; PR #3 đã gộp vào `main` 2026-11-29) |
-| 11 | Hoàn thiện CI, README, tổng kết | README cho nhà tuyển dụng, [báo cáo tổng kết](test-summary-report.md); Restful Booker cục bộ (Docker) trong CI; PR chỉ chạy smoke + ESLint; [soát `test.fail()` theo L18](audit-test-fail-l18.md); [kế hoạch kiểm thử](ke-hoach-kiem-thu.md); [MCP trong dự án](mcp.md); [bài 11](learning/11-eslint-ci-va-hoan-thien.md). Thời gian PR đã đo: 65 giây (PR #4). `check:docs` quét cả tài liệu repo, chạy trong CI (PR #6); top 3 `test.fail()` rủi ro nhất có cổng `gateThenFail` (PR #7), lần chạy đủ trên `main` sau đó: 133/133 đúng dự kiến, 15,4 phút ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46436833169)). Không làm: báo cáo HTML trên GitHub Pages (tùy chọn). Việc sau đồ án: [backlog](audit-test-fail-l18.md#backlog-sau-đồ-án) | ✅ Xong (PR #4 → #7, 2026-11-30) |
+| 11 | Hoàn thiện CI, README, tổng kết | README tổng kết dự án, [báo cáo tổng kết](test-summary-report.md); Restful Booker cục bộ (Docker) trong CI; PR chỉ chạy smoke + ESLint; [soát `test.fail()` theo L18](audit-test-fail-l18.md); [kế hoạch kiểm thử](ke-hoach-kiem-thu.md); [MCP trong dự án](mcp.md); [bài 11](learning/11-eslint-ci-va-hoan-thien.md). Thời gian PR đã đo: 65 giây (PR #4). `check:docs` quét cả tài liệu repo, chạy trong CI (PR #6); top 3 `test.fail()` rủi ro nhất có cổng `gateThenFail` (PR #7), lần chạy đủ trên `main` sau đó: 133/133 đúng dự kiến, 15,4 phút ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46436833169)). Không làm: báo cáo HTML trên GitHub Pages (tùy chọn). Việc sau đồ án: [backlog](audit-test-fail-l18.md#backlog-sau-đồ-án) | ✅ Xong (PR #4 → #7, 2026-11-30) |
 
 ## 8. Sản phẩm bàn giao
 - **Tài liệu QA** cho mỗi chức năng (`qa-runs/<feature>/`): requirement, spec review, viewpoint, test case, triage, bug report, RTM.
@@ -192,3 +195,7 @@ Tóm tắt: web demo đổi giao diện, AI sinh kết quả sai mà trông hợ
 | API: tái hiện độc lập | RB-102: 20/20 bug tái hiện 2/2 lần, theo README hiện có 894 request (đợt A 466 + đợt B 428; tải thực tế lớn hơn vì chạy lại, ai-log #21), tạo và xóa 116 booking, sót 0. RB-101: 1/1 cho request đăng nhập sai (ngân sách), 20 request, 8 lần đăng nhập sai |
 | API: RTM | RB-101: 5/5 AC có TC, 1/5 AC đạt, 4 bug mở. RB-102: 8/8 AC có TC, 1/8 AC đạt, 20 bug mở |
 | API: review và kiểm tự động | 12 file review, 21 lượt (RB-101: 11, RB-102: 10); bài học mới L17 → L20 (dữ liệu dùng chung, `test.fail()` che phần đang đúng, chạy thử ghi đè evidence, CRLF + mong đợi hẹp hơn Q&A); `npm run check:docs` (8 kiểm tra) chạy trước mỗi lượt review |
+
+## Ghi chú
+- File này trả lời câu hỏi "dự án này là gì, đã đi tới đâu" (mục đích học, người làm, công cụ, tiến độ theo bài, số liệu nổi bật); nên đọc file này đầu tiên.
+- Kế hoạch kiểm thử (test cái gì, bằng cách nào, khi nào bắt đầu / dừng, ai quyết) nằm riêng ở [Kế hoạch kiểm thử và họp khởi động](ke-hoach-kiem-thu.md).

@@ -1,11 +1,11 @@
 # SD-103: Thanh toán (Checkout) và hoàn tất đơn hàng (Swag Labs)
 
-> Ticket mô phỏng. SauceDemo là web demo công khai nên không có tài liệu đặc tả chính thức.
-> Viết theo kiểu ticket ngoài thực tế: có user story, có AC, và còn vài chỗ chưa rõ.
+Ticket mô phỏng cho 3 màn hình thanh toán của Swag Labs (Thông tin, Tổng quan, Hoàn tất): user story, 7 AC và các điểm ticket chưa nói rõ.
 
-- **Target URL**: https://www.saucedemo.com (trang `/checkout-step-one.html`, `/checkout-step-two.html`, `/checkout-complete.html`; bắt đầu từ nút "Checkout" ở `/cart.html`)
 - **Loại**: Feature · **Sprint**: 3 · **Priority**: High
+- **Target URL**: https://www.saucedemo.com (trang `/checkout-step-one.html`, `/checkout-step-two.html`, `/checkout-complete.html`; bắt đầu từ nút "Checkout" ở `/cart.html`)
 - **Phụ thuộc**: SD-101 Đăng nhập, SD-102 Sản phẩm, chi tiết, giỏ hàng (đã xong)
+- **Nguồn đặc tả**: không có tài liệu chính thức (mục "Ghi chú")
 
 ## User story
 **Là** khách hàng đã đăng nhập Swag Labs và có sản phẩm trong giỏ,
@@ -34,3 +34,7 @@ Dùng lại 6 tài khoản của SD-101 (`standard_user`, `locked_out_user`, `pr
 - Thanh toán thật, cổng thanh toán, email xác nhận
 - Thêm / bỏ sản phẩm ở danh sách, chi tiết, giỏ (đã test ở SD-102)
 - Đăng nhập / đăng xuất (đã test ở SD-101)
+
+## Ghi chú
+- Ticket mô phỏng. SauceDemo là web demo công khai nên không có tài liệu đặc tả chính thức.
+- Viết theo kiểu ticket ngoài thực tế: có user story, có AC, và còn vài chỗ chưa rõ.

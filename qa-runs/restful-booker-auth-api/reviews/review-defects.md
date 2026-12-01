@@ -1,6 +1,16 @@
 # Review: defects, restful-booker-auth-api
 
-- **Ngày**: 2026-11-29 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ⚠️ **Cần sửa nhẹ** (0 🔴, 0 🟠, 5 🟡, 0 ❓). 4 bug report đúng sự thật, đủ biến thể, severity đúng HITL, script tái hiện độc lập và giữ ngân sách TD-27. Còn vài câu đã lỗi thời, 1 chỗ lệch AC so với RTM và file CRLF.
+Biên bản review bước bug report của RB-101 (`defects.md` và tái hiện độc lập).
+
+- **Ngày**: 2026-11-29 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: `defects.md` (BUG-37 → BUG-40), script tái hiện, 4 README `manual/`
+- **Kết luận**: **Cần sửa nhẹ** · 0 Critical · 0 Major · 5 Minor · 0 điểm nghi ngờ
+- **Nguồn**: 2 run JSON, `known-issues.md`, `q-and-a.md`, `test-data.md` · không gửi request
+
+## Tóm tắt
+4 bug report đúng sự thật, đủ biến thể, severity đúng HITL, script tái hiện độc lập và giữ ngân sách TD-27. Còn vài câu đã lỗi thời, 1 chỗ lệch AC so với RTM và file CRLF.
+
+## Phạm vi và cách kiểm
 - **Phạm vi** (một lượt review cho cả 24 bug, theo quyết định của người dùng; file này là phần RB-101):
   - `defects.md` (BUG-37 → BUG-40), `tests/repro/restful-booker-auth-api.repro.ts`, 4 README `evidence/bugs/*/manual/`.
   - Phần sửa ở `known-issues.md` (biến thể 🆕 của BUG-40) và `triage.md` (tên file repro).

@@ -1,17 +1,12 @@
 # Bug report: SD-103 Thanh toán (Thông tin, Tổng quan, Hoàn tất)
 
-> **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-26 · **Trạng thái duyệt**: HITL #3 (2026-11-26) duyệt **21 bug** theo mức đề xuất trong [`triage.md`](triage.md): 15 bug mới (BUG-22 → BUG-36) + 6 biến thể bug cũ (BUG-02, BUG-05, BUG-07, BUG-11, BUG-16, BUG-19); **BUG-29 chốt High**. Q14 là cải tiến IMP-12, không phải bug. Biến thể BUG-03 chỉ ghi nhận (mục cuối).
-> **Lần chạy**: [`run-20261126-143604`](run-results/run-20261126-143604.json) (53 test, 22 test bug fail đúng assertion của bug; nội dung lỗi trong `error_details`, giá trị phụ như nội dung PDF trong `annotations`) · chạy lặp [`stability-20261126-1401`](run-results/stability-20261126-1401.json) (106/106 đúng như mong đợi) · phân loại: [`triage.md`](triage.md).
-> **Evidence tự động** (`npm run test:evidence`): ảnh + README của 22 test bug làm mới ngày 2026-11-26 lúc `08:36Z` → `08:37Z` (cùng code với lần chạy chính thức `run-20261126-143604`, README có mục "Ghi nhận (annotation)": số giỏ đã quét, lỗi JavaScript, chữ trong PDF…); **video giữ bản quay lúc `07:11Z` → `07:12Z`** (`EVIDENCE_KEEP_VIDEOS=1`, không quay lại để khỏi thêm ~60 MB video trùng nội dung vào lịch sử git; code của 22 test bug không đổi giữa 2 lần). **Tái hiện độc lập** (2026-11-26): script riêng [`tests/repro/saucedemo-checkout-screen.repro.ts`](../../tests/repro/saucedemo-checkout-screen.repro.ts) (`npm run repro -- saucedemo-checkout-screen`), **không** dùng code test (locator id / class CSS, không dùng Page Object), mỗi tình huống phiên trình duyệt mới, chạy 2 lần; ảnh và bảng kết quả trong thư mục `manual/` của từng bug. Các bước dưới đây viết để làm **bằng tay**; script làm đúng các bước đó bằng locator riêng.
-> Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`). Biến thể của bug cũ **gộp vào ticket gốc** (SD-101, SD-102), không tạo ticket mới (tiền lệ SD-102 BUG-02).
-> **Tài khoản đặc biệt**: trên SauceDemo, `problem_user`, `error_user`, `visual_user` được làm lỗi **cố ý** để luyện test. Theo quy tắc chung (`knowledge-base/q-and-a-archive.md`), mọi tài khoản đăng nhập được phải hoạt động như `standard_user`, nên các lỗi này được báo như bug thật.
+Bug report các defect SD-103 đã duyệt ở HITL #3: bước tái hiện bằng tay, mong đợi / thực tế, bằng chứng.
 
-**Môi trường chung**: https://www.saucedemo.com · Chromium (Playwright 1.65.1, Desktop Chrome, 1280×720) · Windows 11 · 2026-11-26. Tái hiện độc lập: Chromium headless 1280×720.
-**Điều kiện trước chung**: phiên trình duyệt mới (cửa sổ ẩn danh), giỏ trống. Mật khẩu hợp lệ in sẵn trên trang đăng nhập (trong code: `tests/data/users.ts`). Giỏ lưu ở `localStorage` khóa `cart-contents` và còn lại sau đăng xuất, nên **mỗi lần tái hiện phải mở phiên mới**.
-**Dữ liệu chung** ([`test-data.md`](test-data.md)): thông tin hợp lệ TD-17 bộ A `An` / `Le` / `70000`, bộ B `Vy` / `Tran` / `10000`. id sản phẩm (TD-06): 0 Bike Light `$9.99`, 1 Bolt T-Shirt `$15.99`, 2 Onesie `$7.99`, 3 Red T-Shirt `$15.99`, 4 Backpack `$29.99`, 5 Fleece Jacket `$49.99`. Số tiền mong đợi tính theo cent nguyên, Tax = 8 % làm tròn tới cent (Q2).
-**Bước dùng DevTools Console**: F12 → tab Console. Nếu Chrome chặn dán lệnh, gõ `allow pasting` rồi Enter trước. Đặt giỏ bằng tay: `localStorage.setItem("cart-contents","[4,2]")` (sau khi đăng nhập). Đọc PDF biên nhận: bấm `Generate PDF order` ở trang Hoàn tất, mở file tải về.
-**Tần suất**: mọi bug **100%**: lần chạy chính thức (đọc `error_details`: fail đúng assertion của bug) và tái hiện độc lập **2/2 lần, kết quả giống nhau** (21/21 bug). Chạy lặp ×2 chỉ ghi "đúng như mong đợi / không", dùng để chứng minh test không chập chờn, không dùng làm bằng chứng nội dung lỗi.
-**"5 tài khoản"** (HITL #2 quyết định 7): test tự động và tái hiện độc lập dùng `standard_user` (trừ bug của tài khoản đặc biệt). Câu "cả 5 tài khoản" dẫn nguồn phân tích O-43 trong [`spec-review.md`](spec-review.md) (1 lần / tài khoản), không phải kết quả chạy. Khi bug được sửa, **confirmation test** chạy lại thao tác với cả 5 tài khoản.
+- **Bug**: 21 Open: 15 mới (BUG-22 → BUG-36) + 6 biến thể
+- **Severity**: 8 High · 7 Medium · 6 Low (Priority đề xuất: 8 P1 · 7 P2 · 6 P3)
+- **Người báo**: MyHanhYuuki (QC) · 2026-11-26
+- **Bằng chứng**: [`run-20261126-143604`](run-results/run-20261126-143604.json) · tái hiện độc lập 2/2 lần
+- **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
 
 ## Tổng hợp
 | Bug | Màn hình | Ticket | Test case | Tiêu đề | Severity | Priority (đề xuất) | Trạng thái |
@@ -41,6 +36,14 @@
 > **Severity** (mức nghiêm trọng): QC đánh giá theo ảnh hưởng, người duyệt chốt ở HITL #3. **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện. Mỗi bug ghi lý do cho cả hai.
 > **Cách chọn priority** ở đây (như SD-102): P1 = chặn mua hàng, sai tiền, hoặc lỗ hổng bảo mật / dữ liệu; P2 = chức năng sai nhưng vẫn mua được (có cách khác), hoặc đơn thiếu / sai dữ liệu khi thao tác không thường gặp; P3 = giao diện, hoặc phải thao tác bất thường (sửa URL, Back, bấm đúp) mới gặp và không mất tiền.
 > Biến thể bug cũ giữ priority của ticket gốc (SD-101, SD-102), trừ khi ghi rõ khác.
+
+## Môi trường và chuẩn bị chung
+**Môi trường chung**: https://www.saucedemo.com · Chromium (Playwright 1.65.1, Desktop Chrome, 1280×720) · Windows 11 · 2026-11-26. Tái hiện độc lập: Chromium headless 1280×720.
+**Điều kiện trước chung**: phiên trình duyệt mới (cửa sổ ẩn danh), giỏ trống. Mật khẩu hợp lệ in sẵn trên trang đăng nhập (trong code: `tests/data/users.ts`). Giỏ lưu ở `localStorage` khóa `cart-contents` và còn lại sau đăng xuất, nên **mỗi lần tái hiện phải mở phiên mới**.
+**Dữ liệu chung** ([`test-data.md`](test-data.md)): thông tin hợp lệ TD-17 bộ A `An` / `Le` / `70000`, bộ B `Vy` / `Tran` / `10000`. id sản phẩm (TD-06): 0 Bike Light `$9.99`, 1 Bolt T-Shirt `$15.99`, 2 Onesie `$7.99`, 3 Red T-Shirt `$15.99`, 4 Backpack `$29.99`, 5 Fleece Jacket `$49.99`. Số tiền mong đợi tính theo cent nguyên, Tax = 8 % làm tròn tới cent (Q2).
+**Bước dùng DevTools Console**: F12 → tab Console. Nếu Chrome chặn dán lệnh, gõ `allow pasting` rồi Enter trước. Đặt giỏ bằng tay: `localStorage.setItem("cart-contents","[4,2]")` (sau khi đăng nhập). Đọc PDF biên nhận: bấm `Generate PDF order` ở trang Hoàn tất, mở file tải về.
+**Tần suất**: mọi bug **100%**: lần chạy chính thức (đọc `error_details`: fail đúng assertion của bug) và tái hiện độc lập **2/2 lần, kết quả giống nhau** (21/21 bug). Chạy lặp ×2 chỉ ghi "đúng như mong đợi / không", dùng để chứng minh test không chập chờn, không dùng làm bằng chứng nội dung lỗi.
+**"5 tài khoản"** (HITL #2 quyết định 7): test tự động và tái hiện độc lập dùng `standard_user` (trừ bug của tài khoản đặc biệt). Câu "cả 5 tài khoản" dẫn nguồn phân tích O-43 trong [`spec-review.md`](spec-review.md) (1 lần / tài khoản), không phải kết quả chạy. Khi bug được sửa, **confirmation test** chạy lại thao tác với cả 5 tài khoản.
 
 ---
 
@@ -640,3 +643,13 @@ Lần chạy chính thức (TC-041, 2 lỗi): `không hiện "Thank you for your
 | BUG-01 | Chỉ tham khảo: cùng kiểu lỗi với BUG-22 nhưng ở form đăng nhập (SD-101) |
 | Q14 (O-47) | Giờ trong tên file PDF là UTC: HITL #3 chốt **cải tiến IMP-12**, không cấp số bug (BUG-37 vẫn là số trống tiếp theo) |
 | BUG-19 (nút Checkout) | Đường "giỏ trống bấm Checkout" đã báo ở SD-102 (TC-030); SD-103 chỉ báo đường URL (biến thể ở trên) |
+
+## Phương pháp và bằng chứng
+- **Lần chạy**: [`run-20261126-143604`](run-results/run-20261126-143604.json) (53 test, 22 test bug fail đúng assertion của bug; nội dung lỗi trong `error_details`, giá trị phụ như nội dung PDF trong `annotations`) · chạy lặp [`stability-20261126-1401`](run-results/stability-20261126-1401.json) (106/106 đúng như mong đợi) · phân loại: [`triage.md`](triage.md).
+- **Evidence tự động** (`npm run test:evidence`): ảnh + README của 22 test bug làm mới ngày 2026-11-26 lúc `08:36Z` → `08:37Z` (cùng code với lần chạy chính thức `run-20261126-143604`, README có mục "Ghi nhận (annotation)": số giỏ đã quét, lỗi JavaScript, chữ trong PDF…); **video giữ bản quay lúc `07:11Z` → `07:12Z`** (`EVIDENCE_KEEP_VIDEOS=1`, không quay lại để khỏi thêm ~60 MB video trùng nội dung vào lịch sử git; code của 22 test bug không đổi giữa 2 lần).
+- **Tái hiện độc lập** (2026-11-26): script riêng [`tests/repro/saucedemo-checkout-screen.repro.ts`](../../tests/repro/saucedemo-checkout-screen.repro.ts) (`npm run repro -- saucedemo-checkout-screen`), **không** dùng code test (locator id / class CSS, không dùng Page Object), mỗi tình huống phiên trình duyệt mới, chạy 2 lần; ảnh và bảng kết quả trong thư mục `manual/` của từng bug. Các bước trong từng bug viết để làm **bằng tay**; script làm đúng các bước đó bằng locator riêng.
+
+## Ghi chú
+- **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-26 · **Trạng thái duyệt**: HITL #3 (2026-11-26) duyệt **21 bug** theo mức đề xuất trong [`triage.md`](triage.md): 15 bug mới (BUG-22 → BUG-36) + 6 biến thể bug cũ (BUG-02, BUG-05, BUG-07, BUG-11, BUG-16, BUG-19); **BUG-29 chốt High**. Q14 là cải tiến IMP-12, không phải bug. Biến thể BUG-03 chỉ ghi nhận (mục "Không đưa vào bug report").
+- Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`). Biến thể của bug cũ **gộp vào ticket gốc** (SD-101, SD-102), không tạo ticket mới (tiền lệ SD-102 BUG-02).
+- **Tài khoản đặc biệt**: trên SauceDemo, `problem_user`, `error_user`, `visual_user` được làm lỗi **cố ý** để luyện test. Theo quy tắc chung (`knowledge-base/q-and-a-archive.md`), mọi tài khoản đăng nhập được phải hoạt động như `standard_user`, nên các lỗi này được báo như bug thật.

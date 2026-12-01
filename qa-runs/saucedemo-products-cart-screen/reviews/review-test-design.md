@@ -1,11 +1,21 @@
-> Tiến độ: ✅ Hoàn tất
-
 # Review: test-design, saucedemo-products-cart-screen (SD-102)
 
-- **Ngày**: 2026-11-24 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB) · **Kết luận**: ⚠️ **Cần sửa trước HITL #1**
+Biên bản review bước test-design của SD-102, trước HITL #1.
+
+- **Ngày**: 2026-11-24 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB)
+- **Phạm vi**: requirement, `spec-review.md`, `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md`
+- **Kết luận**: **Cần sửa trước HITL #1** · 0 Critical · 9 Major · 18 Minor · 0 điểm nghi ngờ
+- **Xử lý**: hoàn tất
+- **Nguồn**: mẫu SD-101 · `knowledge-base/q-and-a-archive.md` · kiểm chứng trên web
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa trước HITL #1**. Tiến độ xử lý: ✅ Hoàn tất.
+
+0 🔴 · 9 🟠 · 18 🟡. Đánh số BUG-05 → BUG-17 nối tiếp đúng sau SD-101. Vấn đề chính: tài khoản đặc biệt mới được thử ở **trang danh sách**, chưa thử đủ ở trang chi tiết và trang giỏ (A1, A2); thiếu viewpoint kiểm soát truy cập và `locked_out_user` (B1, B2); BR-2 ghi hành vi lỗi thành quy tắc nghiệp vụ (C1).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `requirement/requirement.md`, `spec-review.md`, `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md`. Đối chiếu mẫu `qa-runs/saucedemo-login-screen/` và `knowledge-base/q-and-a-archive.md`.
 - **Kiểm chứng trên web**: Chromium, mỗi tình huống một phiên trình duyệt sạch, chờ URL / phần tử của trang đích trước khi đọc. Đã chạy lại O-04, O-08, O-09, O-16, O-17, O-18, O-24, O-25: **khớp** với `spec-review.md`.
-- **Tóm tắt**: 0 🔴 · 9 🟠 · 18 🟡. Đánh số BUG-05 → BUG-17 nối tiếp đúng sau SD-101. Vấn đề chính: tài khoản đặc biệt mới được thử ở **trang danh sách**, chưa thử đủ ở trang chi tiết và trang giỏ (A1, A2); thiếu viewpoint kiểm soát truy cập và `locked_out_user` (B1, B2); BR-2 ghi hành vi lỗi thành quy tắc nghiệp vụ (C1).
 
 ## A. Phát hiện mới (đã kiểm chứng trên web)
 | # | Vấn đề | Bằng chứng | Mức | Đề xuất |

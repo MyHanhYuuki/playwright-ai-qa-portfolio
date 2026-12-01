@@ -1,6 +1,13 @@
 # Review: dọn backlog 2026-11-26 (trên `main`, chưa commit)
 
-- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer · **Kết luận**: ⚠️ **Cần sửa nhẹ** (0 🔴, 0 🟠, 2 🟡)
+Biên bản review đợt dọn backlog 2026-11-26: tiện ích test, SD-102 TC-013, TC-044 và tài liệu đi kèm.
+
+- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer
+- **Phạm vi**: `git diff` + file chưa track
+- **Kết luận**: **Cần sửa nhẹ** · 0 Critical · 0 Major · 2 Minor · 0 điểm nghi ngờ
+- **Nguồn**: diff, run JSON mới, JSON chạy lặp, evidence · không chạy lại test
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: chỉ `git diff` + file chưa track:
   - `tests/utils/evidence.ts` (`ShotOptions.page`), `tests/fixtures/index.ts` (fixture `page` + `CPU_THROTTLE`), `scripts/run-stability.mjs` (`--cpu`);
   - SD-102: TC-013, TC-044 (spec, CSV, `triage.md`, `defects.md`, RTM, evidence), `run-20261126-163230.json`, `stability-20261126-1636.json`;

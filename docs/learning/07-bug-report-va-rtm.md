@@ -1,6 +1,11 @@
 # Bài 7: Viết bug report và RTM
 
-> Bước **[6] bug report + RTM** (sau HITL #3). Kết quả: [`defects.md`](../../qa-runs/saucedemo-login-screen/defects.md) · [`rtm.md`](../../qa-runs/saucedemo-login-screen/rtm.md) (bản HTML: `rtm-report.html`) · Review: [`review-defects.md`](../../qa-runs/saucedemo-login-screen/reviews/review-defects.md)
+Bài này viết bug report và RTM sau HITL #3, trên chức năng Đăng nhập SauceDemo.
+
+- **Bước pipeline**: [6] bug report + RTM (sau HITL #3)
+- **Chức năng thực hành**: SD-101 `saucedemo-login-screen`
+- **Kết quả**: [`defects.md`](../../qa-runs/saucedemo-login-screen/defects.md) · [`rtm.md`](../../qa-runs/saucedemo-login-screen/rtm.md) (bản HTML: `rtm-report.html`)
+- **Review**: [`review-defects.md`](../../qa-runs/saucedemo-login-screen/reviews/review-defects.md)
 
 ## 🎯 Tại sao học
 - Tìm ra bug mới được nửa việc. **Bug report viết kém thì bug không được sửa**: dev không tái hiện được, trả về "cannot reproduce", hoặc hiểu sai mức độ.

@@ -1,6 +1,11 @@
 # Rà soát `test.fail()` ở 3 spec web SauceDemo theo bài học L18
 
-> Ngày rà soát: 2026-11-29 · Phạm vi: `tests/specs/saucedemo-login-screen.spec.ts`, `saucedemo-products-cart-screen.spec.ts`, `saucedemo-checkout-screen.spec.ts` · Chỉ đọc code và kết quả lần chạy đã lưu: **không sửa code, không chạy test, không gửi request** tới máy chủ nào.
+Biên bản rà soát `test.fail()` trong 3 spec web SauceDemo theo bài học L18, kèm backlog sửa.
+
+- **Ngày**: 2026-11-29
+- **Phạm vi**: `tests/specs/saucedemo-login-screen.spec.ts`, `saucedemo-products-cart-screen.spec.ts`, `saucedemo-checkout-screen.spec.ts`
+- **Cách làm**: chỉ đọc code và kết quả lần chạy đã lưu: **không sửa code, không chạy test, không gửi request** tới máy chủ nào
+- **Kết luận**: 41 lời gọi · A 9 · B 10 · C 22 (mục 3); top 3 sửa 2026-11-30, còn 18 C
 
 ## 1. Vì sao rà soát
 Bài học **L18** ([`qa-reviewer.md`](../.claude/agents/qa-reviewer.md), mục bài học; [`10-test-api.md` §3](learning/10-test-api.md)): `test.fail()` đánh dấu **cả test** là "dự kiến fail". Mọi lỗi trong test (lỗi ở phần **đang đúng hôm nay**, lỗi locator, `ReferenceError`…) đều thành "fail như dự kiến", báo cáo vẫn xanh. Spec API (RB-101, RB-102) đã sửa theo mẫu 5 bước:

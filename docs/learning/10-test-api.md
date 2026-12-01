@@ -1,6 +1,14 @@
 # Bài 10: Test API Restful Booker (máy chủ công khai dùng chung)
 
-> Chạy **trọn pipeline** cho 2 nhóm endpoint của Restful Booker, mỗi nhóm một feature: RB-101 [`restful-booker-auth-api`](../../qa-runs/restful-booker-auth-api/) (`POST /auth` + `GET /ping`: 30 TC, 4 bug) và RB-102 [`restful-booker-booking-api`](../../qa-runs/restful-booker-booking-api/) (`/booking`: 69 TC, 20 bug). Kết quả: **99 TC**, **24 bug (BUG-37 → BUG-60)**. Xem [`defects.md` RB-101](../../qa-runs/restful-booker-auth-api/defects.md) · [`defects.md` RB-102](../../qa-runs/restful-booker-booking-api/defects.md) · RTM [RB-101](../../qa-runs/restful-booker-auth-api/rtm.md) · [RB-102](../../qa-runs/restful-booker-booking-api/rtm.md) · triage [RB-101](../../qa-runs/restful-booker-auth-api/triage.md) · [RB-102](../../qa-runs/restful-booker-booking-api/triage.md) · review: `reviews/` của từng feature.
+Bài này chạy trọn pipeline cho 2 nhóm endpoint của Restful Booker trên máy chủ công khai dùng chung, mỗi nhóm một feature.
+
+- **Bước pipeline**: trọn pipeline (+ 3 HITL)
+- **Chức năng thực hành**: RB-101 `restful-booker-auth-api` · RB-102 `restful-booker-booking-api`
+- **Kết quả**: 99 TC · 24 bug (BUG-37 → BUG-60) · link ở mục "Kết quả của bài"
+- **Review**: `reviews/` của từng feature
+
+## Kết quả của bài
+Chạy **trọn pipeline** cho 2 nhóm endpoint của Restful Booker, mỗi nhóm một feature: RB-101 [`restful-booker-auth-api`](../../qa-runs/restful-booker-auth-api/) (`POST /auth` + `GET /ping`: 30 TC, 4 bug) và RB-102 [`restful-booker-booking-api`](../../qa-runs/restful-booker-booking-api/) (`/booking`: 69 TC, 20 bug). Kết quả: **99 TC**, **24 bug (BUG-37 → BUG-60)**. Xem [`defects.md` RB-101](../../qa-runs/restful-booker-auth-api/defects.md) · [`defects.md` RB-102](../../qa-runs/restful-booker-booking-api/defects.md) · RTM [RB-101](../../qa-runs/restful-booker-auth-api/rtm.md) · [RB-102](../../qa-runs/restful-booker-booking-api/rtm.md) · triage [RB-101](../../qa-runs/restful-booker-auth-api/triage.md) · [RB-102](../../qa-runs/restful-booker-booking-api/triage.md) · review: `reviews/` của từng feature.
 
 ## 🎯 Tại sao học
 - API là **tầng dưới** của mọi giao diện: web, app, đối tác đều gọi vào đó. Test API **nhanh** (không mở trình duyệt; 69 TC chạy 6,5 phút trên server công khai), **ổn định** (không có locator, không chờ render) và **bắt được thứ UI che mất**.

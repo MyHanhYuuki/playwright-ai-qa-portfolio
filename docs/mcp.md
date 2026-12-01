@@ -1,7 +1,11 @@
 # MCP (Model Context Protocol) trong dự án
 
-> Tài liệu giải thích MCP là gì, dự án cấu hình MCP server nào, agent nào được dùng công cụ nào, đã dùng vào việc gì, kết quả và giới hạn.
-> Cập nhật lần cuối: 2026-11-30 (Bài 11). Đối chiếu với `.mcp.json`, dòng `tools:` của `.claude/agents/*.md` và `@playwright/test` 1.65.1 trong `package-lock.json`.
+Giải thích MCP là gì, dự án cấu hình MCP server nào, agent nào được dùng công cụ nào, đã dùng vào việc gì, kết quả và giới hạn.
+
+- **Cập nhật**: 2026-11-30 (Bài 11)
+- **Nguồn chuẩn**: [`.mcp.json`](../.mcp.json) · dòng `tools:` của `.claude/agents/*.md` · `@playwright/test` 1.65.1 trong `package-lock.json`
+- **Phạm vi**: 1 MCP server (`playwright-test`) · 5 agent có công cụ trình duyệt, 2 agent không có
+- **Liên quan**: [quy trình AI agent](ai-agent-workflow.md) · [nhật ký dùng AI](ai-log.md)
 
 ## 1. MCP là gì (nói đơn giản)
 - **MCP** (Model Context Protocol) là một **chuẩn cắm** để một AI dùng công cụ bên ngoài. Có thể hình dung như cổng USB: công cụ nào làm theo chuẩn thì mọi AI hỗ trợ chuẩn đều cắm vào dùng được, không cần viết riêng cho từng AI.

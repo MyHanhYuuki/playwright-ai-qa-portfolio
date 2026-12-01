@@ -1,13 +1,20 @@
 # RB-102: Quản lý đặt phòng (Booking) của Restful Booker API
 
-> **Lưu ý bảo mật**: [`apidoc.txt`](apidoc.txt) là bản sao **nguyên văn** tài liệu công khai, gồm cả thông tin đăng nhập demo công khai của tài liệu. Test **không** dùng giá trị trong file này: mật khẩu quản trị đọc từ biến môi trường (mặc định: giá trị công khai trong tài liệu).
-> Ticket mô phỏng. Restful Booker là API luyện tập công khai. Nguồn đặc tả: tài liệu chính thức https://restful-booker.herokuapp.com/apidoc/index.html, bản chữ lưu ở [`apidoc.txt`](apidoc.txt) (lấy ngày 2026-11-26; trang tải bằng JavaScript nên đọc bằng trình duyệt).
-> Viết theo kiểu ticket ngoài thực tế: có user story, có AC, và còn vài chỗ chưa rõ.
+Ticket mô phỏng cho nhóm endpoint `/booking` của Restful Booker (API luyện tập công khai): user story, 8 AC và các điểm ticket chưa nói rõ.
 
-- **Base URL**: https://restful-booker.herokuapp.com
-- **Endpoint**: `GET /booking` (GetBookingIds), `GET /booking/:id` (GetBooking), `POST /booking` (CreateBooking), `PUT /booking/:id` (UpdateBooking), `PATCH /booking/:id` (PartialUpdateBooking), `DELETE /booking/:id` (DeleteBooking)
 - **Loại**: Feature (API, không có màn hình) · **Sprint**: 4 · **Priority**: High
+- **Base URL**: https://restful-booker.herokuapp.com
+- **Endpoint**: 6 endpoint `POST`, `GET`, `PUT`, `PATCH`, `DELETE` trên `/booking` (mục "Endpoint")
 - **Phụ thuộc**: RB-101 (token cho `PUT`, `PATCH`, `DELETE`)
+- **Nguồn đặc tả**: [`apidoc.txt`](apidoc.txt), lấy 2026-11-26 (lưu ý bảo mật ở mục "Ghi chú")
+
+## Endpoint
+- `GET /booking` (GetBookingIds)
+- `GET /booking/:id` (GetBooking)
+- `POST /booking` (CreateBooking)
+- `PUT /booking/:id` (UpdateBooking)
+- `PATCH /booking/:id` (PartialUpdateBooking)
+- `DELETE /booking/:id` (DeleteBooking)
 
 ## User story
 **Là** hệ thống đặt phòng gọi Restful Booker API,
@@ -47,3 +54,8 @@
 - Cấp token (RB-101). Ở đây chỉ dùng token làm điều kiện trước và kiểm **quyền** trên booking.
 - Hiệu năng, tải, kiểm thử xâm nhập chuyên sâu.
 - Giao diện web của Restful Booker.
+
+## Ghi chú
+- **Lưu ý bảo mật**: [`apidoc.txt`](apidoc.txt) là bản sao **nguyên văn** tài liệu công khai, gồm cả thông tin đăng nhập demo công khai của tài liệu. Test **không** dùng giá trị trong file này: mật khẩu quản trị đọc từ biến môi trường (mặc định: giá trị công khai trong tài liệu).
+- **Nguồn đặc tả**: tài liệu chính thức https://restful-booker.herokuapp.com/apidoc/index.html, bản chữ lưu ở [`apidoc.txt`](apidoc.txt) (lấy ngày 2026-11-26; trang tải bằng JavaScript nên đọc bằng trình duyệt).
+- Ticket mô phỏng, viết theo kiểu ticket ngoài thực tế: có user story, có AC, và còn vài chỗ chưa rõ. Restful Booker là API luyện tập công khai.

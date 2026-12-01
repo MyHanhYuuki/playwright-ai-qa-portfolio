@@ -194,6 +194,7 @@ Ví dụ (SD-102, B5): bên sửa chỉ nghe sự kiện `console` nên "không 
 - [ ] Đã tự phản biện, bỏ các điểm không đứng vững
 - [ ] Số liệu trong báo cáo đã tự đếm lại
 - [ ] Không có thông tin cá nhân hay đường dẫn máy
+- [ ] File được review (và file review của tôi) mở đầu theo [chuẩn](../../docs/chuan-mo-dau-tai-lieu.md): 1 câu mô tả + 3–6 dòng thông tin chính, không `>`, không emoji, ≤ ~80 từ
 
 ## 7. Mẫu báo cáo
 `qa-runs/<feature>/reviews/review-<bước>.md` (mọi file review của tính năng nằm chung thư mục `reviews/`):

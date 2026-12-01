@@ -1,9 +1,12 @@
 # Đề xuất cải tiến: RB-102 Quản lý đặt phòng (restful-booker-booking-api)
 
-> Không phải bug theo AC hiện tại, nhưng nên cải thiện. Gửi PO xem xét đưa vào backlog.
-> HITL #1 (2026-11-26, "theo đề xuất hết") đã chốt các câu ở cột "Nguồn": mọi mục dưới đây là **cải tiến, không phải bug** (403 đúng theo Q4, lọc tên hiện tại đúng theo Q7, `POST` 2 lần đúng theo Q10, `GET /booking` chỉ JSON đúng theo Q9 c).
-> Sửa sau `reviews/review-test-design.md`: IMP-03, IMP-10 theo quy tắc chung 201 của RB-101 / RB-102; IMP-09 ghi là cùng đề xuất với RB-101 IMP-02; IMP-11 tham chiếu BUG-58; thêm IMP-13.
+Đề xuất cải tiến cho RB-102: không phải bug theo AC hiện tại nhưng nên cải thiện; gửi PO xem xét đưa vào backlog.
 
+- **Số đề xuất**: 13 (IMP-01 → IMP-13) · mức ưu tiên đề xuất: 2 Medium · 11 Low
+- **Trạng thái**: HITL #1 (2026-11-26) chốt là cải tiến, không phải bug
+- **Liên quan**: [`q-and-a.md`](q-and-a.md) · [`spec-review.md`](spec-review.md) · [`known-issues.md`](known-issues.md)
+
+## Danh sách đề xuất
 | ID | Endpoint | Đề xuất | Bằng chứng | Mức ưu tiên đề xuất | Nguồn |
 |---|---|---|---|---|---|
 | IMP-01 | Cả 6 | Trả **lỗi có cấu trúc JSON** (vd `{"error":"VALIDATION_ERROR","field":"totalprice","message":"…"}`) thay vì một cụm từ text/plain, để client biết trường nào sai | Mọi lỗi là `Not Found`, `Forbidden`, `Bad Request`, `Method Not Allowed`, `Internal Server Error` dạng text/plain (O-35) | Medium | Review |
@@ -19,3 +22,9 @@
 | IMP-11 | `POST /booking` + `PUT /booking/:id` + `PATCH /booking/:id` | Nhận cả `Content-Type: application/xml` cho body XML (loại MIME chuẩn của XML), hoặc trả 415 với danh sách loại hỗ trợ | `application/xml` → 500, chỉ `text/xml` được (O-17; 500 là BUG-58) | Low | Q9 (d) (HITL #1) |
 | IMP-12 | `GET /booking` | Hỗ trợ `Accept: application/xml` cho danh sách, nhất quán với các endpoint khác | Vẫn trả JSON (O-18) | Low | Q9 (c) (HITL #1) |
 | IMP-13 | Đường dẫn `/booking` và `/booking/:id` | Phương thức không hỗ trợ trên đường dẫn có thật (`DELETE /booking`, `PUT /booking`, `PATCH /booking`, `POST /booking/<id>`) trả **405** kèm header `Allow`, còn id không tồn tại trả **404** (hiện đang ngược: phương thức không hỗ trợ → 404, id không tồn tại → 405, BUG-52) | O-42, O-25 | Low | Review B2 (c); Q5 (HITL #1: id không tồn tại → 404) |
+
+## Ghi chú
+- HITL #1 (2026-11-26, "theo đề xuất hết") đã chốt các câu ở cột "Nguồn": mọi mục trên là **cải tiến, không phải bug** (403 đúng theo Q4, lọc tên hiện tại đúng theo Q7, `POST` 2 lần đúng theo Q10, `GET /booking` chỉ JSON đúng theo Q9 c).
+
+## Lịch sử thay đổi
+- Sửa sau `reviews/review-test-design.md`: IMP-03, IMP-10 theo quy tắc chung 201 của RB-101 / RB-102; IMP-09 ghi là cùng đề xuất với RB-101 IMP-02; IMP-11 tham chiếu BUG-58; thêm IMP-13.

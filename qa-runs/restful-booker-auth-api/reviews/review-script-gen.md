@@ -1,6 +1,13 @@
 # Review: bước script-gen, RB-101 Xác thực và kiểm tra hệ thống (restful-booker-auth-api)
 
-- **Ngày**: 2026-11-27 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ⚠️ **Cần sửa** (0 lỗi 🔴, 3 lỗi 🟠, 8 lỗi 🟡; 1 điểm ❓)
+Biên bản review bước script-gen của RB-101 (code test và hạ tầng API dùng chung).
+
+- **Ngày**: 2026-11-27 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: `tests/specs/restful-booker-auth-api.spec.ts` (30 test) + hạ tầng `tests/api/`, `tests/fixtures/api.ts`, `tests/data/`
+- **Kết luận**: **Cần sửa** · 0 Critical · 3 Major · 8 Minor · 1 điểm nghi ngờ
+- **Nguồn**: `test-cases.csv` (30 TC), `test-data.md`, `known-issues.md` · kiểm đột biến offline (0 request tới máy chủ công khai)
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: thay đổi **chưa commit** trên nhánh `feat/bai10-restful-booker-api`.
   - Mới: `tests/specs/restful-booker-auth-api.spec.ts` (30 test), `tests/fixtures/api.ts`, `tests/api/` (`rb-client.ts`, `rb-run.ts`, `api-evidence.ts`, `restful-booker.teardown.ts`), `tests/data/restful-booker.ts`.
   - Sửa: `playwright.config.ts`, `package.json`, `scripts/run-tests.mjs`, `run-evidence.mjs`, `run-stability.mjs`, `.github/workflows/playwright.yml`, `tests/data/users.ts`, `messages.ts`, `bugs.ts`, `CLAUDE.md`.

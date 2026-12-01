@@ -1,11 +1,11 @@
 # SD-102: Xem sản phẩm, chi tiết sản phẩm và giỏ hàng (Swag Labs)
 
-> Ticket mô phỏng. SauceDemo là web demo công khai nên không có tài liệu đặc tả chính thức.
-> Viết theo kiểu ticket ngoài thực tế: có user story, có AC, và còn vài chỗ chưa rõ.
+Ticket mô phỏng cho 3 màn hình danh sách sản phẩm, chi tiết sản phẩm và giỏ hàng của Swag Labs: user story, 7 AC và các điểm ticket chưa nói rõ.
 
-- **Target URL**: https://www.saucedemo.com (trang `/inventory.html`, `/inventory-item.html?id=<n>`, `/cart.html`)
 - **Loại**: Feature · **Sprint**: 2 · **Priority**: High
+- **Target URL**: https://www.saucedemo.com (trang `/inventory.html`, `/inventory-item.html?id=<n>`, `/cart.html`)
 - **Phụ thuộc**: SD-101 Đăng nhập (đã xong)
+- **Nguồn đặc tả**: không có tài liệu chính thức (mục "Ghi chú")
 
 ## User story
 **Là** khách hàng đã đăng nhập Swag Labs,
@@ -28,3 +28,7 @@ Dùng lại 6 tài khoản của SD-101 (`standard_user`, `locked_out_user`, `pr
 - Các bước thanh toán sau nút "Checkout" (ticket SD-103)
 - Menu: "About", "Dynamic Catalog"; liên kết mạng xã hội ở chân trang
 - Đăng nhập / đăng xuất (đã test ở SD-101)
+
+## Ghi chú
+- Ticket mô phỏng. SauceDemo là web demo công khai nên không có tài liệu đặc tả chính thức.
+- Viết theo kiểu ticket ngoài thực tế: có user story, có AC, và còn vài chỗ chưa rõ.

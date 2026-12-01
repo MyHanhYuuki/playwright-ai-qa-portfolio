@@ -1,7 +1,13 @@
 # Review: bước test-design (và bản nháp test case), SD-101 Đăng nhập
 
+Biên bản review bước test-design (và bản nháp test case) của SD-101, trước HITL #2.
+
 - **Ngày**: 2026-11-24 · **Reviewer**: AI (vai QC Lead, theo ISTQB) · **Người duyệt cuối**: MyHanhYuuki
 - **Phạm vi**: requirement, spec-review, viewpoint, internal-question, q-and-a, improvements, test-cases (nháp), test-data
+- **Kết luận**: **Cần sửa trước khi duyệt HITL #2** · 19 phát hiện (A1 Critical, A2 Low, còn lại không ghi mức)
+- **Xử lý**: người duyệt chấp nhận toàn bộ, đã sửa hết (2026-11-24)
+
+## Tóm tắt
 - **Kết luận**: ⚠️ **Cần sửa trước khi duyệt HITL #2**: 1 vấn đề nghiêm trọng (bảo mật), 4 thiếu sót viewpoint, 5 điểm không nhất quán.
 - **Xử lý**: ✅ Người duyệt chấp nhận toàn bộ. **Đã sửa hết** (2026-11-24). Q12–Q14 đã chốt theo đề xuất.
 

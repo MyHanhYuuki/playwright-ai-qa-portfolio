@@ -1,5 +1,13 @@
 # Spec Review: SD-102 Sản phẩm, chi tiết sản phẩm, giỏ hàng (SauceDemo)
 
+Phân tích yêu cầu SD-102: AC, business rule, quan sát trên web thật, ma trận tài khoản × trang × thao tác, phạm vi test.
+
+- **Phạm vi**: 3 màn hình · 7 AC ([`requirement.md`](requirement/requirement.md))
+- **Business rule**: BR-1
+- **Quan sát**: O-01 → O-36 (khám phá web 2026-11-24, Chromium)
+- **Viewpoint**: 36 trong phạm vi · 9 ngoài phạm vi ([`viewpoint.csv`](viewpoint.csv))
+- **Liên quan**: [`q-and-a.md`](q-and-a.md) · [`known-issues.md`](known-issues.md) · [`improvements.md`](improvements.md)
+
 ## Tóm tắt
 Người dùng đã đăng nhập xem danh sách 6 sản phẩm, sắp xếp, mở trang chi tiết, thêm / bỏ sản phẩm vào giỏ và xem giỏ hàng trước khi thanh toán. Giỏ hàng phải đúng ở mọi trang và giữ nguyên khi tải lại.
 

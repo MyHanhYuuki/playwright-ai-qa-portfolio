@@ -1,17 +1,17 @@
 # Q&A sheet: RB-102 Quản lý đặt phòng (restful-booker-booking-api)
 
-> **Phiếu hỏi đáp duy nhất** của chức năng: test-design đặt câu hỏi, người duyệt (PO/BA) trả lời ở HITL #1.
-> Trạng thái: `Open` (chờ trả lời) · `Answered` (đã chốt) · `Tham chiếu` (không hỏi PO ở đây: đã chốt theo quy tắc chung hoặc hỏi ở feature khác; không tính vào số câu Open).
-> O-xx = quan sát trong [`spec-review.md`](spec-review.md). IMP-xx = [`improvements.md`](improvements.md). BUG-xx = [`known-issues.md`](known-issues.md) (số chính thức BUG-41 → BUG-59, cấp ở HITL #1; bảng số tạm → số chính thức ở cuối `known-issues.md`). TVP-xxx = [`viewpoint.csv`](viewpoint.csv).
-> Câu hỏi **chia theo endpoint** (feature API không có màn hình). Câu ảnh hưởng nhiều endpoint nằm ở mục "Chung". Cột "Loại": Blocking = phải trả lời trước khi viết test case (quyết định expected).
-> **Không hỏi lại** điều đã có quy tắc chung trong `knowledge-base/q-and-a-archive.md`; bug dựa trên quy tắc đó ghi trạng thái `knowledge-base` trong `known-issues.md`: id sai định dạng → không tìm thấy (BUG-54), ô bắt buộc chỉ có khoảng trắng = trống (BUG-55), độ dài coi như không giới hạn (TVP-020, TVP-021), thao tác tạo không thành công không được để lại dữ liệu (BUG-49), thao tác ghi dựa trên dữ liệu hiện tại (IMP-06).
-> **Quy tắc chung RB-101 / RB-102** do orchestrator chốt (2026-11-26), không hỏi PO: mã `201` của `DELETE` và `GET /ping` là **hợp đồng tài liệu** (tài liệu vừa có ví dụ `201` vừa ghi "Default HTTP 201 response"; tiêu đề "Success 200" là lỗi tài liệu, IMP-10); quy tắc tách bug theo **chỗ sửa** (lớp đọc body / `Content-Type` tách khỏi lớp kiểm trường); chiến lược dữ liệu khi máy chủ bị đặt lại (Q12). **Q4 (401 / 403) là quyết định chung**: RB-101 theo câu trả lời của Q4 ở đây.
-> Một số bug **không phụ thuộc câu trả lời** vì sai với mọi cách hiểu: `"false"` / `depositpaid=false` lưu thành `true` (BUG-42), cắt phần thập phân của giá (BUG-43), lưu `0NaN-aN-aN` hay ngày khác ngày đã gửi (BUG-44), `PATCH` trường con làm hỏng trường kia (BUG-45), lọc ngày ngược AC-3 (BUG-46, BUG-47), `bookingid` trong body chuyển booking sang id khác (BUG-51), lỗi do client trả 5xx hoặc bộ lọc bị bỏ âm thầm (BUG-41, BUG-48, BUG-58). Câu hỏi chỉ quyết định **mã trả về / cách từ chối** mong đợi.
-> HITL #1 (2026-11-26): cả 10 câu **Answered theo đề xuất**; cột "Đề xuất" giữ nguyên văn lúc hỏi (có câu "nếu đồng ý"), cột "Trả lời" và "Ảnh hưởng tới test" là quyết định cuối.
-> Sửa sau `reviews/review-test-design.md`: Q1 thêm (e), (f); Q2, Q3 thêm context; Q4 ghi là quyết định chung; Q6 chuyển thành tham chiếu (quy tắc chung 201); Q7 thêm (f); Q11 chuyển thành tham chiếu RB-101 Q6; Q12 viết lại theo chiến lược chung.
+Phiếu hỏi đáp duy nhất của RB-102: test-design đặt câu hỏi, người duyệt (PO/BA) trả lời ở HITL #1; câu hỏi chia theo endpoint.
 
-**Tổng hợp**: 13 dòng · 11 câu (7 blocking, 4 non-blocking) · **Answered 11 · Open 0** (Q13 trả lời ở HITL #3, 2026-11-28) · 2 dòng tham chiếu (Q6, Q11). HITL #1 (2026-11-26): người duyệt trả lời "theo đề xuất hết", chấp nhận mọi đề xuất kể cả từng ý nhỏ
+- **Tổng hợp**: 13 dòng · 11 câu (7 blocking, 4 non-blocking) · **Answered 11 · Open 0** · 2 dòng tham chiếu (Q6, Q11)
+- **Chốt**: HITL #1 (2026-11-26) "theo đề xuất hết" · Q13 ở HITL #3 (2026-11-28)
+- **Liên quan**: [`spec-review.md`](spec-review.md) · [`known-issues.md`](known-issues.md) · [`improvements.md`](improvements.md) · [`viewpoint.csv`](viewpoint.csv)
 
+## Quy ước
+- **Trạng thái**: `Open` (chờ trả lời) · `Answered` (đã chốt) · `Tham chiếu` (không hỏi PO ở đây: đã chốt theo quy tắc chung hoặc hỏi ở feature khác; không tính vào số câu Open).
+- **Mã**: O-xx = quan sát trong [`spec-review.md`](spec-review.md). IMP-xx = [`improvements.md`](improvements.md). BUG-xx = [`known-issues.md`](known-issues.md) (số chính thức BUG-41 → BUG-59, cấp ở HITL #1; bảng số tạm → số chính thức ở cuối `known-issues.md`). TVP-xxx = [`viewpoint.csv`](viewpoint.csv).
+- **Cách chia**: câu hỏi **chia theo endpoint** (feature API không có màn hình). Câu ảnh hưởng nhiều endpoint nằm ở mục "Chung".
+- **Cột "Loại"**: Blocking = phải trả lời trước khi viết test case (quyết định expected).
+- **Cột "Đề xuất"** giữ nguyên văn lúc hỏi (có câu "nếu đồng ý"); cột "Trả lời" và "Ảnh hưởng tới test" là quyết định cuối. HITL #1 (2026-11-26): cả 10 câu **Answered theo đề xuất**; người duyệt trả lời "theo đề xuất hết", chấp nhận mọi đề xuất kể cả từng ý nhỏ.
 
 ## Chung: nhiều endpoint
 | # | Loại | Câu hỏi | Context | Đề xuất | Trả lời | Trạng thái | Ảnh hưởng tới test |
@@ -45,3 +45,12 @@
 | # | Loại | Câu hỏi | Context | Đề xuất | Trả lời | Trạng thái | Ảnh hưởng tới test |
 |---|---|---|---|---|---|---|---|
 | Q6 | Tham chiếu | `DELETE` thành công trả 201 `Created` | Hiện 201, text/plain, body `Created` (O-26). Tài liệu: tiêu đề "Success 200" nhưng mô tả "Default HTTP 201 response" và ví dụ `HTTP/1.1 201 Created`; `GET /ping` (RB-101) có đúng cùng mẫu | **Không hỏi PO**: theo quy tắc chung RB-101 / RB-102 do orchestrator chốt (2026-11-26), **201 là hợp đồng tài liệu**; tiêu đề "Success 200" là lỗi tài liệu (IMP-10); đề xuất về lâu dài dùng 204 (IMP-03). Oracle chính vẫn là "sau đó `GET` 404 và id không còn trong danh sách" | – | Tham chiếu | TVP-031: expected 201 |
+
+## Quy tắc chung (không hỏi PO)
+- **Không hỏi lại** điều đã có quy tắc chung trong `knowledge-base/q-and-a-archive.md`; bug dựa trên quy tắc đó ghi trạng thái `knowledge-base` trong `known-issues.md`: id sai định dạng → không tìm thấy (BUG-54), ô bắt buộc chỉ có khoảng trắng = trống (BUG-55), độ dài coi như không giới hạn (TVP-020, TVP-021), thao tác tạo không thành công không được để lại dữ liệu (BUG-49), thao tác ghi dựa trên dữ liệu hiện tại (IMP-06).
+- **Quy tắc chung RB-101 / RB-102** do orchestrator chốt (2026-11-26), không hỏi PO: mã `201` của `DELETE` và `GET /ping` là **hợp đồng tài liệu** (tài liệu vừa có ví dụ `201` vừa ghi "Default HTTP 201 response"; tiêu đề "Success 200" là lỗi tài liệu, IMP-10); quy tắc tách bug theo **chỗ sửa** (lớp đọc body / `Content-Type` tách khỏi lớp kiểm trường); chiến lược dữ liệu khi máy chủ bị đặt lại (Q12). **Q4 (401 / 403) là quyết định chung**: RB-101 theo câu trả lời của Q4 ở đây.
+- **Bug không phụ thuộc câu trả lời** vì sai với mọi cách hiểu: `"false"` / `depositpaid=false` lưu thành `true` (BUG-42), cắt phần thập phân của giá (BUG-43), lưu `0NaN-aN-aN` hay ngày khác ngày đã gửi (BUG-44), `PATCH` trường con làm hỏng trường kia (BUG-45), lọc ngày ngược AC-3 (BUG-46, BUG-47), `bookingid` trong body chuyển booking sang id khác (BUG-51), lỗi do client trả 5xx hoặc bộ lọc bị bỏ âm thầm (BUG-41, BUG-48, BUG-58). Câu hỏi chỉ quyết định **mã trả về / cách từ chối** mong đợi.
+
+## Lịch sử thay đổi
+- Sửa sau `reviews/review-test-design.md`: Q1 thêm (e), (f); Q2, Q3 thêm context; Q4 ghi là quyết định chung; Q6 chuyển thành tham chiếu (quy tắc chung 201); Q7 thêm (f); Q11 chuyển thành tham chiếu RB-101 Q6; Q12 viết lại theo chiến lược chung.
+- 2026-11-28 (HITL #3): Q13 trả lời, tổng hợp thành Answered 11 · Open 0.
