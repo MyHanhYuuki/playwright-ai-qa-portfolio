@@ -97,7 +97,7 @@ Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_fe
 - 100 % AC có ít nhất 1 test case. Mỗi test case truy vết được về AC.
 - Mọi test case `automatable` đã có code, và hoặc **pass**, hoặc **fail kèm bug report đã duyệt**.
 - Không còn test chập chờn chưa rõ nguyên nhân.
-- CI xanh. PR chỉ chạy smoke (web + API cục bộ) và phải **dưới 3 phút**; bộ web đầy đủ chạy khi gộp vào `main`, **không quá 30 phút**. Trước Bài 11 là "dưới 2 phút" cho cả bộ, không còn thực tế khi có 133 test web (đổi 2026-11-29). Trạng thái: **đạt** ở PR #4 (Bài 11), cả lần chạy 65 giây ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169)); lần đo gần nhất của bộ web đầy đủ là PR #1: cả job 16 phút 9 giây ([Tổng quan §12](tong-quan-du-an.md)).
+- CI xanh. PR chỉ chạy smoke (web + API cục bộ) và phải **dưới 3 phút**; bộ web đầy đủ chạy khi gộp vào `main`, **không quá 30 phút**. Trước Bài 11 là "dưới 2 phút" cho cả bộ, không còn thực tế khi có 133 test web (đổi 2026-11-29). Trạng thái: **đạt** ở PR #4 (Bài 11), cả lần chạy 65 giây ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169)); bộ web đầy đủ trên `main` sau PR #7: 133/133 đúng dự kiến trong 15,4 phút ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46436833169)).
 - Phát hiện của qa-reviewer ở review cuối đã xử lý; RTM sinh lại từ kết quả chạy chính thức.
 
 **Tiêu chí tạm dừng (suspension)**
@@ -198,8 +198,8 @@ Quy tắc giao tiếp (chi tiết: [qa-orchestrator.md](../.claude/commands/qa-o
 | 1 | Bản Restful Booker cục bộ có cùng hành vi và bug với bản công khai không? | QA lead quyết có đối chiếu không | Trước khi dựa vào bản cục bộ để kết luận bug |
 | 2 | The Internet: test những trang nào, AC viết thế nào khi trang không có ticket? | MyHanhYuuki | Buổi khởi động The Internet |
 | 3 | Có thêm Firefox / WebKit không (chi phí thời gian CI)? | MyHanhYuuki | Chưa đặt |
-| 4 | Thời gian PR thực tế sau Bài 11 có dưới 3 phút không? | Đo ở lần CI của PR Bài 11 | PR Bài 11 |
-| 5 | Có đưa báo cáo HTML lên GitHub Pages không (tùy chọn, chưa làm)? | MyHanhYuuki | Chưa đặt |
+| 4 | Thời gian PR thực tế sau Bài 11 có dưới 3 phút không? | Đã trả lời: có, 65 giây ở PR #4 | Đóng |
+| 5 | Có đưa báo cáo HTML lên GitHub Pages không (tùy chọn)? | MyHanhYuuki | Đóng: không làm (đồ án kết thúc 2026-11-30) |
 
 ## Phụ lục: biên bản họp khởi động mẫu (dùng cho The Internet)
 **Thông tin buổi họp**: ngày (điền khi họp) · 30 phút · chủ trì và quyết định: MyHanhYuuki (QA lead) · ghi biên bản: orchestrator · soát kế hoạch: qa-reviewer.

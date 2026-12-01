@@ -107,11 +107,11 @@
 | C1 | "Run locally" thêm khối chạy Restful Booker local: `docker run -d -p 3001:3001 mwinteringham/restfulbooker` rồi `RB_BASE_URL=http://localhost:3001 npm run test:api` (ghi rõ local dùng `latest`, CI ghim digest); bảng biến: `RB_BASE_URL` thêm "(CI PR smoke: `http://localhost:3001`)"; highlight "Safe on a shared public API" thêm "PR smoke runs on a local Docker copy" | ✅ |
 | C2 | Roadmap tách: [x] README + report, [x] Docker local trong CI + PR smoke + ESLint (theo quyết định orchestrator), [ ] soát `test.fail()` (đang làm), [ ] GitHub Pages (tùy chọn, chưa làm), [ ] The Internet (dự kiến). Sơ đồ Architecture thêm nút "Restful Booker in Docker" | ✅ |
 | C3 | Report §2 thêm dòng CI từ Bài 11 (PR: lint + web `@smoke` + API `@smoke` trên container, chặn); dòng "Shared public API" thêm PR smoke dùng container; dòng "CI time" đổi cách xử lý thành "PR chỉ chạy smoke, bộ đủ trên `main`"; §8 bỏ các việc đã xong, còn lại: xác nhận CI xanh + đo thời gian PR, soát `test.fail()` | ✅ |
-| C4 | Comment trong workflow: ngoài phạm vi 2 file này | orchestrator |
+| C4 | Comment trong workflow: orchestrator sửa ở PR #4 ("public shared server, or LOCAL Docker container") | ✅ |
 | C5 | Report §6 "CI time": trước Bài 11 16 phút 9 giây mỗi PR (tiêu chí cũ dưới 2 phút); tiêu chí mới PR smoke dưới 3 phút (đo ở PR Bài 11), bộ web đủ trên `main` trong 30 phút. Dòng "Exit criteria": "Not yet confirmed", không ghi "met" khi chưa có lần CI xanh | ✅ |
 | D1 | Report §7: "the first real run used 17 % more requests than estimated (1015 vs ~864), outside the ±15 % margin"; §6: "962 + 15 teardown = 977 (first estimate ~864, revised after the trial run)" | ✅ |
 | D2 | Report §3 thêm câu: run time là lần chạy chính thức ở máy, SauceDemo nhiều worker, API 1 worker; CI 1 worker bộ web đủ ~15 phút (§12: 15,3 phút) | ✅ |
 | E1 | `check:docs` quét README, CLAUDE.md, `docs/`, `reviews/`, `.claude/` (`--repo`, mặc định khi không chỉ định feature) + 2 kiểm tra mới (dòng bảng bị cắt, từ cấm), chạy trong CI; đã thử làm hỏng 1 file: cả 4 kiểm tra báo lỗi (2026-11-30) | ✅ |
 | E2 | Giữ tiếng Anh cho README và report (dành cho nhà tuyển dụng): orchestrator đã quyết; `CLAUDE.md` mục Quy ước tài liệu đã ghi ngoại lệ | ✅ đã quyết |
-| E3 | Chỗ để review cấp repo trong `CLAUDE.md` | orchestrator |
-| ❓1 | Lần CI xanh đầu tiên của `api-smoke` local + đo thời gian PR: cần mở PR | orchestrator |
+| E3 | `CLAUDE.md`: review cấp repo nằm ở `reviews/` (orchestrator, PR #4) | ✅ |
+| ❓1 | PR #4: `api-smoke` trên Docker cục bộ 11/11 xanh, cả lần chạy 65 giây | ✅ |

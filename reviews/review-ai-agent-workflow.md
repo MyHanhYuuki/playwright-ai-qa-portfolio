@@ -90,7 +90,7 @@
 | B5 | Sơ đồ md thêm cạnh `H3 -- "từ chối (báo nhầm)" --> HE`; HTML thêm cạnh cùng nhãn; bảng HITL ghi rõ | ✅ |
 | B6 | Mục 6 Nơi lưu: liệt kê `rtm.md`, `evidence/`, `reviews/`, `.qa-state.json` (không commit); cây đầy đủ trỏ README "Project structure" (một bản gốc) | ✅ |
 | B7 | Dòng đầu: "Cập nhật lần cuối: 2026-11-30", luật gốc là `qa-orchestrator.md` + `.claude/agents/*.md`, khi lệch thì luật gốc đúng | ✅ |
-| B8 | Mục 1 và cột "Trình duyệt (MCP)" của bảng vai: 5 agent có công cụ trình duyệt, test-impl và executor không; link `docs/mcp.md`. Lưu ý: `docs/mcp.md` do agent khác soạn, lúc ghi bảng này **chưa có file**; link sẽ mở được khi file đó được thêm (cần kiểm lại trước commit) | ✅ (chờ `docs/mcp.md`) |
+| B8 | Mục 1 và cột "Trình duyệt (MCP)" của bảng vai: 5 agent có công cụ trình duyệt, test-impl và executor không; link `docs/mcp.md`. Lưu ý: `docs/mcp.md` do agent khác soạn, lúc ghi bảng này **chưa có file**; link sẽ mở được khi file đó được thêm (cần kiểm lại trước commit) | ✅ (`docs/mcp.md` có từ PR #4, link mở được) |
 | C1 | Bảng vai và sơ đồ: `rtm.md` + `rtm-report.html` thuộc bước [7] orchestrator (`npm run rtm`) | ✅ |
 | C2 | Bỏ mục "Lộ trình các bài", thay bằng 1 link tổng quan mục 7 (mục 6 Nơi lưu) | ✅ |
 | C3 | Bỏ hết icon; vai phân biệt bằng nhãn chữ và hình khối | ✅ |

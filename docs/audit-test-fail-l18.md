@@ -100,6 +100,16 @@ Xếp theo: phần đang đúng bị che quan trọng tới đâu (tiền, đơn
 
 Còn lại 7 mục (2, 5–10): sửa cùng cách khi có dịp. Evidence của 4 test chưa chạy lại (tên assertion trong README evidence là tên cũ, kết quả không đổi), làm mới ở lần chạy chính thức kế tiếp.
 
+### Backlog sau đồ án
+Đồ án kết thúc 2026-11-30 (PR #4 → #8). Mọi việc còn lại gom ở đây, không chặn kết quả hiện tại:
+1. Sửa 7 mục còn lại của top 10 ở trên (2, 5–10).
+2. Chốt hướng cổng trước khi làm mục 1: **A** (đang dùng: chỉ lỗi `CORRECT` mới đỏ; quên gắn tên thì vẫn bị che) hay **B** (mọi lỗi không mang `(BUG-xx)` là đỏ; chặt hơn). Orchestrator đề xuất B ([review-test-fail-top3](../reviews/review-test-fail-top3.md) Q1).
+3. SD-103 TC-020 biến thể 10 (quét 120 giỏ): tách kiểm định dạng Tax / Total khỏi Item total để Tax / Total sai định dạng không bị che (review-test-fail-top3 C2).
+4. 15 cảnh báo lint `no-nth-methods` (`.first()` / `.last()`), chủ yếu ở script tái hiện ([bài 11](learning/11-eslint-ci-va-hoan-thien.md)).
+5. Đối chiếu Restful Booker cục bộ (Docker) với bản công khai trước khi kết luận bug trên bản cục bộ.
+6. Ghim phiên bản GitHub Actions theo SHA; hook lint trước commit (tùy chọn).
+7. GitHub Pages cho báo cáo HTML: quyết định không làm trong đồ án (tùy chọn).
+
 1. **co TC-052** (BUG-36): 9 kiểm tra "dương tính (dự kiến đúng)" của luồng đặt hàng (Total, PDF, giỏ trống) nằm sau `test.fail()`. Đặt hàng hỏng thật vẫn xanh.
 2. **co TC-027** (BUG-05): code tự đặt tên `Thông tin (dự kiến đúng)` nhưng vẫn đứng sau `test.fail()`; thêm `số giỏ`, `cart-contents` ở Tổng quan.
 3. **pc TC-018 / TC-019** (BUG-10 / BUG-13): ~48 kiểm tra Add / Remove đang chạy đúng (3 + 3 sản phẩm, các mục "có nút …") bị che. Thêm / bỏ giỏ là chức năng chính.

@@ -1,6 +1,6 @@
 # Test Summary Report
 
-> Playwright AI QA Portfolio · prepared by MyHanhYuuki (QC) · test results of lessons 1–10, CI state of lesson 11 (2026-11-29) · ISTQB-style, one page.
+> Playwright AI QA Portfolio · prepared by MyHanhYuuki (QC) · test results of lessons 1–10, CI state of lesson 11 (updated 2026-12-01) · ISTQB-style, one page.
 > Numbers come from each feature's `rtm.md`, `defects.md`, `test-cases.csv` and official `run-results/*.json`; see [README](../README.md#results-at-a-glance).
 
 ## 1. Scope
@@ -67,7 +67,7 @@ Flaky: SauceDemo suites were re-run twice (66/66, 92/92, 106/106) with no flaky 
 | Request budget | Official RB-102 run: 962 requests + 15 teardown = 977 (first estimate ~864, revised after the trial run, see [ai-log #20](ai-log.md)) | Costly TCs tagged `@full`, excluded by default; `api-full` CI job weekly / manual only |
 | Bad-login budget: 30 per UTC day | RB-101 official run used all 30; independent repro limited to 1/1 | Counter in OS temp file, tests refuse to send beyond 30 |
 | CI time | Before lesson 11: web job 16 min 9 s on every PR (PR #1, 1 worker; old criterion "under 2 minutes") | Lesson 11: PRs run smoke only, full web suite on `main`. New criterion: PR smoke under 3 min, full web suite on `main` within 30 min. Measured on [PR #4](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169): whole run 65 s (`test` job 1 min 0 s, `api-smoke` 36 s on the local container) |
-| Exit criteria | CI criterion met on PR #4 (65 s); full-suite time on `main` measured after the merge; 0/7 AC met on 2 features because of open bugs | Bugs reported and tracked by known-bug tests |
+| Exit criteria | Met: PR run 65 s (PR #4); full web suite on `main` 133/133 as expected in 15.4 min ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46436833169)); 0/7 AC met on 2 features because of open bugs | Bugs reported and tracked by known-bug tests |
 
 ## 7. Lessons learned (details in [docs/ai-log.md](ai-log.md))
 - `test.fail()` hides *any* error, including the test's own bugs and regressions in the still-correct part: hard gate before `test.fail()`, read every error line (ai-log #10, lesson L18).
@@ -78,4 +78,4 @@ Flaky: SauceDemo suites were re-run twice (66/66, 92/92, 106/106) with no flaky 
 
 ## 8. Recommendation
 - **System under test**: not release-ready. Fix the proposed P1 items first, including wrong prices / totals (BUG-14, BUG-29), access control and cart leakage (BUG-02, BUG-07), silent booking data corruption or loss (BUG-42, BUG-43, BUG-44, BUG-45, BUG-46, BUG-51).
-- **Test suite**: keep the 89 known-bug tests as regression guards (they turn red when a bug is fixed); confirm the new PR smoke (web + local API in Docker, ESLint) with a green CI run and measure its time; apply the remaining 7 of the top-10 fixes from the [`test.fail()` audit](audit-test-fail-l18.md) (41 uses in the web suites, 22 high-risk, 0 errors masked in the latest runs; the 3 most important were fixed on 2026-11-30 with a shared gate helper).
+- **Test suite**: keep the 89 known-bug tests as regression guards (they turn red when a bug is fixed); apply the remaining 7 of the top-10 fixes from the [`test.fail()` audit](audit-test-fail-l18.md) (41 uses in the web suites, 22 high-risk, 0 errors masked in the latest runs; the 3 most important were fixed on 2026-11-30 with a shared gate helper).
