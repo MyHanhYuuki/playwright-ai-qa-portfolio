@@ -126,9 +126,13 @@ Còn lại 7 mục (2, 5–10): sửa cùng cách khi có dịp. Evidence của 
 9. **pc TC-025** (BUG-06): 3 kiểm tra ITEM NOT FOUND và 2 kiểm tra giỏ `[4,"x"]` đang đúng.
 10. **login TC-028** (BUG-01): test mẫu gốc của Bài 4, `expect` cứng của phần đúng đứng sau `test.fail()`. Sửa trước để làm mẫu web cho các test còn lại.
 
-Việc rẻ làm ngay (không phải viết lại test): mở rộng `SCRIPT_ERROR` trong `scripts/run-tests.mjs` để cảnh báo cả lỗi có tên `dự kiến đúng`, `dương tính`, `Điều kiện trước`, `Blocked`, `mốc`, `đã quét đủ`, và `Timed out … waiting for expect` trong test bug đã biết. Hiện regex chỉ bắt `Test timeout of`, `ReferenceError`, `TypeError`, `strict mode violation`…: lỗi assertion của phần đang đúng **không** bị cảnh báo, chỉ lộ khi executor đọc tay `error_details`.
+- Việc rẻ làm ngay (không phải viết lại test): mở rộng `SCRIPT_ERROR` trong `scripts/run-tests.mjs` để cảnh báo cả lỗi có tên `dự kiến đúng`, `dương tính`, `Điều kiện trước`, `Blocked`, `mốc`, `đã quét đủ`, và `Timed out … waiting for expect` trong test bug đã biết.
+- Hiện regex chỉ bắt `Test timeout of`, `ReferenceError`, `TypeError`, `strict mode violation`…: lỗi assertion của phần đang đúng **không** bị cảnh báo, chỉ lộ khi executor đọc tay `error_details`.
 
-**Đã làm (2026-11-29)**: thêm khối `MASKED_CORRECT` riêng (không gộp vào `SCRIPT_ERROR`) với 3 từ `dự kiến đúng`, `dương tính`, `Điều kiện trước`, chỉ so **dòng đầu** của lỗi (tên assertion): so cả đoạn thì khung code trích dòng lân cận và báo nhầm SD-103 TC-052. Chưa thêm `Blocked`, `mốc`, `đã quét đủ`, `Timed out … waiting for expect`: chữ `Timed out` cũng xuất hiện ở lỗi **của chính bug** (vd chờ phần tử bug làm ẩn), thêm vào sẽ báo nhầm hàng loạt; 3 từ còn lại để làm cùng lúc sửa top 10. Đã chạy thử trên mọi lần chạy đã lưu: 0 cảnh báo.
+**Đã làm (2026-11-29)**:
+- Thêm khối `MASKED_CORRECT` riêng (không gộp vào `SCRIPT_ERROR`) với 3 từ `dự kiến đúng`, `dương tính`, `Điều kiện trước`, chỉ so **dòng đầu** của lỗi (tên assertion): so cả đoạn thì khung code trích dòng lân cận và báo nhầm SD-103 TC-052.
+- Chưa thêm `Blocked`, `mốc`, `đã quét đủ`, `Timed out … waiting for expect`: chữ `Timed out` cũng xuất hiện ở lỗi **của chính bug** (vd chờ phần tử bug làm ẩn), thêm vào sẽ báo nhầm hàng loạt; 3 từ còn lại để làm cùng lúc sửa top 10.
+- Đã chạy thử trên mọi lần chạy đã lưu: 0 cảnh báo.
 
 ## 7. Cách sửa (theo mẫu spec RB)
 Mẫu gốc: [`restful-booker-auth-api.spec.ts`](../tests/specs/restful-booker-auth-api.spec.ts) (`hardGate()`, TC-004) và [`restful-booker-booking-api.spec.ts`](../tests/specs/restful-booker-booking-api.spec.ts) (`GATE`). Ở web khác API một điểm: phần đúng và phần bug **xen kẽ** theo bước giao diện, nên phải **thu trước, kiểm sau**:

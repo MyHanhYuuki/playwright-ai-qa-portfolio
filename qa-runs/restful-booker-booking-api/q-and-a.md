@@ -47,9 +47,20 @@ Phiếu hỏi đáp duy nhất của RB-102: test-design đặt câu hỏi, ngư
 | Q6 | Tham chiếu | `DELETE` thành công trả 201 `Created` | Hiện 201, text/plain, body `Created` (O-26). Tài liệu: tiêu đề "Success 200" nhưng mô tả "Default HTTP 201 response" và ví dụ `HTTP/1.1 201 Created`; `GET /ping` (RB-101) có đúng cùng mẫu | **Không hỏi PO**: theo quy tắc chung RB-101 / RB-102 do orchestrator chốt (2026-11-26), **201 là hợp đồng tài liệu**; tiêu đề "Success 200" là lỗi tài liệu (IMP-10); đề xuất về lâu dài dùng 204 (IMP-03). Oracle chính vẫn là "sau đó `GET` 404 và id không còn trong danh sách" | – | Tham chiếu | TVP-031: expected 201 |
 
 ## Quy tắc chung (không hỏi PO)
-- **Không hỏi lại** điều đã có quy tắc chung trong `knowledge-base/q-and-a-archive.md`; bug dựa trên quy tắc đó ghi trạng thái `knowledge-base` trong `known-issues.md`: id sai định dạng → không tìm thấy (BUG-54), ô bắt buộc chỉ có khoảng trắng = trống (BUG-55), độ dài coi như không giới hạn (TVP-020, TVP-021), thao tác tạo không thành công không được để lại dữ liệu (BUG-49), thao tác ghi dựa trên dữ liệu hiện tại (IMP-06).
-- **Quy tắc chung RB-101 / RB-102** do orchestrator chốt (2026-11-26), không hỏi PO: mã `201` của `DELETE` và `GET /ping` là **hợp đồng tài liệu** (tài liệu vừa có ví dụ `201` vừa ghi "Default HTTP 201 response"; tiêu đề "Success 200" là lỗi tài liệu, IMP-10); quy tắc tách bug theo **chỗ sửa** (lớp đọc body / `Content-Type` tách khỏi lớp kiểm trường); chiến lược dữ liệu khi máy chủ bị đặt lại (Q12). **Q4 (401 / 403) là quyết định chung**: RB-101 theo câu trả lời của Q4 ở đây.
-- **Bug không phụ thuộc câu trả lời** vì sai với mọi cách hiểu: `"false"` / `depositpaid=false` lưu thành `true` (BUG-42), cắt phần thập phân của giá (BUG-43), lưu `0NaN-aN-aN` hay ngày khác ngày đã gửi (BUG-44), `PATCH` trường con làm hỏng trường kia (BUG-45), lọc ngày ngược AC-3 (BUG-46, BUG-47), `bookingid` trong body chuyển booking sang id khác (BUG-51), lỗi do client trả 5xx hoặc bộ lọc bị bỏ âm thầm (BUG-41, BUG-48, BUG-58). Câu hỏi chỉ quyết định **mã trả về / cách từ chối** mong đợi.
+- **Không hỏi lại** điều đã có quy tắc chung trong `knowledge-base/q-and-a-archive.md`; bug dựa trên quy tắc đó ghi trạng thái `knowledge-base` trong `known-issues.md`:
+  - Id sai định dạng → không tìm thấy (BUG-54)
+  - Ô bắt buộc chỉ có khoảng trắng = trống (BUG-55)
+  - Độ dài coi như không giới hạn (TVP-020, TVP-021)
+  - Thao tác tạo không thành công không được để lại dữ liệu (BUG-49)
+  - Thao tác ghi dựa trên dữ liệu hiện tại (IMP-06).
+- **Quy tắc chung RB-101 / RB-102** do orchestrator chốt (2026-11-26), không hỏi PO:
+  - Mã `201` của `DELETE` và `GET /ping` là **hợp đồng tài liệu** (tài liệu vừa có ví dụ `201` vừa ghi "Default HTTP 201 response"; tiêu đề "Success 200" là lỗi tài liệu, IMP-10)
+  - Quy tắc tách bug theo **chỗ sửa** (lớp đọc body / `Content-Type` tách khỏi lớp kiểm trường)
+  - Chiến lược dữ liệu khi máy chủ bị đặt lại (Q12).
+  - **Q4 (401 / 403) là quyết định chung**: RB-101 theo câu trả lời của Q4 ở đây.
+- **Bug không phụ thuộc câu trả lời** vì sai với mọi cách hiểu:
+  - `"false"` / `depositpaid=false` lưu thành `true` (BUG-42), cắt phần thập phân của giá (BUG-43), lưu `0NaN-aN-aN` hay ngày khác ngày đã gửi (BUG-44), `PATCH` trường con làm hỏng trường kia (BUG-45), lọc ngày ngược AC-3 (BUG-46, BUG-47), `bookingid` trong body chuyển booking sang id khác (BUG-51), lỗi do client trả 5xx hoặc bộ lọc bị bỏ âm thầm (BUG-41, BUG-48, BUG-58).
+  - Câu hỏi chỉ quyết định **mã trả về / cách từ chối** mong đợi.
 
 ## Lịch sử thay đổi
 - Sửa sau `reviews/review-test-design.md`: Q1 thêm (e), (f); Q2, Q3 thêm context; Q4 ghi là quyết định chung; Q6 chuyển thành tham chiếu (quy tắc chung 201); Q7 thêm (f); Q11 chuyển thành tham chiếu RB-101 Q6; Q12 viết lại theo chiến lược chung.

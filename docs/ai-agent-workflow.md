@@ -76,7 +76,10 @@ Hiển thị được trên GitHub. Trong VS Code cần extension *Markdown Prev
 | 7 | orchestrator | test case, lần chạy mới nhất, defects | `rtm.md`, `rtm-report.html` (`npm run rtm`) | Script tự cảnh báo khi lần chạy không đủ hoặc số TC lệch | Không |
 | sau mỗi bước | qa-reviewer | đầu ra của bước + mọi tài liệu trước đó | `reviews/review-<bước>.md`, `review-final.md` | Chạy `check:docs` trước; chỉ báo cáo, không sửa file | Có: kiểm chứng |
 
-**Healer chưa chạy lần nào**: khâu này đã thiết kế sẵn nhưng chưa được kích hoạt. Qua 5 feature, `triage.md` cuối của cả 5 đều ghi 0 script-issue và `qa-runs/` có 0 file `healing-log.md` (Bài 6 bỏ qua vì không có test hỏng). Các lỗi code test từng gặp (vd SD-102 S1 → S4) được phát hiện ở review script-gen hoặc khi đọc lỗi, và sửa ngay trong bước chạy, ghi ở mục "Lỗi code test đã sửa" của [triage SD-102](../qa-runs/saucedemo-products-cart-screen/triage.md), không qua healer.
+**Healer chưa chạy lần nào**:
+- Khâu này đã thiết kế sẵn nhưng chưa được kích hoạt.
+- Qua 5 feature, `triage.md` cuối của cả 5 đều ghi 0 script-issue và `qa-runs/` có 0 file `healing-log.md` (Bài 6 bỏ qua vì không có test hỏng).
+- Các lỗi code test từng gặp (vd SD-102 S1 → S4) được phát hiện ở review script-gen hoặc khi đọc lỗi, và sửa ngay trong bước chạy, ghi ở mục "Lỗi code test đã sửa" của [triage SD-102](../qa-runs/saucedemo-products-cart-screen/triage.md), không qua healer.
 
 ## 4. Điểm duyệt của người (HITL)
 
@@ -92,7 +95,9 @@ Phiếu HITL do orchestrator tóm tắt (gộp câu hỏi, thêm đề xuất) c
 ## 5. Luật vận hành
 
 1. **Chỉ orchestrator gọi agent.** Agent không gọi nhau, chỉ đọc / ghi file, nên mọi bước đều xem lại được.
-2. **Máy kiểm trước, người soát sau.** `npm run check:docs -- <feature>` (CRLF, link hỏng, CSV lệch cột, ID lệch giữa các file, thông tin cá nhân) chạy trước mỗi lượt review; với code là `npm run typecheck` + `npm run lint` (luật lint: [Bài 11](learning/11-eslint-ci-va-hoan-thien.md)). Lý do: lỗi cơ học từng lọt (RTM đọc 0/4 trạng thái bug vì CRLF, bài học L20 trong `qa-reviewer.md`), để máy bắt thì reviewer dành thời gian cho oracle, biến thể, severity.
+2. **Máy kiểm trước, người soát sau.**
+   - `npm run check:docs -- <feature>` (CRLF, link hỏng, CSV lệch cột, ID lệch giữa các file, thông tin cá nhân) chạy trước mỗi lượt review; với code là `npm run typecheck` + `npm run lint` (luật lint: [Bài 11](learning/11-eslint-ci-va-hoan-thien.md)).
+   - Lý do: lỗi cơ học từng lọt (RTM đọc 0/4 trạng thái bug vì CRLF, bài học L20 trong `qa-reviewer.md`), để máy bắt thì reviewer dành thời gian cho oracle, biến thể, severity.
 3. **Chạy thử không ghi vào `qa-runs/`.** Chỉ executor (lần chạy chính thức) dùng `npm run test:run` / `test:evidence`; chạy thử, chạy với server giả, chạy của reviewer dùng `npx playwright test -g` và ghi ra thư mục nháp. Lý do: một lần chạy thử đã đè evidence thật chưa commit (L19).
 4. **Tái hiện bug độc lập.** bug-reporter tái hiện bằng phiên trình duyệt mới và cách thao tác khác code test (`npm run repro`), để chắc lỗi nằm ở sản phẩm chứ không ở code test.
 5. **Healer chỉ sửa test sai.** Không đụng real-bug, không sửa expected, không `test.skip` / `test.fixme`; debug thấy web làm sai thì trả lại `reclassify: real-bug`.
@@ -103,7 +108,10 @@ Phiếu HITL do orchestrator tóm tắt (gộp câu hỏi, thêm đề xuất) c
 
 ## 6. Nơi lưu kết quả
 
-Mỗi feature một thư mục `qa-runs/<feature>/` (requirement, tài liệu phân tích, test case, `run-results/`, `triage.md`, `defects.md`, `rtm.md` + `rtm-report.html`, `evidence/`, `reviews/`); `.qa-state.json` giữ trạng thái chờ HITL và số vòng healer, không commit. Code test dùng chung trong `tests/`. Cây thư mục đầy đủ: [README, mục Project structure](../README.md#project-structure). Tiến độ từng bài: [tổng quan dự án, mục 7](tong-quan-du-an.md).
+- Mỗi feature một thư mục `qa-runs/<feature>/` (requirement, tài liệu phân tích, test case, `run-results/`, `triage.md`, `defects.md`, `rtm.md` + `rtm-report.html`, `evidence/`, `reviews/`); `.qa-state.json` giữ trạng thái chờ HITL và số vòng healer, không commit.
+- Code test dùng chung trong `tests/`.
+- Cây thư mục đầy đủ: [README, mục Project structure](../README.md#project-structure).
+- Tiến độ từng bài: [tổng quan dự án, mục 7](tong-quan-du-an.md).
 
 ## 7. Sau pipeline: CI
 

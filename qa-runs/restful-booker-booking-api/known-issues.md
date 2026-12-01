@@ -9,7 +9,13 @@ Bug và vấn đề RB-102 thấy khi phân tích, trước khi chạy test; m�
 - **Nguồn**: khám phá API 2026-11-26 ([`spec-review.md`](spec-review.md)) · [`q-and-a.md`](q-and-a.md)
 
 ## Bug đã biết (chia theo endpoint)
-Bug nào test không bắt được tức là test sai. Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`). HITL #1 (2026-11-26) chấp nhận **mọi đề xuất** ("theo đề xuất hết"), nên cả 19 bug BUG-41 → BUG-59 đều **Đã xác nhận (HITL #1)**; cột "Trạng thái" ghi expected đã chốt (mã trả về / hành vi đúng) và câu hỏi nguồn (chi tiết: mục "Quyết định HITL #1"). Cột "Viewpoint / TC phải bắt": TC do test-impl điền (2026-11-26, đã đối chiếu từng biến thể với bước của TC). Quy tắc tách bug: mục "Quy tắc biến thể và cấp số".
+
+- Bug nào test không bắt được tức là test sai.
+- Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`).
+- HITL #1 (2026-11-26) chấp nhận **mọi đề xuất** ("theo đề xuất hết"), nên cả 19 bug BUG-41 → BUG-59 đều **Đã xác nhận (HITL #1)**
+- Cột "Trạng thái" ghi expected đã chốt (mã trả về / hành vi đúng) và câu hỏi nguồn (chi tiết: mục "Quyết định HITL #1").
+- Cột "Viewpoint / TC phải bắt": TC do test-impl điền (2026-11-26, đã đối chiếu từng biến thể với bước của TC).
+- Quy tắc tách bug: mục "Quy tắc biến thể và cấp số".
 
 ### Chung: dữ liệu booking (`POST /booking` + `PUT /booking/:id` + `PATCH /booking/:id`)
 | ID | Endpoint | Mô tả | Bằng chứng | Mức | Viewpoint / TC phải bắt | Trạng thái |
@@ -82,28 +88,62 @@ Người duyệt trả lời "theo đề xuất hết": **mọi đề xuất** t
 ## Lưu ý cho bước sau (test-impl, script-gen)
 1. **Máy chủ dùng chung, dữ liệu bị đặt lại** (O-04). Chiến lược **chung RB-101 / RB-102** (orchestrator chốt 2026-11-26):
    - **Không** dùng `retries` của Playwright cho các spec này.
-   - Chỉ coi là "bị đặt lại" khi **đủ cả 3 dấu hiệu**: (a) booking do chính test tạo trả 404; (b) token **mới** gọi `PATCH /booking/999999999` **không bị 403** (token còn hợp lệ, không phải lỗi quyền) (không dựa vào mã `405` hiện tại: đó là BUG-52, sửa thành `404` thì dấu hiệu vẫn đúng; review RB-102 lượt 2 R1); (c) thời điểm nằm trong cửa sổ **x0:50 → x1:30** quanh lần đặt lại ở **phút x1** (giờ UTC).
+   - Chỉ coi là "bị đặt lại" khi **đủ cả 3 dấu hiệu**:
+     - (a) booking do chính test tạo trả 404
+     - (b) token **mới** gọi `PATCH /booking/999999999` **không bị 403** (token còn hợp lệ, không phải lỗi quyền) (không dựa vào mã `405` hiện tại: đó là BUG-52, sửa thành `404` thì dấu hiệu vẫn đúng; review RB-102 lượt 2 R1)
+     - (c) thời điểm nằm trong cửa sổ **x0:50 → x1:30** quanh lần đặt lại ở **phút x1** (giờ UTC).
    - Đủ 3 dấu hiệu: làm lại bước chuẩn bị **một lần** ngay trong test và thêm annotation `env-reset`. Bị đặt lại **lần 2** trong cùng test thì test **fail**.
-   - **Bài học tái hiện độc lập (review defects, L17)**: kiểm chủ sở hữu (`GET` + khớp `firstname` / lastname riêng) **ngay trước mọi** request ghi (`PUT` / `PATCH` / `DELETE`), không chỉ lần ghi đầu của mỗi booking: máy chủ dùng chung đặt lại dữ liệu ~10 phút một lần, id cũ có thể thuộc người khác sau đặt lại, và timeout mỗi request là 30 s nên một lần chạy chậm có thể kéo qua cửa sổ đặt lại. `tests/repro/restful-booker-booking-api.repro.ts` đã làm vậy (`Run.send` / `sendRaw`); test ở Bài 11 áp dụng cùng quy tắc.
+   - **Bài học tái hiện độc lập (review defects, L17)**:
+     - Kiểm chủ sở hữu (`GET` + khớp `firstname` / lastname riêng) **ngay trước mọi** request ghi (`PUT` / `PATCH` / `DELETE`), không chỉ lần ghi đầu của mỗi booking: máy chủ dùng chung đặt lại dữ liệu ~10 phút một lần, id cũ có thể thuộc người khác sau đặt lại, và timeout mỗi request là 30 s nên một lần chạy chậm có thể kéo qua cửa sổ đặt lại.
+     - `tests/repro/restful-booker-booking-api.repro.ts` đã làm vậy (`Run.send` / `sendRaw`); test ở Bài 11 áp dụng cùng quy tắc.
    - **Không** lấy token trong `beforeAll`: mỗi test lấy token ngay trước khi dùng. Dọn dẹp chấp nhận **403 / 404** (token / booking mất do đặt lại).
    - Heroku trả **503** / máy chủ đang ngủ là **lỗi môi trường**, không phải bug; đặt thời gian chờ đủ cho lần gọi đầu.
-   - `firstname` **cố định theo lần chạy** (`QA-RB102-<mã lần chạy>`) + `lastname` = mã TC (review E2): một truy vấn `GET /booking?firstname=…` tìm được **mọi** booking sót (kể cả booking "ẩn" của BUG-49 và bản trùng của BUG-51). Không dùng id cứng; lọc chỉ khẳng định "có / không có booking của mình", không đếm tổng. Dọn dẹp: `GET` id, **chỉ xóa khi `firstname` là của lần chạy** (id cũ có thể đã thuộc người khác sau khi đặt lại).
-2. **BUG-51 nguy hiểm cho dữ liệu người khác**: chỉ tái hiện bằng **2 booking của mình** (X, Y). **Ngay trước** request có `bookingid` trong body, `GET` X và `GET` Y; chỉ gửi khi **cả hai** có `firstname` / `lastname` của lần chạy; nếu không thì **không gửi**, dừng test và đánh dấu "dữ liệu bị đặt lại" (review E1: đặt lại giữa lúc tạo Y và lúc gửi làm id Y thành booking của người khác). Tuyệt đối không gửi `bookingid` của booking không phải của mình. Dọn dẹp: `DELETE` Y **lặp lại tới khi `GET` Y trả 404** (id Y có nhiều bản ghi), kiểm `firstname` trước mỗi lần xóa. Không khẳng định `GET` Y trả bản ghi nào.
+   - `firstname` **cố định theo lần chạy** (`QA-RB102-<mã lần chạy>`) + `lastname` = mã TC (review E2): một truy vấn `GET /booking?firstname=…` tìm được **mọi** booking sót (kể cả booking "ẩn" của BUG-49 và bản trùng của BUG-51).
+     - Không dùng id cứng; lọc chỉ khẳng định "có / không có booking của mình", không đếm tổng.
+     - Dọn dẹp: `GET` id, **chỉ xóa khi `firstname` là của lần chạy** (id cũ có thể đã thuộc người khác sau khi đặt lại).
+2. **BUG-51 nguy hiểm cho dữ liệu người khác**:
+   - Chỉ tái hiện bằng **2 booking của mình** (X, Y).
+   - **Ngay trước** request có `bookingid` trong body, `GET` X và `GET` Y
+   - Chỉ gửi khi **cả hai** có `firstname` / `lastname` của lần chạy
+   - Nếu không thì **không gửi**, dừng test và đánh dấu "dữ liệu bị đặt lại" (review E1: đặt lại giữa lúc tạo Y và lúc gửi làm id Y thành booking của người khác).
+   - Tuyệt đối không gửi `bookingid` của booking không phải của mình.
+   - Dọn dẹp: `DELETE` Y **lặp lại tới khi `GET` Y trả 404** (id Y có nhiều bản ghi), kiểm `firstname` trước mỗi lần xóa.
+   - Không khẳng định `GET` Y trả bản ghi nào.
 3. **BUG-49 tạo booking "ẩn"**: sau `POST` với `Accept` không hỗ trợ, tìm theo `firstname` + `lastname` để lấy id và xóa, kể cả khi test fail.
 4. **Mật khẩu quản trị** (token, `Basic`): lấy từ biến môi trường (mặc định: giá trị công khai trong tài liệu), không ghi cứng trong test hay tài liệu.
 5. **So từng trường** (qa-reviewer L12): mọi test tạo / sửa so đủ **7 giá trị** với dữ liệu đã gửi (không chỉ `firstname`), so cả body trả về và `GET` đọc lại. Test `PATCH` một trường kiểm **6 giá trị còn lại** không đổi. Test bị từ chối (AC-7) so **cả body trước / sau**.
 6. Tách test **mã trả về** khỏi test **dữ liệu không đổi**: vd TVP-006 kiểm 4xx (fail do BUG-41) và "không tạo booking" (pass) ở 2 bước có thông báo riêng, để biết chính xác phần nào hỏng. **Phân vùng hợp lệ là TC dương tính riêng** (TVP-058: `depositpaid` `true` / `false` boolean, giá nguyên, ngày hợp lệ qua `POST`, `PUT`, `PATCH`), không gộp chung `test.fail()` với phân vùng lỗi (review D1).
-   - **Thứ tự kiểm khi có `test.fail()`** (review-test-impl D1, bài học L18): tách thông báo chưa đủ, vì lỗi `expect.soft` ghi trước `test.fail()` vẫn bị tính là "fail như mong đợi". Mọi TC bug theo **TD-29** của `test-data.md` (cùng mẫu RB-101 TD-28): gửi mọi biến thể → `expect.soft` phần **đang đúng** (vd "không tạo booking" khi server trả 500, trường không gửi giữ nguyên) → chặn cứng `expect(test.info().errors).toHaveLength(0)` → `test.fail()` → `expect.soft` phần dự kiến FAIL. Không gọi `test.fail()` trong vòng lặp biến thể.
+   - **Thứ tự kiểm khi có `test.fail()`** (review-test-impl D1, bài học L18):
+     - Tách thông báo chưa đủ, vì lỗi `expect.soft` ghi trước `test.fail()` vẫn bị tính là "fail như mong đợi".
+     - Mọi TC bug theo **TD-29** của `test-data.md` (cùng mẫu RB-101 TD-28): gửi mọi biến thể → `expect.soft` phần **đang đúng** (vd "không tạo booking" khi server trả 500, trường không gửi giữ nguyên) → chặn cứng `expect(test.info().errors).toHaveLength(0)` → `test.fail()` → `expect.soft` phần dự kiến FAIL.
+     - Không gọi `test.fail()` trong vòng lặp biến thể.
 7. **Không tải**: chạy tuần tự (`workers: 1` cho project API hoặc `test.describe.configure({ mode: 'serial' })` nếu cần), mỗi test vài request; cả bộ nên dưới ~300 request. Không chạy lặp `test:stability` nhiều lần trên máy chủ công khai.
 8. **Trường định danh trên hệ thống dùng chung** (review E3): `id`, `bookingid` trong body hay URL **chỉ** thử với đối tượng của mình, kiểm chủ sở hữu ngay trước request.
 
 ## Quy tắc biến thể và cấp số
-**Cấp số**: **số chính thức BUG-41 → BUG-59** (orchestrator cấp ở HITL #1, 2026-11-26; RB-101 dùng BUG-37 → BUG-40) và **BUG-60** (phát hiện ở script-gen, 2026-11-27; số trống tiếp theo **BUG-61**). Lúc phân tích dùng số tạm `BUG-B1` → `BUG-B19`: bảng "Số tạm → số chính thức (HITL #1)" ngay dưới. BUG-58, BUG-59 (số tạm `BUG-B18`, `BUG-B19`) thêm sau `reviews/review-test-design.md`.
+**Cấp số**:
+- **số chính thức BUG-41 → BUG-59** (orchestrator cấp ở HITL #1, 2026-11-26; RB-101 dùng BUG-37 → BUG-40) và **BUG-60** (phát hiện ở script-gen, 2026-11-27; số trống tiếp theo **BUG-61**).
+- Lúc phân tích dùng số tạm `BUG-B1` → `BUG-B19`: bảng "Số tạm → số chính thức (HITL #1)" ngay dưới.
+- BUG-58, BUG-59 (số tạm `BUG-B18`, `BUG-B19`) thêm sau `reviews/review-test-design.md`.
 
-**Quy tắc biến thể hay số mới** (`CLAUDE.md` điểm 4; dùng **cùng lập luận với RB-101**, quyết định của orchestrator 2026-11-26): **cùng chỗ sửa → biến thể** (giữ số); **khác chỗ sửa / khác điểm kiểm → số mới**, ghi "cùng kiểu với BUG-xx". Áp dụng ở đây:
+**Quy tắc biến thể hay số mới** (`CLAUDE.md` điểm 4; dùng **cùng lập luận với RB-101**, quyết định của orchestrator 2026-11-26):
+- **cùng chỗ sửa → biến thể** (giữ số); **khác chỗ sửa / khác điểm kiểm → số mới**, ghi "cùng kiểu với BUG-xx".
+- Áp dụng ở đây:
+
 - **Tách theo lớp**: lỗi ở **lớp đọc body / `Content-Type`** (chạy trước khi xử lý booking: thiếu / sai `Content-Type`, body không phải JSON) là **BUG-58**; lỗi ở **lớp kiểm trường** (thiếu trường bắt buộc, `null`, `{}`, `[]`, sai cấu trúc) là **BUG-41**. Hai lớp sửa ở hai chỗ khác nhau nên hai số (giống RB-101 tách lỗi lớp đọc body khỏi lỗi lớp kiểm trường).
-- Biến thể trong cùng bug: BUG-42 gộp JSON `"false"`, urlencoded `depositpaid=false` và XML `<depositpaid>false</depositpaid>` (O-44, test-impl thêm 2026-11-26) (cùng chỗ ép kiểu `depositpaid`); BUG-48 gộp tham số lọc sai ngày, lặp tham số (500) và dạng object / toán tử (bị bỏ âm thầm) vì cùng chỗ kiểm tham số lọc; BUG-54 gộp 4 method vì cùng chỗ đọc id trên đường dẫn; BUG-52 gộp 3 method; BUG-49 gộp `text/plain` (418) và urlencoded (lỗi nội bộ) vì cùng bước định dạng phản hồi chạy **sau** khi đã lưu.
-- Số mới: BUG-48 (tham số lọc, khác chỗ sửa với thân request: cùng kiểu với BUG-41); BUG-42, BUG-43, BUG-44 (3 trường khác nhau, 3 cách ép kiểu khác nhau); BUG-45 (lỗi **gộp dữ liệu** của `PATCH` với object con, không phải lỗi đọc ngày của BUG-44 dù cùng triệu chứng `0NaN-aN-aN`); BUG-46 và BUG-47 (cùng hàm lọc nhưng 2 điều kiện so sánh khác nhau, expected khác nhau, mức khác nhau; orchestrator có thể gộp nếu muốn); BUG-55 (nhận giá trị rỗng / sai kiểu: điểm kiểm khác với "trả 5xx" của BUG-41); BUG-59 (server sửa giá trị khi lưu: điểm kiểm khác BUG-55).
+- Biến thể trong cùng bug:
+  - BUG-42 gộp JSON `"false"`, urlencoded `depositpaid=false` và XML `<depositpaid>false</depositpaid>` (O-44, test-impl thêm 2026-11-26) (cùng chỗ ép kiểu `depositpaid`)
+  - BUG-48 gộp tham số lọc sai ngày, lặp tham số (500) và dạng object / toán tử (bị bỏ âm thầm) vì cùng chỗ kiểm tham số lọc
+  - BUG-54 gộp 4 method vì cùng chỗ đọc id trên đường dẫn
+  - BUG-52 gộp 3 method
+  - BUG-49 gộp `text/plain` (418) và urlencoded (lỗi nội bộ) vì cùng bước định dạng phản hồi chạy **sau** khi đã lưu.
+- Số mới:
+  - BUG-48 (tham số lọc, khác chỗ sửa với thân request: cùng kiểu với BUG-41)
+  - BUG-42, BUG-43, BUG-44 (3 trường khác nhau, 3 cách ép kiểu khác nhau)
+  - BUG-45 (lỗi **gộp dữ liệu** của `PATCH` với object con, không phải lỗi đọc ngày của BUG-44 dù cùng triệu chứng `0NaN-aN-aN`)
+  - BUG-46 và BUG-47 (cùng hàm lọc nhưng 2 điều kiện so sánh khác nhau, expected khác nhau, mức khác nhau; orchestrator có thể gộp nếu muốn)
+  - BUG-55 (nhận giá trị rỗng / sai kiểu: điểm kiểm khác với "trả 5xx" của BUG-41)
+  - BUG-59 (server sửa giá trị khi lưu: điểm kiểm khác BUG-55).
 - Không có bug nào là biến thể của BUG-01 → BUG-36 (các feature trước là giao diện SauceDemo, khác hệ thống). Một biến thể 🆕 đi theo hướng ngược lại: `GET http://…/booking` trả dữ liệu qua HTTP thường là **biến thể của BUG-40** (RB-101, chỗ sửa hạ tầng; phát hiện ở bước bug report RB-101, 2026-11-29), không cấp số mới ở RB-102.
 - `DELETE` trả 201 **không phải bug** (quy tắc chung RB-101 / RB-102: 201 là hợp đồng tài liệu; tiêu đề "Success 200" là lỗi tài liệu, IMP-10).
 

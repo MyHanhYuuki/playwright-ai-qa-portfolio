@@ -55,13 +55,21 @@ API tự reset dữ liệu và xóa mọi token khoảng 10 phút một lần, �
    - (b) một token **mới** (`POST /auth`, TD-01) dùng cho `PATCH /booking/999999999` (body `{"totalprice":1}`) **không bị `403`** (hiện trạng `405` là BUG-52 của RB-102; không assert `405`, chỉ assert "không phải `403`");
    - (c) thời điểm lỗi nằm trong cửa sổ **x0:50 → x1:30 UTC** (vd 13:00:50 → 13:01:30).
 3. Đủ 3 dấu hiệu → làm lại phần chuẩn bị (booking mới + token mới) **một lần** ngay trong test, gắn annotation `env-reset`. Thiếu một dấu hiệu, hoặc gặp reset **lần 2** trong cùng test → test **fail** như lỗi thật. Executor báo số test có `env-reset` (không tính là "đạt sạch").
-4. **Dọn dẹp** (`finally` / `afterEach`, chạy cả khi test fail): `GET /booking/<id>`; **chỉ** `DELETE` (Cookie token mới) khi `firstname` = `QA-RB101-<run>` **và** `lastname` = mã TC, **so khớp chính xác, không so tiền tố** (sau reset, id cũ có thể thuộc người khác: bài học L17; RB-102 dùng `QA-RB102-<RUN>` cũng so khớp chính xác, nên bước dọn của 2 feature không xóa booking của nhau). Bước dọn chấp nhận `403` / `404` (ghi annotation), không làm test fail vì bước dọn.
+4. **Dọn dẹp** (`finally` / `afterEach`, chạy cả khi test fail):
+   - `GET /booking/<id>`
+   - **chỉ** `DELETE` (Cookie token mới) khi `firstname` = `QA-RB101-<run>` **và** `lastname` = mã TC, **so khớp chính xác, không so tiền tố** (sau reset, id cũ có thể thuộc người khác: bài học L17; RB-102 dùng `QA-RB102-<RUN>` cũng so khớp chính xác, nên bước dọn của 2 feature không xóa booking của nhau).
+   - Bước dọn chấp nhận `403` / `404` (ghi annotation), không làm test fail vì bước dọn.
 5. Heroku `503` / ứng dụng đang ngủ (lần gọi đầu ~1 giây, lỗi `H1x`) là **lỗi môi trường**, không phải bug; thời gian chờ request đủ cho lần gọi đầu.
 
 ## TD-27: ngân sách đăng nhập thất bại (≤ 30 lần `POST /auth` không cấp token mỗi lần chạy, tối đa 30 lần mỗi ngày UTC)
 Gọi **tuần tự**, không retry. Đăng nhập **đúng** (đối chứng, cấp token, dấu hiệu (b) của TD-26) không tính.
 
-**Một lần mỗi buổi** (review-test-impl B2, orchestrator chốt): một vòng pipeline có nhiều lần chạy (`test:run`, `test:evidence`, `test:stability`, `repro`, reviewer chạy lại), nên nhóm `@bad-login` chỉ chạy **một lần mỗi buổi**, bằng `test:run`. `test:evidence`, `test:stability` và mọi lần chạy lại **loại** nhóm này bằng `--grep-invert @bad-login`, trừ khi người dùng yêu cầu; `test:run` của feature `-api` tự ghi evidence API và dựng lại mục lục, nên lần chạy đó vừa cho kết quả vừa làm mới evidence của nhóm này (BUG-37 → BUG-40). **Bộ đếm theo ngày UTC** nằm ngoài `test-results/` (file tạm hệ điều hành `rb-bad-login-<yyyymmdd>.json`): quá 30 lần/ngày thì client từ chối gửi; chỉ khi người dùng đồng ý mở lại thì đặt `RB_BAD_LOGIN_RESET=1`. Cần chạy lại thì chỉ `-g` đúng TC nghi ngờ (tính vào ngân sách của buổi). `repro` của BUG-37 chỉ gửi 1 request sai.
+**Một lần mỗi buổi** (review-test-impl B2, orchestrator chốt):
+- Một vòng pipeline có nhiều lần chạy (`test:run`, `test:evidence`, `test:stability`, `repro`, reviewer chạy lại), nên nhóm `@bad-login` chỉ chạy **một lần mỗi buổi**, bằng `test:run`.
+- `test:evidence`, `test:stability` và mọi lần chạy lại **loại** nhóm này bằng `--grep-invert @bad-login`, trừ khi người dùng yêu cầu; `test:run` của feature `-api` tự ghi evidence API và dựng lại mục lục, nên lần chạy đó vừa cho kết quả vừa làm mới evidence của nhóm này (BUG-37 → BUG-40).
+- **Bộ đếm theo ngày UTC** nằm ngoài `test-results/` (file tạm hệ điều hành `rb-bad-login-<yyyymmdd>.json`): quá 30 lần/ngày thì client từ chối gửi; chỉ khi người dùng đồng ý mở lại thì đặt `RB_BAD_LOGIN_RESET=1`.
+- Cần chạy lại thì chỉ `-g` đúng TC nghi ngờ (tính vào ngân sách của buổi).
+- `repro` của BUG-37 chỉ gửi 1 request sai.
 
 | TC | Viewpoint | Số lần thất bại | Lớp chặn |
 |---|---|---|---|
@@ -83,7 +91,10 @@ Gọi **tuần tự**, không retry. Đăng nhập **đúng** (đối chứng, c
 Không còn chỗ trống trong ngân sách: thêm biến thể sai tài khoản phải bỏ biến thể khác hoặc hỏi người duyệt. Sau review-test-impl: TC-009 đổi expected `401` → `400` (C1), số lần không đổi (vẫn 30).
 
 ## Ghi chú cho script-gen (TD-28: thứ tự kiểm khi có bug đã biết)
-`test.fail()` đánh dấu **cả test** là "phải fail", gọi lúc nào cũng vậy: lỗi `expect.soft` ghi **trước** `test.fail()` vẫn bị tính là "fail như mong đợi". Vì vậy các bước đang đạt (không cấp token, body MSG-01, JSON, không 5xx, không lộ stack trace) phải qua một **chặn cứng** trước khi gọi `test.fail()` (review-test-impl D1, bài học L4). Thứ tự bắt buộc cho TC-004 → TC-014, TC-016 (TC-030 dùng cùng mẫu, xem notes):
+
+- `test.fail()` đánh dấu **cả test** là "phải fail", gọi lúc nào cũng vậy: lỗi `expect.soft` ghi **trước** `test.fail()` vẫn bị tính là "fail như mong đợi".
+- Vì vậy các bước đang đạt (không cấp token, body MSG-01, JSON, không 5xx, không lộ stack trace) phải qua một **chặn cứng** trước khi gọi `test.fail()` (review-test-impl D1, bài học L4).
+- Thứ tự bắt buộc cho TC-004 → TC-014, TC-016 (TC-030 dùng cùng mẫu, xem notes):
 
 1. Gửi **mọi** biến thể, lưu phản hồi (kèm bước 0 đối chứng, `expect` cứng).
 2. `expect.soft` các bước đang đạt ((a)–(d), hoặc (a)–(c) / (a), (b) như ghi trong TC) của **mọi** biến thể, để thấy đủ lỗi.
@@ -93,7 +104,9 @@ Không còn chỗ trống trong ngân sách: thêm biến thể sai tài khoản
 
 Không được gọi `test.fail()` trong vòng lặp biến thể. Reviewer bước script-gen kiểm bằng cách cố ý làm hỏng một bước (a): test phải **đỏ** (fail thật), không được thành "fail như mong đợi".
 
-**Body lỗi không lộ stack trace** (TC-012 → TC-014, IMP-10): body không có dòng bắt đầu bằng `at ` và không có đường dẫn file (`/app/…`, `.js:<số>`); kiểm ở bước 2 (đang đạt).
+**Body lỗi không lộ stack trace** (TC-012 → TC-014, IMP-10):
+- Body không có dòng bắt đầu bằng `at ` và không có đường dẫn file (`/app/…`, `.js:<số>`)
+- Kiểm ở bước 2 (đang đạt).
 
 ## Nhóm `test.describe` (cột `screen`)
 | `screen` | `test.describe` | TC | Tag endpoint |
@@ -114,7 +127,18 @@ Lấy nguyên văn từ `known-issues.md` / `spec-review.md` (hiện hành, know
 | MSG-03 | `Forbidden` (`text/plain`): body `403` khi token sai (RB-102 Q4) |
 | MSG-04 | `Not Found` (`text/plain`): body `404` của `GET /booking/:id` đã xóa |
 
-**Chỉ để đối chiếu hiện trạng, KHÔNG dùng làm expected**: `Bad Request` (`400` `text/plain`, BUG-38), `Payload Too Large` (`413` `text/plain`, BUG-38), `Method Not Allowed` (`405` của `PATCH /booking/999999999`, BUG-52 RB-102), `Not Found` của sai phương thức trên `/auth`, `/ping` (`404`, IMP-01). Body JSON của lỗi `400` / `413` / `415` chưa chốt nguyên văn (Q3 chỉ ví dụ `{"reason":"Bad Request"}`): test chỉ kiểm `Content-Type` JSON và body đọc được thành object JSON, nội dung ghi annotation.
+**Chỉ để đối chiếu hiện trạng, KHÔNG dùng làm expected**:
+- `Bad Request` (`400` `text/plain`, BUG-38), `Payload Too Large` (`413` `text/plain`, BUG-38), `Method Not Allowed` (`405` của `PATCH /booking/999999999`, BUG-52 RB-102), `Not Found` của sai phương thức trên `/auth`, `/ping` (`404`, IMP-01).
+- Body JSON của lỗi `400` / `413` / `415` chưa chốt nguyên văn (Q3 chỉ ví dụ `{"reason":"Bad Request"}`): test chỉ kiểm `Content-Type` JSON và body đọc được thành object JSON, nội dung ghi annotation.
 
 ## Kiểm lại trên API thật
-- test-impl kiểm lại trên API thật ngày 2026-11-26 (16 request, 1 lần đăng nhập sai, booking `QA-RB101-TI` đã xóa, GET sau xóa `404`): payload TD-18 → TD-20 được lưu và trả về đúng 7 giá trị (kể cả `depositpaid: false` boolean ở `PUT`); token bị đổi ký tự cuối và `abc123` bị từ chối `403` `Forbidden` (`PUT`, `PATCH`, `DELETE`), booking không đổi; Cookie nhiều giá trị `PATCH` `200`; `DELETE` `201` `Created`, `GET` sau đó `404` `Not Found`; dấu hiệu (b) của TD-26 hiện trả `405`; khoảng trắng **đầu mật khẩu** (chưa thử lúc phân tích) → `200` `{"reason":"Bad credentials"}` (BUG-37, như các biến thể khác); `HEAD /ping` `201` body rỗng; HTTPS không có `Strict-Transport-Security`; phản hồi token chỉ có trường `token`, không có `Cache-Control`.
+- test-impl kiểm lại trên API thật ngày 2026-11-26 (16 request, 1 lần đăng nhập sai, booking `QA-RB101-TI` đã xóa, GET sau xóa `404`):
+  - Payload TD-18 → TD-20 được lưu và trả về đúng 7 giá trị (kể cả `depositpaid: false` boolean ở `PUT`)
+  - Token bị đổi ký tự cuối và `abc123` bị từ chối `403` `Forbidden` (`PUT`, `PATCH`, `DELETE`), booking không đổi
+  - Cookie nhiều giá trị `PATCH` `200`
+  - `DELETE` `201` `Created`, `GET` sau đó `404` `Not Found`
+  - Dấu hiệu (b) của TD-26 hiện trả `405`
+  - Khoảng trắng **đầu mật khẩu** (chưa thử lúc phân tích) → `200` `{"reason":"Bad credentials"}` (BUG-37, như các biến thể khác)
+  - `HEAD /ping` `201` body rỗng
+  - HTTPS không có `Strict-Transport-Security`
+  - Phản hồi token chỉ có trường `token`, không có `Cache-Control`.

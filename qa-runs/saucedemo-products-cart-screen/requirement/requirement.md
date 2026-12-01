@@ -9,7 +9,9 @@ Ticket mô phỏng cho 3 màn hình danh sách sản phẩm, chi tiết sản ph
 
 ## User story
 **Là** khách hàng đã đăng nhập Swag Labs,
+
 **tôi muốn** xem danh sách sản phẩm, xem chi tiết từng sản phẩm và quản lý giỏ hàng,
+
 **để** chọn được sản phẩm muốn mua trước khi thanh toán.
 
 ## Acceptance Criteria

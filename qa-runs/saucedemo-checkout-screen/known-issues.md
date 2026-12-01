@@ -9,7 +9,18 @@ Bug và vấn đề SD-103 thấy khi phân tích, trước khi chạy test; m�
 - **Nguồn**: [`spec-review.md`](spec-review.md) · [`q-and-a.md`](q-and-a.md)
 
 ## Bug đã biết (chia theo màn hình)
-Bug nào test không bắt được tức là test sai. Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`). **HITL #1 (2026-11-25) đã trả lời cả 13 câu**: mọi bug dưới đây được **xác nhận là bug** theo đề xuất (Q3, Q4, Q5, Q7, Q9, Q12) hoặc theo quy tắc knowledge-base (người duyệt xác nhận danh sách); BUG-35 **giữ số riêng** (Q12); BUG-22 là **số mới, Low** (Q9); biến thể BUG-03 **chỉ ghi nhận** (Q11). Những điều đã chốt **không phải bug** ở mục "Đã chốt không phải bug". Cột "Trạng thái" ghi câu đã chốt. Cột "Viewpoint / TC phải bắt": TC do test-impl điền (`test-cases.csv`). Tài khoản đã thử cho từng bug: bảng 2 của ma trận trong `spec-review.md` (O-43); biến thể O-44 do test-impl thêm (2/2, `standard_user`). Cách đánh số và tách biến thể: mục "Quy tắc biến thể và cấp số".
+
+- Bug nào test không bắt được tức là test sai.
+- Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`).
+- **HITL #1 (2026-11-25) đã trả lời cả 13 câu**: mọi bug dưới đây được **xác nhận là bug** theo đề xuất (Q3, Q4, Q5, Q7, Q9, Q12) hoặc theo quy tắc knowledge-base (người duyệt xác nhận danh sách)
+- BUG-35 **giữ số riêng** (Q12)
+- BUG-22 là **số mới, Low** (Q9)
+- Biến thể BUG-03 **chỉ ghi nhận** (Q11).
+- Những điều đã chốt **không phải bug** ở mục "Đã chốt không phải bug".
+- Cột "Trạng thái" ghi câu đã chốt.
+- Cột "Viewpoint / TC phải bắt": TC do test-impl điền (`test-cases.csv`).
+- Tài khoản đã thử cho từng bug: bảng 2 của ma trận trong `spec-review.md` (O-43); biến thể O-44 do test-impl thêm (2/2, `standard_user`).
+- Cách đánh số và tách biến thể: mục "Quy tắc biến thể và cấp số".
 
 ### Chung: lỗi ở nhiều màn hình
 | ID | Màn hình | Mô tả | Bằng chứng | Mức (dự kiến) | Viewpoint / TC phải bắt | Trạng thái |
@@ -78,7 +89,12 @@ IMP-01 → IMP-10 trong [`improvements.md`](improvements.md). (IMP-11 "chặn b�
 | 4 | Thời gian CI (triage R1) | **B**: giữ 1 worker, `timeout-minutes` 30 |
 
 ## Quyết định HITL #2 (người duyệt, 2026-11-25)
-**HITL #2 (2026-11-25) đã duyệt** test case và 9 quyết định (bảng dưới): O-44 biến thể (4), (5) và O-46 biến thể (6) của BUG-35 **xác nhận**; người duyệt đồng ý thêm quy tắc "**không tạo được đơn thì giỏ phải giữ nguyên**" (bổ sung Q12); O-45 lúc đầu chốt không phải bug, **người dùng đổi thành bug BUG-36 (Low)** cùng ngày vì người dùng phải bấm Back 2 lần; "chặn bấm lặp" là expected của BUG-36, **không** còn là cải tiến (IMP-11 bỏ).
+
+- **HITL #2 (2026-11-25) đã duyệt** test case và 9 quyết định (bảng dưới):
+- O-44 biến thể (4), (5) và O-46 biến thể (6) của BUG-35 **xác nhận**
+- Người duyệt đồng ý thêm quy tắc "**không tạo được đơn thì giỏ phải giữ nguyên**" (bổ sung Q12)
+- O-45 lúc đầu chốt không phải bug, **người dùng đổi thành bug BUG-36 (Low)** cùng ngày vì người dùng phải bấm Back 2 lần
+- "chặn bấm lặp" là expected của BUG-36, **không** còn là cải tiến (IMP-11 bỏ).
 
 Nguồn: `reviews/review-test-impl.md` mục "Kiểm lại 9 điểm HITL #2 (lần 2)" (đề xuất **cuối** của qa-reviewer), người duyệt đồng ý cả 9 điểm. Đã áp dụng vào `test-cases.csv` (mọi TC `approved`), `test-data.md`, `spec-review.md`, `q-and-a.md`, `improvements.md`.
 
@@ -108,21 +124,41 @@ Nguồn: `reviews/review-test-impl.md` mục "Kiểm lại 9 điểm HITL #2 (l�
 6. **Expected phủ định**: chờ trạng thái sai tối đa 5 giây (vd `complete-header`, ô `firstName`), không xuất hiện = đúng; hoặc chờ phần tử riêng của trang đúng.
 
 ## ⚠️ Lưu ý cho bước viết code và chạy test
-1. **Mốc chờ riêng từng trang** (bài học L2, L3): Tổng quan **cũng có** `cart-list` và `inventory-item` như trang giỏ. Dùng `[data-test=firstName]` (Thông tin), `[data-test=finish]` (Tổng quan), `[data-test=complete-header]` (Hoàn tất), `[data-test=checkout]` (Giỏ), `[data-test=inventory-list]` (Danh sách). Sau Finish phải chờ `complete-header`, không kiểm ngay (nút `finish` cũ còn trong DOM một lúc).
-2. **Tách phép tính và định dạng** (review D1): TC phép tính (TVP-018, TVP-025) **đọc số trên trang, quy về cent** rồi so với kỳ vọng tính từ `tests/data/products.ts` (cộng theo cent nguyên, `tax = round(itemTotalCents × 0.08)`, Q2 đã chốt), để không đỏ vì BUG-25. TC định dạng (TVP-021) so **chuỗi** `$x.xx` với giỏ có lỗi số thực (`[0,5]`, `[2,5]`, `[0,1,2,4]`) và giỏ rỗng. Không đọc số từ trang để so với chính trang. Cân nhắc quét cả 63 tổ hợp bằng cách đặt `cart-contents` rồi mở Tổng quan (rẻ, bắt được lỗi phụ thuộc tổ hợp).
+1. **Mốc chờ riêng từng trang** (bài học L2, L3):
+   - Tổng quan **cũng có** `cart-list` và `inventory-item` như trang giỏ.
+   - Dùng `[data-test=firstName]` (Thông tin), `[data-test=finish]` (Tổng quan), `[data-test=complete-header]` (Hoàn tất), `[data-test=checkout]` (Giỏ), `[data-test=inventory-list]` (Danh sách).
+   - Sau Finish phải chờ `complete-header`, không kiểm ngay (nút `finish` cũ còn trong DOM một lúc).
+2. **Tách phép tính và định dạng** (review D1):
+   - TC phép tính (TVP-018, TVP-025) **đọc số trên trang, quy về cent** rồi so với kỳ vọng tính từ `tests/data/products.ts` (cộng theo cent nguyên, `tax = round(itemTotalCents × 0.08)`, Q2 đã chốt), để không đỏ vì BUG-25.
+   - TC định dạng (TVP-021) so **chuỗi** `$x.xx` với giỏ có lỗi số thực (`[0,5]`, `[2,5]`, `[0,1,2,4]`) và giỏ rỗng.
+   - Không đọc số từ trang để so với chính trang.
+   - Cân nhắc quét cả 63 tổ hợp bằng cách đặt `cart-contents` rồi mở Tổng quan (rẻ, bắt được lỗi phụ thuộc tổ hợp).
 3. **Bug có biến thể thì TC phủ mọi biến thể** (bài học L1, L10): BUG-23 thử Enter ở **cả 3 ô**, khi đủ và khi trống; BUG-24 thử **cả 3 đường**; BUG-35 thử 2 tab, sau Reset, giỏ thêm / bỏ ở tab khác, đăng xuất ở tab khác; BUG-02 kiểm **cả 3 trang** và Finish; BUG-07 **cả 2 chiều**; BUG-11 **cả 6 sản phẩm**; BUG-16 so tọa độ ở **cả 3 trang**; BUG-29 thử ≥ 3 giỏ. Dùng `expect.soft`.
 4. **Mỗi TC một tài khoản, một bug**. `problem_user` không qua được Thông tin (BUG-28): TC của BUG-29, BUG-30, BUG-11 biến thể vào Tổng quan bằng cách **mở thẳng URL** và ghi rõ trong bước test (để TC không phụ thuộc BUG-28). Tương tự `error_user` qua Thông tin bằng cách bỏ trống Last Name (BUG-32) hoặc mở thẳng URL.
 5. **Test bug đã biết**: assertion theo **expected đúng** (giống `standard_user`), `test.fail(true, 'BUG-xx: …')` + tag `@BUG-xx`. Đọc lỗi để chắc test fail **đúng assertion của bug**.
 6. **Lỗi console / mạng** (knowledge-base, bài học L12): bắt `pageerror` và request tới `submit.backtrace.io`. Mốc `standard_user` có sẵn 401 tới `events.backtrace.io` và cảnh báo `unload`: **không** tính là lỗi (O-38). So **từng trường AC** với `standard_user` trước khi kết luận trang đúng.
 7. **Mỗi test dùng phiên sạch** (giỏ ở `localStorage`). Không dùng chung `storageState` có giỏ. TC BUG-07 biến thể cần **một** context cho 2 tài khoản (đăng xuất rồi đăng nhập trên cùng trình duyệt). TC BUG-35 dùng **2 page trong cùng context** (`context.newPage()`).
 8. **Không chờ cứng**. `performance_glitch_user`: Back Home / Cancel ở Tổng quan ~5,1 giây → tăng timeout **riêng** bước đó (≥ 10 giây), không tăng `retries`, ghi lại thời gian.
-9. **File PDF**: bắt sự kiện `download`, kiểm tên file và nội dung (chữ nằm trong luồng nén, font WinAnsi). Tải lại trang Hoàn tất làm mất nút (O-17; Q6: cải tiến IMP-10, không assert). Q6 đã chốt: trong phạm vi mức cơ bản. Chữ nằm trong luồng nén (FlateDecode), mỗi đoạn chữ là mảng hex trong toán tử `TJ` (vd `[<537761> 10 <67> …] TJ` = `Swag`): giải nén bằng `zlib` rồi ghép hex là đọc được, không cần thư viện PDF (test-impl kiểm 2/2). Bố cục, chữ đọc được khi mở bằng trình đọc PDF: làm tay (TC-035).
+9. **File PDF**:
+   - Bắt sự kiện `download`, kiểm tên file và nội dung (chữ nằm trong luồng nén, font WinAnsi).
+   - Tải lại trang Hoàn tất làm mất nút (O-17; Q6: cải tiến IMP-10, không assert).
+   - Q6 đã chốt: trong phạm vi mức cơ bản.
+   - Chữ nằm trong luồng nén (FlateDecode), mỗi đoạn chữ là mảng hex trong toán tử `TJ` (vd `[<537761> 10 <67> …] TJ` = `Swag`): giải nén bằng `zlib` rồi ghép hex là đọc được, không cần thư viện PDF (test-impl kiểm 2/2).
+   - Bố cục, chữ đọc được khi mở bằng trình đọc PDF: làm tay (TC-035).
 10. **Không kiểm vị trí bằng ảnh chụp từng pixel**: so tọa độ phần tử với `standard_user`, cho phép sai số; chờ font và ảnh tải xong trước khi đo (O-36, lưu ý cuối mục quan sát).
 11. **Cột `screen`** của `test-cases.csv` chỉ dùng `Thông tin`, `Tổng quan`, `Hoàn tất` và tổ hợp (`Thông tin → Tổng quan`, `Cả 3`), **không** dùng Giỏ / Danh sách / Chi tiết hay `-` (RTM lấy danh sách màn hình từ dữ liệu, review C1). Điểm vào / ra ghi trong mô tả TC.
 
 ## Quy tắc biến thể và cấp số
 **Cấp số**: **BUG-xx đánh số chung cả repo**: SD-101 dùng BUG-01 → BUG-04, SD-102 dùng BUG-05 → BUG-21, nên ở đây là **BUG-22 → BUG-36** (BUG-35 thêm sau review-test-design A2; BUG-36 thêm sau quyết định của người dùng ở HITL #2, 2026-11-25).
 
-**Quy tắc biến thể hay số mới** (review C6, `CLAUDE.md` điểm 4): **cùng thành phần / cùng chỗ sửa → biến thể của bug cũ** (giữ số cũ, tag `@BUG-xx` cũ); **khác form / khác điểm kiểm → số mới**, ghi "cùng kiểu với BUG-xx". Áp dụng ở đây:
+**Quy tắc biến thể hay số mới** (review C6, `CLAUDE.md` điểm 4):
+- **cùng thành phần / cùng chỗ sửa → biến thể của bug cũ** (giữ số cũ, tag `@BUG-xx` cũ); **khác form / khác điểm kiểm → số mới**, ghi "cùng kiểu với BUG-xx".
+- Áp dụng ở đây:
+
 - Biến thể: BUG-02 (cookie phiên, dùng chung mọi trang), BUG-03 (trang danh sách tải chậm, cùng chỗ với đăng nhập), BUG-05 (nút Reset App State không cập nhật trang), BUG-07 (`localStorage` không gắn tài khoản), BUG-11 (link tên sản phẩm của `problem_user`), BUG-16 (header của `visual_user`), BUG-19 (cổng "giỏ trống không vào thanh toán", nay đi bằng URL).
-- Số mới: BUG-36 (bấm đúp Continue / Finish: trình xử lý chạy 2 lần; một chỗ sửa chung cho 2 nút nên một bug; **không** phải biến thể BUG-35 vì khác điểm kiểm: BUG-35 là Finish dùng dữ liệu cũ); BUG-22 (cùng kiểu BUG-01 nhưng **khác form**: sửa form đăng nhập không đóng được lỗi này); BUG-24 (cổng ở **Finish**, khác cổng ở nút Checkout của BUG-19; đường "Back sau khi đặt" không liên quan BUG-19); BUG-35 (điểm kiểm ở **Finish**, khác nút Reset của BUG-05); BUG-25 gộp cả `standard_user` và `problem_user` vì cùng một chỗ sửa (định dạng Item total).
+- Số mới:
+  - BUG-36 (bấm đúp Continue / Finish: trình xử lý chạy 2 lần; một chỗ sửa chung cho 2 nút nên một bug; **không** phải biến thể BUG-35 vì khác điểm kiểm: BUG-35 là Finish dùng dữ liệu cũ)
+  - BUG-22 (cùng kiểu BUG-01 nhưng **khác form**: sửa form đăng nhập không đóng được lỗi này)
+  - BUG-24 (cổng ở **Finish**, khác cổng ở nút Checkout của BUG-19; đường "Back sau khi đặt" không liên quan BUG-19)
+  - BUG-35 (điểm kiểm ở **Finish**, khác nút Reset của BUG-05)
+  - BUG-25 gộp cả `standard_user` và `problem_user` vì cùng một chỗ sửa (định dạng Item total).

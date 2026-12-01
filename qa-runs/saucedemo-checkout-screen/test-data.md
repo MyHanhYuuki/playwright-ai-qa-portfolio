@@ -10,7 +10,12 @@ Danh mục dữ liệu test của SD-103: mỗi mã TD-xx mô tả dữ liệu, 
 ## Quy ước
 - Mật khẩu hợp lệ **không ghi trong test case**. Đọc từ biến môi trường `SAUCE_PASSWORD` (mặc định là mật khẩu demo công khai, xem `tests/data/users.ts`).
 - Giá chuẩn của sản phẩm nằm trong `tests/data/products.ts` (TD-06). Số tiền mong đợi **tính từ dữ liệu này theo cent nguyên** (Q2: `Tax = round(Item total × 8 %)`, `Total = Item total + Tax`), **không** đọc số trên trang để so với chính trang.
-- **Giỏ lưu ở `localStorage` khóa `cart-contents`** (mảng id theo **thứ tự thêm**; thứ tự này quyết định cả thứ tự dòng ở Tổng quan và kết quả cộng số thực của BUG-25). Giỏ còn lại sau khi đăng xuất, kể cả khi đổi tài khoản (BUG-07). Mỗi TC bắt đầu từ **phiên trình duyệt mới (hoặc cửa sổ ẩn danh), giỏ trống**. **Không** dùng Reset App State để làm sạch giỏ (BUG-05). Chạy tay nhiều TC liên tiếp trong cùng phiên sẽ ra kết quả sai. **Bản tự động** (TC-002, 016, 018, 024, 025, 026, 032): các biến thể cùng tài khoản dùng chung phiên, ghi đè toàn bộ `cart-contents` rồi tải lại trang, tương đương phiên mới (trạng thái ứng dụng chỉ gồm `cart-contents` + cookie phiên; các khóa `backtrace-*` khác là dữ liệu báo lỗi; đã kiểm ở review-script-gen C5).
+- **Giỏ lưu ở `localStorage` khóa `cart-contents`** (mảng id theo **thứ tự thêm**; thứ tự này quyết định cả thứ tự dòng ở Tổng quan và kết quả cộng số thực của BUG-25).
+  - Giỏ còn lại sau khi đăng xuất, kể cả khi đổi tài khoản (BUG-07).
+  - Mỗi TC bắt đầu từ **phiên trình duyệt mới (hoặc cửa sổ ẩn danh), giỏ trống**.
+  - **Không** dùng Reset App State để làm sạch giỏ (BUG-05).
+  - Chạy tay nhiều TC liên tiếp trong cùng phiên sẽ ra kết quả sai.
+  - **Bản tự động** (TC-002, 016, 018, 024, 025, 026, 032): các biến thể cùng tài khoản dùng chung phiên, ghi đè toàn bộ `cart-contents` rồi tải lại trang, tương đương phiên mới (trạng thái ứng dụng chỉ gồm `cart-contents` + cookie phiên; các khóa `backtrace-*` khác là dữ liệu báo lỗi; đã kiểm ở review-script-gen C5).
 - Đặt giỏ bằng `cart-contents` = mở trang đã đăng nhập, chạy `localStorage.setItem('cart-contents', '[4,2]')` (DevTools → Console khi chạy tay) rồi mở `/cart.html`. Thông tin nhập ở trang Thông tin **không** lưu ở đâu trong trình duyệt (O-11).
 
 ## Danh mục dữ liệu
@@ -93,4 +98,8 @@ Lấy nguyên văn trên web (knowledge-base), test-impl đọc lại trên web 
 | MSG-11 | Trang Thông tin: placeholder `First Name`, `Last Name`, `Zip/Postal Code`; nút `Cancel`, `Continue` |
 
 ## Cách đọc chữ trong file PDF (TC-026, TC-034, TC-045, TC-046, TC-051)
-Luồng nội dung nén `FlateDecode`; chữ nằm trong mảng hex của toán tử `TJ`, vd `[<537761> 10 <67> 0 <204c> 0 <6162> 0 <73> 0] TJ` = `Swag Labs`. Giải nén từng `stream … endstream` bằng `zlib.inflateSync`, ghép các đoạn hex trong mỗi `TJ` (Latin-1) là đọc được (test-impl kiểm 2/2 ngày 2026-11-25). Font WinAnsi nên chữ ngoài Latin-1 (tiếng Việt) bị sai: ngoài phạm vi (TVP-034, IMP-05). Bố cục và độ dễ đọc: làm tay (TC-035, M2 / M3).
+
+- Luồng nội dung nén `FlateDecode`; chữ nằm trong mảng hex của toán tử `TJ`, vd `[<537761> 10 <67> 0 <204c> 0 <6162> 0 <73> 0] TJ` = `Swag Labs`.
+- Giải nén từng `stream … endstream` bằng `zlib.inflateSync`, ghép các đoạn hex trong mỗi `TJ` (Latin-1) là đọc được (test-impl kiểm 2/2 ngày 2026-11-25).
+- Font WinAnsi nên chữ ngoài Latin-1 (tiếng Việt) bị sai: ngoài phạm vi (TVP-034, IMP-05).
+- Bố cục và độ dễ đọc: làm tay (TC-035, M2 / M3).

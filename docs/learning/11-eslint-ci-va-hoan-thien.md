@@ -102,7 +102,9 @@ Chạy lại `npx eslint .` ngày 2026-11-30 (chỉ đọc code, không gửi re
 - Việc còn treo: 3 warning trong spec web nên xem có đổi sang locator theo vai trò / tên được không (backlog). 11 warning trong repro chấp nhận vì chọn theo thứ tự là có chủ đích.
 
 #### 1.5. Ngoài thực tế: dự án Playwright có dùng ESLint không
-- Tài liệu chính thức Playwright, trang Best Practices, mục **"Lint your tests"**: khuyên dùng TypeScript và ESLint để bắt lỗi sớm, cụ thể bật luật `@typescript-eslint/no-floating-promises` để không thiếu `await` trước lời gọi bất đồng bộ của Playwright, và chạy `tsc --noEmit` trên CI. Nguồn: https://playwright.dev/docs/best-practices#lint-your-tests (đọc ngày 2026-11-30). Dự án làm **đúng cả hai**: luật số 2 ở bảng trên, và `npm run typecheck` (= `tsc --noEmit`) trong CI.
+- Tài liệu chính thức Playwright, trang Best Practices, mục **"Lint your tests"**: khuyên dùng TypeScript và ESLint để bắt lỗi sớm, cụ thể bật luật `@typescript-eslint/no-floating-promises` để không thiếu `await` trước lời gọi bất đồng bộ của Playwright, và chạy `tsc --noEmit` trên CI.
+  - Nguồn: https://playwright.dev/docs/best-practices#lint-your-tests (đọc ngày 2026-11-30).
+  - Dự án làm **đúng cả hai**: luật số 2 ở bảng trên, và `npm run typecheck` (= `tsc --noEmit`) trong CI.
 - `eslint-plugin-playwright` là **plugin cộng đồng**, không phải của Microsoft. Lượt tải tuần 2026-11-22 → 2026-11-28: **7.955.907**; cùng tuần `@playwright/test`: **130.738.650**. Nguồn: https://api.npmjs.org/downloads/point/last-week/eslint-plugin-playwright và https://api.npmjs.org/downloads/point/last-week/@playwright/test (lấy ngày 2026-11-30).
   Diễn giải thận trọng: lượt tải gồm cả máy CI cài lại mỗi lần chạy, nên **không** suy ra "6 % dự án Playwright dùng plugin này". Chỉ nói được: plugin được dùng rộng rãi, vài triệu lượt tải mỗi tuần.
 - `typescript-eslint`: **111.273.039** lượt tải cùng tuần (https://api.npmjs.org/downloads/point/last-week/typescript-eslint), là bộ chuẩn để lint TypeScript.
@@ -115,7 +117,9 @@ Chạy lại `npx eslint .` ngày 2026-11-30 (chỉ đọc code, không gửi re
 - Job `api-full` có typecheck nhưng **không** có lint. Chấp nhận được vì job `test` đã lint cùng mã nguồn ở mọi PR và push.
 
 ### 2. CI nhanh cho PR: smoke trên PR, bộ đủ trên `main`
-**Trước**: mọi PR chạy cả 133 test web, 1 worker, cả job **16 phút 9 giây** (PR #1, 2026-11-26, [`tong-quan-du-an.md` §12](../tong-quan-du-an.md)). Tiêu chí cũ "CI dưới 2 phút" không còn thực tế.
+**Trước**:
+- Mọi PR chạy cả 133 test web, 1 worker, cả job **16 phút 9 giây** (PR #1, 2026-11-26, [`tong-quan-du-an.md` §12](../tong-quan-du-an.md)).
+- Tiêu chí cũ "CI dưới 2 phút" không còn thực tế.
 
 **Sau** ([workflow](../../.github/workflows/playwright.yml)):
 
@@ -129,9 +133,13 @@ Số test lấy bằng `npx playwright test --project=chromium --grep @smoke --l
 
 Chi tiết đáng chú ý:
 - `concurrency` có `event_name` trong tên nhóm: một lần push vào `main` không hủy lần `api-full` (lịch tuần / chạy tay) đang chạy (review D1). Lần chạy cũ của **cùng nhánh, cùng loại sự kiện** thì bị hủy khi có commit mới.
-- **Tiêu chí mới**: PR dưới 3 phút; bộ đủ trên `main` trong giới hạn 30 phút ([`tong-quan-du-an.md` §10](../tong-quan-du-an.md)). Trạng thái: **đạt** ở [PR #4](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169) (2026-11-30): cả lần chạy 65 giây; job `test` 1 phút 0 giây (lint + 16 test smoke chạy 11,1 giây), `api-smoke` 36 giây (container sẵn sàng sau 4 giây, 11/11 test).
+- **Tiêu chí mới**:
+   - PR dưới 3 phút; bộ đủ trên `main` trong giới hạn 30 phút ([`tong-quan-du-an.md` §10](../tong-quan-du-an.md)).
+   - Trạng thái: **đạt** ở [PR #4](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169) (2026-11-30): cả lần chạy 65 giây; job `test` 1 phút 0 giây (lint + 16 test smoke chạy 11,1 giây), `api-smoke` 36 giây (container sẵn sàng sau 4 giây, 11/11 test).
 
-**Rủi ro và cách bù**: lỗi ở test ngoài smoke chỉ lộ **sau khi gộp** vào `main`. Bù bằng 3 lớp: (1) lint + typecheck phủ mọi file trên PR (mục 1), (2) bộ đủ chạy ngay khi push vào `main`, (3) PR lớn thì chạy tay `workflow_dispatch` trên nhánh trước khi gộp.
+**Rủi ro và cách bù**:
+- Lỗi ở test ngoài smoke chỉ lộ **sau khi gộp** vào `main`.
+- Bù bằng 3 lớp: (1) lint + typecheck phủ mọi file trên PR (mục 1), (2) bộ đủ chạy ngay khi push vào `main`, (3) PR lớn thì chạy tay `workflow_dispatch` trên nhánh trước khi gộp.
 
 ### 3. Restful Booker cục bộ bằng Docker trong CI
 **Docker** là gì, nói đời thường: một "hộp" đóng gói sẵn ứng dụng cùng mọi thứ nó cần để chạy, chạy giống nhau ở mọi máy. Bản đóng gói gọi là **image** (ảnh); một lần chạy image gọi là **container**.
@@ -145,12 +153,20 @@ docker logs restful-booker; exit 1
 - Chờ `/ping` tối đa 60 lần × 2 giây. Đây là chờ **theo điều kiện** (server trả lời thì đi tiếp ngay), không chờ cứng một số giây cố định: cùng tinh thần với test web.
 - Quá 2 phút mà chưa lên thì in `docker logs` rồi dừng: lỗi môi trường hiện rõ, không đổ thành "test fail".
 
-**Ghim theo digest**: `RB_IMAGE: mwinteringham/restfulbooker@sha256:a87ae093…`. Image này chỉ có tag `latest`, mà tag có thể bị tác giả đẩy bản mới **bất cứ lúc nào**. **Digest** (`sha256:…`) là "dấu vân tay" của nội dung image: cùng digest thì chắc chắn cùng nội dung. Ghim digest nên lần chạy hôm nay và tháng sau dùng đúng một bản, kết quả so được với nhau. Trên máy cá nhân, README hướng dẫn `docker run … mwinteringham/restfulbooker` (bản `latest`) cho tiện; CI thì ghim.
+**Ghim theo digest**:
+- `RB_IMAGE: mwinteringham/restfulbooker@sha256:a87ae093…`.
+- Image này chỉ có tag `latest`, mà tag có thể bị tác giả đẩy bản mới **bất cứ lúc nào**.
+- **Digest** (`sha256:…`) là "dấu vân tay" của nội dung image: cùng digest thì chắc chắn cùng nội dung.
+- Ghim digest nên lần chạy hôm nay và tháng sau dùng đúng một bản, kết quả so được với nhau.
+- Trên máy cá nhân, README hướng dẫn `docker run … mwinteringham/restfulbooker` (bản `latest`) cho tiện; CI thì ghim.
 
 **Vì sao làm**:
 1. PR gửi **0 request** lên server dùng chung (lịch sự với chủ server, Bài 10).
 2. Không có cửa sổ đặt lại dữ liệu (x0:50 → x1:30 UTC), không bị Heroku "ngủ": **dự kiến** ổn định. Lần đầu trên CI ([PR #4](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169)): container sẵn sàng sau 4 giây, 11/11 test xanh; cần thêm nhiều lần chạy mới kết luận ổn định.
-3. Vì dự kiến ổn định nên bỏ `continue-on-error`: job lỗi là **đỏ thật**. Trước đó job này chạy trên server public với `continue-on-error` (đỏ cũng báo xanh), vì đỏ có thể do server chứ không do code. Muốn job đỏ **chặn được nút gộp** thì còn phải bật branch protection cho `main` và đặt `test`, `api-smoke` là check bắt buộc Người học quyết bật ngày 2026-11-30 sau lần CI xanh đầu tiên của PR #4: bắt buộc `test` + `api-smoke`, áp cả admin, không cho force push. Hệ quả: không push thẳng lên `main` được nữa, gộp bằng `gh pr merge --merge` (nút gộp trên GitHub) thay cho `git merge --no-ff` trên máy.
+3. Vì dự kiến ổn định nên bỏ `continue-on-error`: job lỗi là **đỏ thật**.
+   - Trước đó job này chạy trên server public với `continue-on-error` (đỏ cũng báo xanh), vì đỏ có thể do server chứ không do code.
+   - Muốn job đỏ **chặn được nút gộp** thì còn phải bật branch protection cho `main` và đặt `test`, `api-smoke` là check bắt buộc Người học quyết bật ngày 2026-11-30 sau lần CI xanh đầu tiên của PR #4: bắt buộc `test` + `api-smoke`, áp cả admin, không cho force push.
+   - Hệ quả: không push thẳng lên `main` được nữa, gộp bằng `gh pr merge --merge` (nút gộp trên GitHub) thay cho `git merge --no-ff` trên máy.
 
 **Giới hạn, nói thật**:
 - Bản cục bộ có thể **khác** bản public (phiên bản, dữ liệu mẫu, bug). Bug đã biết tìm trên public cần xác nhận lại trên bản cục bộ trước khi kết luận. Tại ngày viết bài, kết quả chạy đã lưu (`run-results/` của RB-101, RB-102) đều là lần chạy trên public: việc đối chiếu 2 bản **chưa làm**.
@@ -173,7 +189,14 @@ Quá trình review README (dòng đầu file review): **0 nghiêm trọng · 5 c
 Nguồn: [`docs/audit-test-fail-l18.md`](../audit-test-fail-l18.md).
 - **Vì sao**: 3 spec web SauceDemo viết **trước** bài học L18, nên chưa có cổng cứng nào. Trong test `test.fail()`, lỗi ở phần **đang đúng hôm nay** cũng thành "fail như dự kiến", báo cáo vẫn xanh.
 - **Cách làm**: đọc mã nguồn Playwright 1.65.1 trong `node_modules` để biết **chính xác** khi nào lỗi bị che (bảng §2 của audit). Ví dụ: hết giờ cả test **không** bị che nếu trước đó chưa có lỗi nào, nhưng **bị che** nếu đã có một lỗi `expect.soft`.
-- **Kết quả**: 41 lời gọi `test.fail()` thật. Lưu ý: `grep "test.fail("` ra 51 dòng, trong đó 10 dòng là chú thích. Đây là ví dụ đẹp cho thói quen **tự đếm lại**, đừng tin con số grep đầu tiên. Phân loại: **A an toàn 9 · B rủi ro che lỗi 10 · C rủi ro cao 22**. Lần chạy dùng cho RTM hiện tại: 0 lỗi đang bị che. Top 10 việc sửa: 3 việc quan trọng nhất đã làm ngày 2026-11-30 (`gateThenFail`, PR #7), 7 việc còn lại ở backlog.
+- **Kết quả**:
+   - 41 lời gọi `test.fail()` thật.
+   - Lưu ý: `grep "test.fail("` ra 51 dòng, trong đó 10 dòng là chú thích.
+   - Đây là ví dụ đẹp cho thói quen **tự đếm lại**, đừng tin con số grep đầu tiên.
+   - Phân loại: **A an toàn 9 · B rủi ro che lỗi 10 · C rủi ro cao 22**.
+   - Lần chạy dùng cho RTM hiện tại: 0 lỗi đang bị che.
+   - Top 10 việc sửa: 3 việc quan trọng nhất đã làm ngày 2026-11-30 (`gateThenFail`, PR #7), 7 việc còn lại ở backlog.
+
 - **Việc rẻ đã làm ngay**: thêm bộ dò `MASKED_CORRECT` vào [`scripts/run-tests.mjs`](../../scripts/run-tests.mjs). Sau mỗi lần `npm run test:run`, với mỗi test bug đã biết, script đọc lỗi; nếu **dòng đầu** của một lỗi (dòng đầu = tên assertion) chứa `dự kiến đúng`, `dương tính` hoặc `Điều kiện trước` thì cảnh báo "phần ĐANG ĐÚNG bị lỗi … xem như regression mới".
   - Vì sao chỉ đọc **dòng đầu**: phần dưới của lỗi trích các dòng code xung quanh, nên đọc cả đoạn thì bắt nhầm (đã xảy ra với SD-103 TC-052).
   - Kiểm lại trên **15 file kết quả đã lưu** (`run-*.json`, 210 lượt test bug đã biết), ngày 2026-11-30: **0** cảnh báo khi đọc dòng đầu; nếu đọc cả đoạn thì ra 2 cảnh báo, cả 2 là khớp nhầm ở SD-103 TC-052 (2 lần chạy `run-20261126-135457`, `run-20261126-143604`). Số 0 khớp với audit: hôm nay chưa có lỗi nào đang bị che.
@@ -193,7 +216,11 @@ Nguồn: [`docs/audit-test-fail-l18.md`](../audit-test-fail-l18.md).
 | `eslint-plugin-playwright` | 2.12.2 | 2026-11-02 | 28 ngày | Đúng quy tắc |
 | `typescript-eslint` | 8.74.0 | 2026-11-23 | 7 ngày | **Ngoại lệ có chủ đích** |
 
-**Ngoại lệ `typescript-eslint`**: bản đủ 2 tuần là 8.72.2 (2026-11-09), nhưng 8.72.2 kéo theo gói `minimatch` dính cảnh báo mức **moderate** của `npm audit` (báo 7 mục: `minimatch` và 6 gói của `typescript-eslint` phụ thuộc nó). Bản 8.74.0 đi với `minimatch` đã vá (lockfile hiện có `minimatch` 11.0.9). Kết quả: `npm audit` ngày 2026-11-30 báo **0 lỗ hổng**. (Mã advisory cụ thể của cảnh báo không được ghi lại lúc cài, nên bài không ghi.)
+**Ngoại lệ `typescript-eslint`**:
+- Bản đủ 2 tuần là 8.72.2 (2026-11-09), nhưng 8.72.2 kéo theo gói `minimatch` dính cảnh báo mức **moderate** của `npm audit` (báo 7 mục: `minimatch` và 6 gói của `typescript-eslint` phụ thuộc nó).
+- Bản 8.74.0 đi với `minimatch` đã vá (lockfile hiện có `minimatch` 11.0.9).
+- Kết quả: `npm audit` ngày 2026-11-30 báo **0 lỗ hổng**.
+- (Mã advisory cụ thể của cảnh báo không được ghi lại lúc cài, nên bài không ghi.)
 
 Cách ra quyết định khi hai quy tắc đụng nhau:
 

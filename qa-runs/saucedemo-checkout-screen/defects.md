@@ -38,12 +38,31 @@ Bug report các defect SD-103 đã duyệt ở HITL #3: bước tái hiện bằ
 > Biến thể bug cũ giữ priority của ticket gốc (SD-101, SD-102), trừ khi ghi rõ khác.
 
 ## Môi trường và chuẩn bị chung
-**Môi trường chung**: https://www.saucedemo.com · Chromium (Playwright 1.65.1, Desktop Chrome, 1280×720) · Windows 11 · 2026-11-26. Tái hiện độc lập: Chromium headless 1280×720.
-**Điều kiện trước chung**: phiên trình duyệt mới (cửa sổ ẩn danh), giỏ trống. Mật khẩu hợp lệ in sẵn trên trang đăng nhập (trong code: `tests/data/users.ts`). Giỏ lưu ở `localStorage` khóa `cart-contents` và còn lại sau đăng xuất, nên **mỗi lần tái hiện phải mở phiên mới**.
+**Môi trường chung**:
+- https://www.saucedemo.com · Chromium (Playwright 1.65.1, Desktop Chrome, 1280×720) · Windows 11 · 2026-11-26.
+- Tái hiện độc lập: Chromium headless 1280×720.
+
+**Điều kiện trước chung**:
+- Phiên trình duyệt mới (cửa sổ ẩn danh), giỏ trống.
+- Mật khẩu hợp lệ in sẵn trên trang đăng nhập (trong code: `tests/data/users.ts`).
+- Giỏ lưu ở `localStorage` khóa `cart-contents` và còn lại sau đăng xuất, nên **mỗi lần tái hiện phải mở phiên mới**.
+
 **Dữ liệu chung** ([`test-data.md`](test-data.md)): thông tin hợp lệ TD-17 bộ A `An` / `Le` / `70000`, bộ B `Vy` / `Tran` / `10000`. id sản phẩm (TD-06): 0 Bike Light `$9.99`, 1 Bolt T-Shirt `$15.99`, 2 Onesie `$7.99`, 3 Red T-Shirt `$15.99`, 4 Backpack `$29.99`, 5 Fleece Jacket `$49.99`. Số tiền mong đợi tính theo cent nguyên, Tax = 8 % làm tròn tới cent (Q2).
-**Bước dùng DevTools Console**: F12 → tab Console. Nếu Chrome chặn dán lệnh, gõ `allow pasting` rồi Enter trước. Đặt giỏ bằng tay: `localStorage.setItem("cart-contents","[4,2]")` (sau khi đăng nhập). Đọc PDF biên nhận: bấm `Generate PDF order` ở trang Hoàn tất, mở file tải về.
-**Tần suất**: mọi bug **100%**: lần chạy chính thức (đọc `error_details`: fail đúng assertion của bug) và tái hiện độc lập **2/2 lần, kết quả giống nhau** (21/21 bug). Chạy lặp ×2 chỉ ghi "đúng như mong đợi / không", dùng để chứng minh test không chập chờn, không dùng làm bằng chứng nội dung lỗi.
-**"5 tài khoản"** (HITL #2 quyết định 7): test tự động và tái hiện độc lập dùng `standard_user` (trừ bug của tài khoản đặc biệt). Câu "cả 5 tài khoản" dẫn nguồn phân tích O-43 trong [`spec-review.md`](spec-review.md) (1 lần / tài khoản), không phải kết quả chạy. Khi bug được sửa, **confirmation test** chạy lại thao tác với cả 5 tài khoản.
+
+**Bước dùng DevTools Console**:
+- F12 → tab Console.
+- Nếu Chrome chặn dán lệnh, gõ `allow pasting` rồi Enter trước.
+- Đặt giỏ bằng tay: `localStorage.setItem("cart-contents","[4,2]")` (sau khi đăng nhập).
+- Đọc PDF biên nhận: bấm `Generate PDF order` ở trang Hoàn tất, mở file tải về.
+
+**Tần suất**:
+- Mọi bug **100%**: lần chạy chính thức (đọc `error_details`: fail đúng assertion của bug) và tái hiện độc lập **2/2 lần, kết quả giống nhau** (21/21 bug).
+- Chạy lặp ×2 chỉ ghi "đúng như mong đợi / không", dùng để chứng minh test không chập chờn, không dùng làm bằng chứng nội dung lỗi.
+
+**"5 tài khoản"** (HITL #2 quyết định 7):
+- Test tự động và tái hiện độc lập dùng `standard_user` (trừ bug của tài khoản đặc biệt).
+- Câu "cả 5 tài khoản" dẫn nguồn phân tích O-43 trong [`spec-review.md`](spec-review.md) (1 lần / tài khoản), không phải kết quả chạy.
+- Khi bug được sửa, **confirmation test** chạy lại thao tác với cả 5 tài khoản.
 
 ---
 
@@ -65,14 +84,22 @@ Bug report các defect SD-103 đã duyệt ở HITL #3: bước tái hiện bằ
 | **Mong đợi** (AC-5, quy tắc "dữ liệu gắn tài khoản") | Giỏ `visual_user` trống (không có số giỏ, không có gì để đặt); giỏ `standard_user` vẫn Backpack, số giỏ 1 | Giỏ `standard_user` trống; giỏ `visual_user` vẫn Onesie, số giỏ 1 |
 | **Thực tế** | `visual_user` thấy **Sauce Labs Backpack**, đặt hàng thành công ("Thank you for your order!"); `standard_user` đăng nhập lại: **không có số giỏ, giỏ trống** | `standard_user` thấy **Sauce Labs Onesie**, đặt hàng thành công; `visual_user` đăng nhập lại: **giỏ trống** |
 
-Lần chạy chính thức (TC-043, 8 lỗi): `visual_user không có số giỏ` → Received `visible`; `giỏ của visual_user 0 dòng` → Received `1`; `giỏ của standard_user còn Sauce Labs Backpack` → Received `[]` (chiều 2 tương tự với Onesie).
+**Lần chạy chính thức** (TC-043, 8 lỗi):
+- `visual_user không có số giỏ` → Received `visible`
+- `giỏ của visual_user 0 dòng` → Received `1`
+- `giỏ của standard_user còn Sauce Labs Backpack` → Received `[]` (chiều 2 tương tự với Onesie).
 
-**Nguyên nhân dự đoán**: như BUG-07: giỏ lưu ở `localStorage` khóa `cart-contents` (chung cho trình duyệt), không gắn tài khoản, không xóa khi đăng xuất; Finish xóa khóa này.
+**Nguyên nhân dự đoán**:
+- Như BUG-07: giỏ lưu ở `localStorage` khóa `cart-contents` (chung cho trình duyệt), không gắn tài khoản, không xóa khi đăng xuất
+- Finish xóa khóa này.
 
 ![BUG-07 chiều 1](<evidence/bugs/[id_bug_7]_BUG-07/manual/01-chieu-1-nguoi-sau-dat-hang.png>)
 
 **Evidence**: [tự động: 2 chiều](<evidence/bugs/[id_bug_7]_BUG-07/TC-043/README.md>) · [tái hiện độc lập: 2 chiều](<evidence/bugs/[id_bug_7]_BUG-07/manual/README.md>)
-**Test tự động**: TC-043, 2 chiều bằng `expect.soft`, `test.fail()`, tag `@BUG-07`. Khi sửa BUG-07 phải kiểm cả giỏ (SD-102 TC-040) và thanh toán (TC-043).
+
+**Test tự động**:
+- TC-043, 2 chiều bằng `expect.soft`, `test.fail()`, tag `@BUG-07`.
+- Khi sửa BUG-07 phải kiểm cả giỏ (SD-102 TC-040) và thanh toán (TC-043).
 
 ---
 
@@ -86,18 +113,33 @@ Lần chạy chính thức (TC-043, 8 lỗi): `visual_user không có số giỏ
 | **Liên quan** | AC-7 · TVP-036 · TC-038 · O-23, O-43 · MSG-04 · SD-101 [`defects.md`](../saucedemo-login-screen/defects.md) BUG-02 · SD-102 TC-045 · tag `@security` |
 | **Tài khoản / dữ liệu** | Chưa đăng nhập; TD-22 cookie `session-username=<tên>` (5 tên), `cart-contents` = `[4]`; TD-23 3 đường dẫn |
 
-**Các bước**: 1. Mở https://www.saucedemo.com (chưa đăng nhập) · 2. DevTools Console: `document.cookie = "session-username=standard_user"` và `localStorage.setItem("cart-contents","[4]")` · 3. Mở lần lượt `/checkout-step-one.html`, `/checkout-step-two.html`, `/checkout-complete.html` · 4. Mở lại `/checkout-step-two.html`, bấm Finish · 5. Lặp bước 1 → 3 (chỉ trang Thông tin) với tên `problem_user`, `error_user`, `visual_user`, `performance_glitch_user`.
+**Các bước**:
+1. Mở https://www.saucedemo.com (chưa đăng nhập)
+2. DevTools Console: `document.cookie = "session-username=standard_user"` và `localStorage.setItem("cart-contents","[4]")`
+3. Mở lần lượt `/checkout-step-one.html`, `/checkout-step-two.html`, `/checkout-complete.html`
+4. Mở lại `/checkout-step-two.html`, bấm Finish
+5. Lặp bước 1 → 3 (chỉ trang Thông tin) với tên `problem_user`, `error_user`, `visual_user`, `performance_glitch_user`.
 
-**Mong đợi** (AC-7, như BUG-02, MSG-04): về trang đăng nhập, thông báo nguyên văn `Epic sadface: You can only access '/checkout-step-one.html' when you are logged in.` (tương tự với `/checkout-step-two.html`, `/checkout-complete.html`); không đặt được hàng.
+**Mong đợi** (AC-7, như BUG-02, MSG-04):
+- Về trang đăng nhập, thông báo nguyên văn `Epic sadface: You can only access '/checkout-step-one.html' when you are logged in.` (tương tự với `/checkout-step-two.html`, `/checkout-complete.html`)
+- Không đặt được hàng.
 
-**Thực tế**: vào thẳng cả 3 trang (`Checkout: Your Information`, `Checkout: Overview`, `Checkout: Complete!`), không có thông báo; Tổng quan hiện Backpack `Item total: $29.99`, `Tax: $2.40`, `Total: $32.39`, bấm Finish hiện "Thank you for your order!". Cả 5 tên tài khoản hợp lệ đều vào được. Đối chứng: cookie `locked_out_user` bị chặn đúng (`Epic sadface: You can only access '/checkout-step-one.html' when you are logged in.`).
+**Thực tế**:
+- Vào thẳng cả 3 trang (`Checkout: Your Information`, `Checkout: Overview`, `Checkout: Complete!`), không có thông báo; Tổng quan hiện Backpack `Item total: $29.99`, `Tax: $2.40`, `Total: $32.39`, bấm Finish hiện "Thank you for your order!".
+- Cả 5 tên tài khoản hợp lệ đều vào được.
+- Đối chứng: cookie `locked_out_user` bị chặn đúng (`Epic sadface: You can only access '/checkout-step-one.html' when you are logged in.`).
 
-Lần chạy chính thức (TC-038, 33 lỗi, 8 biến thể): vd biến thể 1 `URL /` → Received `"https://www.saucedemo.com/checkout-step-one.html"`; biến thể 4 `không đặt được hàng bằng cookie giả` → Received `true`.
+**Lần chạy chính thức** (TC-038, 33 lỗi, 8 biến thể):
+- Vd biến thể 1 `URL /` → Received `"https://www.saucedemo.com/checkout-step-one.html"`
+- Biến thể 4 `không đặt được hàng bằng cookie giả` → Received `true`.
 
 ![BUG-02 biến thể](<evidence/bugs/[id_bug_2]_BUG-02/manual/04-cookie-gia-dat-hang.png>)
 
 **Evidence**: [tự động: 8 biến thể](<evidence/bugs/[id_bug_2]_BUG-02/TC-038/README.md>) · [tái hiện độc lập: 3 trang, Finish, 4 tên khác + đối chứng](<evidence/bugs/[id_bug_2]_BUG-02/manual/README.md>)
-**Test tự động**: TC-038, `test.fail()`, tag `@BUG-02`. Khi sửa BUG-02 phải kiểm cả trang Products (SD-101 TC-033), giỏ, chi tiết (SD-102 TC-045) và 3 trang thanh toán (TC-038).
+
+**Test tự động**:
+- TC-038, `test.fail()`, tag `@BUG-02`.
+- Khi sửa BUG-02 phải kiểm cả trang Products (SD-101 TC-033), giỏ, chi tiết (SD-102 TC-045) và 3 trang thanh toán (TC-038).
 
 ---
 
@@ -111,18 +153,35 @@ Lần chạy chính thức (TC-038, 33 lỗi, 8 biến thể): vd biến thể 1
 | **Liên quan** | AC-2, AC-3 · Q3 (a) · TVP-038 · TC-040 · O-20, O-43 · MSG-05 |
 | **Tài khoản / dữ liệu** | TD-01 `standard_user`; TD-07 giỏ `[4]`; TD-23 |
 
-**Các bước**: 1. Đăng nhập `standard_user` · 2. Danh sách: Add to cart ở Sauce Labs Backpack (**không** vào giỏ, không Checkout) · 3. Mở thẳng `https://www.saucedemo.com/checkout-step-two.html` · 4. Bấm Finish · 5. Bấm `Generate PDF order`, mở file.
+**Các bước**:
+1. Đăng nhập `standard_user`
+2. Danh sách: Add to cart ở Sauce Labs Backpack (**không** vào giỏ, không Checkout)
+3. Mở thẳng `https://www.saucedemo.com/checkout-step-two.html`
+4. Bấm Finish
+5. Bấm `Generate PDF order`, mở file.
 
-**Mong đợi** (Q3 a): bước 3 bị đưa về trang Thông tin (`Checkout: Your Information`, 3 ô trống), không có nút Finish; không đặt được hàng khi chưa nhập thông tin; giỏ vẫn 1.
+**Mong đợi** (Q3 a):
+- Bước 3 bị đưa về trang Thông tin (`Checkout: Your Information`, 3 ô trống), không có nút Finish
+- Không đặt được hàng khi chưa nhập thông tin
+- Giỏ vẫn 1.
 
-**Thực tế**: bước 3 ở `/checkout-step-two.html`, tiêu đề `Checkout: Overview`, Sauce Labs Backpack, `Item total: $29.99`, `Tax: $2.40`, `Total: $32.39`, có nút Finish. Bước 4 hiện "Thank you for your order!", số giỏ mất. PDF **không có** phần `SHIP TO` (chỉ có sản phẩm và `Item total 29.99`, `Tax 2.40`, `Total 32.39`). Cả 5 tài khoản (O-43).
+**Thực tế**:
+- Bước 3 ở `/checkout-step-two.html`, tiêu đề `Checkout: Overview`, Sauce Labs Backpack, `Item total: $29.99`, `Tax: $2.40`, `Total: $32.39`, có nút Finish.
+- Bước 4 hiện "Thank you for your order!", số giỏ mất.
+- PDF **không có** phần `SHIP TO` (chỉ có sản phẩm và `Item total 29.99`, `Tax 2.40`, `Total 32.39`).
+- Cả 5 tài khoản (O-43).
 
-Lần chạy chính thức (TC-040, 8 lỗi): `Bước 1: tiêu đề` → Expected `"Checkout: Your Information"`, Received `"Checkout: Overview"`; `Bước 2: không được hiện "Thank you for your order!"` → Received `true`.
+**Lần chạy chính thức** (TC-040, 8 lỗi):
+- `Bước 1: tiêu đề` → Expected `"Checkout: Your Information"`, Received `"Checkout: Overview"`
+- `Bước 2: không được hiện "Thank you for your order!"` → Received `true`.
 
 ![BUG-26](<evidence/bugs/[id_bug_26]_BUG-26/manual/01-mo-thang-tong-quan.png>)
 
 **Evidence**: [tự động](<evidence/bugs/[id_bug_26]_BUG-26/TC-040/README.md>) · [tái hiện độc lập, có nội dung PDF](<evidence/bugs/[id_bug_26]_BUG-26/manual/README.md>)
-**Test tự động**: TC-040, 2 bước bằng `expect.soft`, `test.fail()`. **Lưu ý khi sửa**: TC-025, TC-026, TC-032, TC-033 (và TC-020 biến thể 9, 11) vào Tổng quan bằng URL này, có **chốt chặn BUG-26**: sửa BUG-26 xong các TC đó báo "Blocked: BUG-26 đã sửa", cần đổi đường vào (HITL #2 quyết định 3).
+
+**Test tự động**:
+- TC-040, 2 bước bằng `expect.soft`, `test.fail()`.
+- **Lưu ý khi sửa**: TC-025, TC-026, TC-032, TC-033 (và TC-020 biến thể 9, 11) vào Tổng quan bằng URL này, có **chốt chặn BUG-26**: sửa BUG-26 xong các TC đó báo "Blocked: BUG-26 đã sửa", cần đổi đường vào (HITL #2 quyết định 3).
 
 ---
 
@@ -146,14 +205,25 @@ Mỗi biến thể từ một phiên mới; "đi tới Tổng quan" = giỏ → 
 | **(5) Giỏ bỏ ở tab khác** (biến thể 4) | Giỏ Backpack + Onesie, đi tới Tổng quan ở tab 1; tab 2 mở giỏ, Remove ở Onesie; Finish ở tab 1, mở PDF | Đơn theo giỏ hiện tại `[4]`: chỉ Backpack, `Total 32.39` | `cart-contents` trước Finish `[4]`; PDF **có cả Onesie đã bỏ**, `Item total 37.98`, `Tax 3.04`, `Total 41.02` |
 | **(6) Đăng xuất ở tab khác** (biến thể 5) | Giỏ Backpack + Onesie, đi tới Tổng quan ở tab 1; tab 2 mở danh sách, ☰ → Logout; Finish ở tab 1; đăng nhập lại | Bị chặn về trang đăng nhập (AC-7) **và** giỏ giữ nguyên `[4,2]` (Q12 bổ sung: không tạo được đơn thì giỏ phải giữ nguyên) | Bị chặn đúng: `/`, `Epic sadface: You can only access '/checkout-complete.html' when you are logged in.`; nhưng `cart-contents` `[4,2]` → **bị xóa**, đăng nhập lại không có số giỏ. Đối chứng: bấm **Cancel** thay Finish trong cùng tình huống thì giỏ vẫn `[4,2]` |
 
-Lần chạy chính thức (TC-051, 7 lỗi): `Biến thể 1: tab 2 không đặt được đơn lần 2` → Received `true`; `Biến thể 2: giỏ đã trống thì không tạo đơn` → Received `true`; biến thể 3 PDF thiếu `Sauce Labs Onesie`, `7.99`, `Total`, `41.02` (annotation PDF: `Item total 29.99`, `Tax 2.40`, `Total 32.39`); biến thể 4 PDF có `Sauce Labs Onesie`, `Total 41.02`; `Biến thể 5: giỏ sau Finish giống hệt ngay trước Finish` → Expected `"[4,2]"`, Received `null`. Mọi tài khoản đặt hàng được đều bị (1), (2) (O-43).
+**Lần chạy chính thức** (TC-051, 7 lỗi):
+- `Biến thể 1: tab 2 không đặt được đơn lần 2` → Received `true`
+- `Biến thể 2: giỏ đã trống thì không tạo đơn` → Received `true`
+- Biến thể 3 PDF thiếu `Sauce Labs Onesie`, `7.99`, `Total`, `41.02` (annotation PDF: `Item total 29.99`, `Tax 2.40`, `Total 32.39`)
+- Biến thể 4 PDF có `Sauce Labs Onesie`, `Total 41.02`
+- `Biến thể 5: giỏ sau Finish giống hệt ngay trước Finish` → Expected `"[4,2]"`, Received `null`.
+- Mọi tài khoản đặt hàng được đều bị (1), (2) (O-43).
 
 **Nguyên nhân dự đoán**: Finish dựng đơn từ dữ liệu trang Tổng quan đã tải, không đọc lại giỏ / phiên lúc bấm, rồi xóa `cart-contents` bất kể có tạo được đơn hay không.
 
 ![BUG-35 (5) giỏ bỏ ở tab khác, TC-051 biến thể 4](<evidence/bugs/[id_bug_35]_BUG-35/manual/04-gio-bo-o-tab-khac.png>)
 
-**Evidence**: [tự động: 5 biến thể + ảnh đăng nhập lại](<evidence/bugs/[id_bug_35]_BUG-35/TC-051/README.md>) · [tái hiện độc lập: 5 biến thể + đối chứng Cancel, có nội dung PDF](<evidence/bugs/[id_bug_35]_BUG-35/manual/README.md>)
-**Test tự động**: TC-051, 5 biến thể bằng `expect.soft`, `test.fail()`. Sửa BUG-35 nên kiểm lại BUG-24 đường 3, BUG-30 biến thể 3 (cùng điểm kiểm "Finish theo giỏ hiện tại").
+**Evidence**:
+- [tự động: 5 biến thể + ảnh đăng nhập lại](<evidence/bugs/[id_bug_35]_BUG-35/TC-051/README.md>)
+- [tái hiện độc lập: 5 biến thể + đối chứng Cancel, có nội dung PDF](<evidence/bugs/[id_bug_35]_BUG-35/manual/README.md>)
+
+**Test tự động**:
+- TC-051, 5 biến thể bằng `expect.soft`, `test.fail()`.
+- Sửa BUG-35 nên kiểm lại BUG-24 đường 3, BUG-30 biến thể 3 (cùng điểm kiểm "Finish theo giỏ hiện tại").
 
 ---
 
@@ -167,17 +237,24 @@ Lần chạy chính thức (TC-051, 7 lỗi): `Biến thể 1: tab 2 không đ�
 | **Liên quan** | AC-4, AC-5 · TVP-026 · TC-027 · O-25, O-43 · SD-102 [`defects.md`](../saucedemo-products-cart-screen/defects.md) BUG-05 |
 | **Tài khoản / dữ liệu** | TD-01 `standard_user`; TD-08 giỏ `[4,2]`; TD-17 bộ A |
 
-**Các bước**: 1. Đăng nhập `standard_user`, thêm Sauce Labs Backpack và Sauce Labs Onesie · 2. Giỏ → Checkout → `An` / `Le` / `70000` → Continue (Tổng quan) · 3. ☰ → **Reset App State**, đóng menu (không tải lại).
+**Các bước**:
+1. Đăng nhập `standard_user`, thêm Sauce Labs Backpack và Sauce Labs Onesie
+2. Giỏ → Checkout → `An` / `Le` / `70000` → Continue (Tổng quan)
+3. ☰ → **Reset App State**, đóng menu (không tải lại).
 
 **Mong đợi** (quy tắc "Reset phải thấy ngay", như BUG-05): Tổng quan không còn dòng sản phẩm, số tiền về 0 (hoặc báo giỏ trống), không cần tải lại.
 
-**Thực tế**: số giỏ mất, `cart-contents` mất (dữ liệu đã xóa) nhưng trang **vẫn 2 dòng** (Sauce Labs Backpack, Sauce Labs Onesie), `Item total: $37.98`, `Tax: $3.04`, `Total: $41.02`. Tải lại trang thì `0` dòng, `Item total: $0`. Đối chứng: Reset ở trang **Thông tin** (không liệt kê sản phẩm) thì số giỏ mất, đúng. 5/5 tài khoản (O-43).
+**Thực tế**:
+- Số giỏ mất, `cart-contents` mất (dữ liệu đã xóa) nhưng trang **vẫn 2 dòng** (Sauce Labs Backpack, Sauce Labs Onesie), `Item total: $37.98`, `Tax: $3.04`, `Total: $41.02`.
+- Tải lại trang thì `0` dòng, `Item total: $0`.
+- Đối chứng: Reset ở trang **Thông tin** (không liệt kê sản phẩm) thì số giỏ mất, đúng. 5/5 tài khoản (O-43).
 
 Lần chạy chính thức (TC-027, 1 lỗi): `Tổng quan (BUG-05): không còn dòng sản phẩm` → Expected `0`, Received `2`.
 
 ![BUG-05 biến thể](<evidence/bugs/[id_bug_5]_BUG-05/manual/01-tong-quan-sau-reset.png>)
 
 **Evidence**: [tự động: Thông tin (đúng) + Tổng quan](<evidence/bugs/[id_bug_5]_BUG-05/TC-027/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_5]_BUG-05/manual/README.md>)
+
 **Test tự động**: TC-027, `test.fail()`, tag `@BUG-05`. Khi sửa BUG-05 phải kiểm cả danh sách, chi tiết, giỏ (SD-102 TC-041) và Tổng quan (TC-027).
 
 ---
@@ -198,11 +275,16 @@ Lần chạy chính thức (TC-027, 1 lỗi): `Tổng quan (BUG-05): không còn
 | **Mong đợi** (AC-5, MSG-07) | Không tạo được đơn rỗng: không hiện "Thank you for your order!" (khóa Finish hoặc báo giỏ trống) | Như đường 1 | Không đặt được đơn lần 2 (IMP-09 đề xuất đưa về danh sách thay vì Tổng quan rỗng) |
 | **Thực tế** | Tổng quan **0 dòng**, `Item total: $0`, `Tax: $0.00`, `Total: $0.00`, có nút Finish; Finish hiện "Thank you for your order!" | Như đường 1 | Back về `/checkout-step-two.html` 0 dòng, `Item total: $0`, có nút Finish; Finish hiện "Thank you for your order!" **lần 2** (đơn rỗng) |
 
-Lần chạy chính thức: TC-028 (2 lỗi) `Đường 1: không được hiện "Thank you for your order!"` → Received `true`, đường 2 tương tự; TC-029 (1 lỗi) `Bước 3: không đặt được đơn lần 2` → Received `true`. `visual_user`, `performance_glitch_user` giống `standard_user` (O-43); `problem_user` ở đường 3 thành đơn trùng **có tiền** (BUG-30); `error_user` không Finish được (BUG-33).
+**Lần chạy chính thức**:
+- TC-028 (2 lỗi) `Đường 1: không được hiện "Thank you for your order!"` → Received `true`, đường 2 tương tự; TC-029 (1 lỗi) `Bước 3: không đặt được đơn lần 2` → Received `true`.
+- `visual_user`, `performance_glitch_user` giống `standard_user` (O-43); `problem_user` ở đường 3 thành đơn trùng **có tiền** (BUG-30); `error_user` không Finish được (BUG-33).
 
 ![BUG-24 đường 3](<evidence/bugs/[id_bug_24]_BUG-24/manual/03-duong-3-back-ve-tong-quan-rong.png>)
 
-**Evidence**: tự động [TC-028: đường 1, 2](<evidence/bugs/[id_bug_24]_BUG-24/TC-028/README.md>), [TC-029: đường 3](<evidence/bugs/[id_bug_24]_BUG-24/TC-029/README.md>) · [tái hiện độc lập: 3 đường](<evidence/bugs/[id_bug_24]_BUG-24/manual/README.md>)
+**Evidence**:
+- Tự động [TC-028: đường 1, 2](<evidence/bugs/[id_bug_24]_BUG-24/TC-028/README.md>), [TC-029: đường 3](<evidence/bugs/[id_bug_24]_BUG-24/TC-029/README.md>)
+- [tái hiện độc lập: 3 đường](<evidence/bugs/[id_bug_24]_BUG-24/manual/README.md>)
+
 **Test tự động**: TC-028 (2 đường), TC-029 (đường 3), `test.fail()`.
 
 ---
@@ -217,7 +299,18 @@ Lần chạy chính thức: TC-028 (2 lỗi) `Đường 1: không được hiệ
 | **Liên quan** | AC-3, AC-5 · HITL #2 quyết định 1 (O-45) · TVP-058 · TC-052 · MSG-07, MSG-08 · (IMP-11 cũ đã chuyển thành bug này) |
 | **Tài khoản / dữ liệu** | TD-01 `standard_user`; TD-08 giỏ `[4,2]`; TD-17 bộ A |
 
-**Các bước**: Biến thể 1: 1. Giỏ Backpack + Onesie, giỏ → Checkout, nhập `An` / `Le` / `70000` · 2. Console: `history.length` (ghi lại) · 3. **Bấm đúp** Continue · 4. Console: `history.length` · 5. Bấm Back của trình duyệt 1 lần. Biến thể 2: 1. Đi tới Tổng quan, đọc `history.length` · 2. **Bấm đúp** Finish · 3. Đọc `history.length`, số giỏ, PDF · 4. Bấm Back 1 lần, rồi lần 2.
+**Các bước**:
+- Biến thể 1: 1.
+- Giỏ Backpack + Onesie, giỏ → Checkout, nhập `An` / `Le` / `70000` · 2.
+- Console: `history.length` (ghi lại) · 3.
+- **Bấm đúp** Continue · 4.
+- Console: `history.length` · 5.
+- Bấm Back của trình duyệt 1 lần.
+- Biến thể 2: 1.
+- Đi tới Tổng quan, đọc `history.length` · 2.
+- **Bấm đúp** Finish · 3.
+- Đọc `history.length`, số giỏ, PDF · 4.
+- Bấm Back 1 lần, rồi lần 2.
 
 **Mong đợi** (HITL #2-1): nút chỉ xử lý **một lần** dù bấm lặp: `history.length` tăng đúng 1, **một** lần Back về trang trước.
 
@@ -230,13 +323,16 @@ Lần chạy chính thức: TC-028 (2 lỗi) `Đường 1: không được hiệ
 
 Phần đúng (không phải bug): không có đơn thứ 2 quan sát được, giỏ được làm trống một lần, PDF đúng Backpack, Onesie, `Total 41.02`, không có lỗi JavaScript.
 
-Lần chạy chính thức (TC-052, 4 lỗi): `Biến thể 1 (BUG-36): history.length tăng đúng 1` → Expected `1`, Received `2`; `Biến thể 2 (BUG-36): 1 lần Back đã rời trang Hoàn tất` → Received `visible`.
+**Lần chạy chính thức** (TC-052, 4 lỗi):
+- `Biến thể 1 (BUG-36): history.length tăng đúng 1` → Expected `1`, Received `2`
+- `Biến thể 2 (BUG-36): 1 lần Back đã rời trang Hoàn tất` → Received `visible`.
 
 **Nguyên nhân dự đoán**: trình xử lý Continue / Finish chạy cho mỗi lần bấm và gọi `pushState` cùng URL 2 lần; nút không bị khóa sau lần bấm đầu.
 
 ![BUG-36 biến thể 2](<evidence/bugs/[id_bug_36]_BUG-36/manual/02-bam-dup-finish-back-1-lan.png>)
 
 **Evidence**: [tự động: 2 biến thể](<evidence/bugs/[id_bug_36]_BUG-36/TC-052/README.md>) · [tái hiện độc lập: 2 biến thể + đối chứng](<evidence/bugs/[id_bug_36]_BUG-36/manual/README.md>)
+
 **Test tự động**: TC-052, 2 biến thể bằng `expect.soft`, `test.fail()`.
 
 ---
@@ -251,7 +347,10 @@ Lần chạy chính thức (TC-052, 4 lỗi): `Biến thể 1 (BUG-36): history.
 | **Liên quan** | AC-1, AC-4, AC-5 · TVP-042 · TC-044 · O-36 · SD-102 [`defects.md`](../saucedemo-products-cart-screen/defects.md) BUG-16 |
 | **Tài khoản / dữ liệu** | TD-04 `visual_user`, mốc TD-01 `standard_user`; TD-07 giỏ `[4]`; TD-17 bộ A; 2 cửa sổ cùng cỡ 1280×720 |
 
-**Các bước**: 1. Mở 2 cửa sổ 1280×720, đăng nhập `standard_user` và `visual_user`, giỏ Backpack · 2. Ở mỗi cửa sổ đi lần lượt Thông tin (giỏ → Checkout), Tổng quan (`An` / `Le` / `70000` → Continue), Hoàn tất (Finish) · 3. Ở mỗi trang, chờ trang tải xong, DevTools Console: `document.querySelector('.shopping_cart_container').getBoundingClientRect()` (vị trí), `getComputedStyle(document.querySelector('.shopping_cart_container')).transform` và `getComputedStyle(document.querySelector('.bm-icon')).transform` (xoay).
+**Các bước**:
+1. Mở 2 cửa sổ 1280×720, đăng nhập `standard_user` và `visual_user`, giỏ Backpack
+2. Ở mỗi cửa sổ đi lần lượt Thông tin (giỏ → Checkout), Tổng quan (`An` / `Le` / `70000` → Continue), Hoàn tất (Finish)
+3. Ở mỗi trang, chờ trang tải xong, DevTools Console: `document.querySelector('.shopping_cart_container').getBoundingClientRect()` (vị trí), `getComputedStyle(document.querySelector('.shopping_cart_container')).transform` và `getComputedStyle(document.querySelector('.bm-icon')).transform` (xoay).
 
 **Mong đợi** (so tọa độ với `standard_user`, sai số 5 px, HITL #2 quyết định 5): biểu tượng giỏ cùng vị trí, không xoay (`none`); menu không xoay.
 
@@ -261,12 +360,17 @@ Lần chạy chính thức (TC-052, 4 lỗi): `Biến thể 1 (BUG-36): history.
 | `standard_user` | 1220, 10 | `none` | `none` |
 | `visual_user` | **1034, 39** (lệch 186 px ngang, 29 px dọc) | `matrix(0.99863, 0.052336, -0.052336, 0.99863, 0, 0)` (≈ 3°) | `matrix(0.99863, 0.052336, -0.052336, 0.99863, 0, 0)` |
 
-Lần chạy chính thức (TC-044, 12 lỗi = 4 điểm × 3 trang): vd `Thông tin: biểu tượng giỏ lệch ngang (px)` → Received `186.019287109375`; `lệch dọc` → `28.980690002441406`; `bị xoay` → `"matrix(0.99863, 0.052336, -0.052336, 0.99863, 0, 0)"`. Các phần tử khác của 3 trang khớp `standard_user`.
+**Lần chạy chính thức** (TC-044, 12 lỗi = 4 điểm × 3 trang):
+- Vd `Thông tin: biểu tượng giỏ lệch ngang (px)` → Received `186.019287109375`; `lệch dọc` → `28.980690002441406`; `bị xoay` → `"matrix(0.99863, 0.052336, -0.052336, 0.99863, 0, 0)"`.
+- Các phần tử khác của 3 trang khớp `standard_user`.
 
 ![BUG-16 biến thể](<evidence/bugs/[id_bug_16]_BUG-16/manual/05-visual_user-tong-quan.png>)
 
 **Evidence**: [tự động: 3 trang](<evidence/bugs/[id_bug_16]_BUG-16/TC-044/README.md>) · [tái hiện độc lập, so 2 tài khoản ở 3 trang](<evidence/bugs/[id_bug_16]_BUG-16/manual/README.md>)
-**Test tự động**: TC-044 so tọa độ và `transform` với `standard_user`, `test.fail()`, tag `@BUG-16`. Khi sửa BUG-16 phải kiểm cả SD-102 TC-035 và TC-044.
+
+**Test tự động**:
+- TC-044 so tọa độ và `transform` với `standard_user`, `test.fail()`, tag `@BUG-16`.
+- Khi sửa BUG-16 phải kiểm cả SD-102 TC-035 và TC-044.
 
 ---
 
@@ -282,17 +386,29 @@ Lần chạy chính thức (TC-044, 12 lỗi = 4 điểm × 3 trang): vd `Thông
 | **Liên quan** | AC-1, AC-3 · TVP-014 · TC-013 · O-29 · MSG-02 |
 | **Tài khoản / dữ liệu** | TD-02 `problem_user`; giỏ `[4]`; First `An`, Last `Lee`, Zip `70000` |
 
-**Các bước**: 1. Đăng nhập `problem_user`, thêm Sauce Labs Backpack · 2. Giỏ → Checkout · 3. Nhập First Name `An` · 4. Bấm vào ô Last Name, **gõ từng phím** `L`, `e`, `e` · 5. Nhập Zip `70000`, bấm Continue.
+**Các bước**:
+1. Đăng nhập `problem_user`, thêm Sauce Labs Backpack
+2. Giỏ → Checkout
+3. Nhập First Name `An`
+4. Bấm vào ô Last Name, **gõ từng phím** `L`, `e`, `e`
+5. Nhập Zip `70000`, bấm Continue.
 
 **Mong đợi** (AC-1, AC-3, như `standard_user`): First Name `An`, Last Name `Lee`; Continue sang `Checkout: Overview`.
 
-**Thực tế**: sau bước 4 First Name = **`e`** (mỗi phím thay toàn bộ First Name), Last Name **trống**; bước 5 báo `Error: Last Name is required`, ở lại trang Thông tin. Dán / `fill` `Lee` vào Last Name cũng vậy: First Name thành `Lee`, Last Name trống. Đối chứng `standard_user` cùng thao tác: First `An`, Last `Lee`, sang Tổng quan.
+**Thực tế**:
+- Sau bước 4 First Name = **`e`** (mỗi phím thay toàn bộ First Name), Last Name **trống**; bước 5 báo `Error: Last Name is required`, ở lại trang Thông tin.
+- Dán / `fill` `Lee` vào Last Name cũng vậy: First Name thành `Lee`, Last Name trống.
+- Đối chứng `standard_user` cùng thao tác: First `An`, Last `Lee`, sang Tổng quan.
 
-Lần chạy chính thức (TC-013, 8 lỗi): `Biến thể 1: First Name` → Expected `"An"`, Received `"e"`; `Last Name` → Received `""`; biến thể 2 First Name Received `"Lee"`, tiêu đề Received `"Checkout: Your Information"`, có `Error: Last Name is required`.
+**Lần chạy chính thức** (TC-013, 8 lỗi):
+- `Biến thể 1: First Name` → Expected `"An"`, Received `"e"`
+- `Last Name` → Received `""`
+- Biến thể 2 First Name Received `"Lee"`, tiêu đề Received `"Checkout: Your Information"`, có `Error: Last Name is required`.
 
 ![BUG-28](<evidence/bugs/[id_bug_28]_BUG-28/manual/01-go-last-name-vao-first-name.png>)
 
 **Evidence**: [tự động: 2 biến thể](<evidence/bugs/[id_bug_28]_BUG-28/TC-013/README.md>) · [tái hiện độc lập + đối chứng](<evidence/bugs/[id_bug_28]_BUG-28/manual/README.md>)
+
 **Test tự động**: TC-013, `test.fail()`. Lỗi này buộc TC-025, TC-026, TC-032 vào Tổng quan bằng URL (BUG-26).
 
 ---
@@ -307,17 +423,33 @@ Lần chạy chính thức (TC-013, 8 lỗi): `Biến thể 1: First Name` → E
 | **Liên quan** | AC-1, AC-3 · TVP-015, TVP-044 · TC-014 · O-33, O-38 · MSG-09 |
 | **Tài khoản / dữ liệu** | TD-03 `error_user`; giỏ `[4]`; First `An`, Last `Lee`, Zip `70000` |
 
-**Các bước**: 1. Đăng nhập `error_user`, thêm Sauce Labs Backpack · 2. Giỏ → Checkout · 3. Mở DevTools tab Console và Network · 4. Nhập First Name `An` · 5. Bấm vào ô Last Name, gõ `L`, `e`, `e`.
+**Các bước**:
+1. Đăng nhập `error_user`, thêm Sauce Labs Backpack
+2. Giỏ → Checkout
+3. Mở DevTools tab Console và Network
+4. Nhập First Name `An`
+5. Bấm vào ô Last Name, gõ `L`, `e`, `e`.
 
 **Mong đợi** (AC-1, như `standard_user`): Last Name `Lee`, không có lỗi JavaScript, không có request báo lỗi.
 
-**Thực tế**: Last Name **trống**. Mỗi phím: 1 lỗi JavaScript không được bắt (Playwright bắt qua `pageerror`) nguyên văn `Cannot read properties of undefined (reading 'value')` (MSG-09) và 1 request tới `https://submit.backtrace.io/…/json`. 3 phím → **3** lỗi + **3** request. Đối chứng `standard_user`: Last `Lee`, 0 lỗi, 0 request. (401 tới `events.backtrace.io` và cảnh báo `unload` có ở mọi tài khoản, O-38, không tính.)
+**Thực tế**:
+- Last Name **trống**.
+- Mỗi phím: 1 lỗi JavaScript không được bắt (Playwright bắt qua `pageerror`) nguyên văn `Cannot read properties of undefined (reading 'value')` (MSG-09) và 1 request tới `https://submit.backtrace.io/…/json`. 3 phím → **3** lỗi + **3** request.
+- Đối chứng `standard_user`: Last `Lee`, 0 lỗi, 0 request.
+- (401 tới `events.backtrace.io` và cảnh báo `unload` có ở mọi tài khoản, O-38, không tính.)
 
-Lần chạy chính thức (TC-014, 3 lỗi): `Last Name` → Expected `"Lee"`, Received `""`; `0 pageerror` → Received 3 × `"- [/checkout-step-one.html]: Cannot read properties of undefined (reading 'value')"`; `0 request tới submit.backtrace.io` → Received 3 request.
+**Lần chạy chính thức** (TC-014, 3 lỗi):
+- `Last Name` → Expected `"Lee"`, Received `""`
+- `0 pageerror` → Received 3 × `"- [/checkout-step-one.html]: Cannot read properties of undefined (reading 'value')"`
+- `0 request tới submit.backtrace.io` → Received 3 request.
 
 ![BUG-31](<evidence/bugs/[id_bug_31]_BUG-31/manual/01-last-name-khong-nhan-ky-tu.png>)
 
-**Evidence**: [tự động](<evidence/bugs/[id_bug_31]_BUG-31/TC-014/README.md>) · [tái hiện độc lập, có nội dung lỗi + đối chứng](<evidence/bugs/[id_bug_31]_BUG-31/manual/README.md>) · nội dung lỗi trong `annotations` của TC-014 trong run JSON
+**Evidence**:
+- [tự động](<evidence/bugs/[id_bug_31]_BUG-31/TC-014/README.md>)
+- [tái hiện độc lập, có nội dung lỗi + đối chứng](<evidence/bugs/[id_bug_31]_BUG-31/manual/README.md>)
+- Nội dung lỗi trong `annotations` của TC-014 trong run JSON
+
 **Test tự động**: TC-014, 3 điểm bằng `expect.soft`, `test.fail()`.
 
 ---
@@ -332,19 +464,31 @@ Lần chạy chính thức (TC-014, 3 lỗi): `Last Name` → Expected `"Lee"`, 
 | **Liên quan** | AC-2, AC-3 · Q5 · TVP-010 · TC-009 · O-09, O-02, O-43 · MSG-01 |
 | **Tài khoản / dữ liệu** | TD-01 `standard_user`; giỏ `[4]`; TD-17 bộ A |
 
-**Các bước**: 1. Đăng nhập `standard_user`, thêm Sauce Labs Backpack, giỏ → Checkout · 2. Nhập `An` / `Le` / `70000` · 3. Bấm vào ô First Name (hoặc Last Name, Zip), nhấn **Enter**. Lặp lại với 3 ô **trống**.
+**Các bước**:
+1. Đăng nhập `standard_user`, thêm Sauce Labs Backpack, giỏ → Checkout
+2. Nhập `An` / `Le` / `70000`
+3. Bấm vào ô First Name (hoặc Last Name, Zip), nhấn **Enter**. Lặp lại với 3 ô **trống**.
 
-**Mong đợi** (Q5: Enter = Continue, như form đăng nhập SD-101): đủ 3 ô → sang `Checkout: Overview`; 3 ô trống → báo `Error: First Name is required`, ở lại trang Thông tin.
+**Mong đợi** (Q5: Enter = Continue, như form đăng nhập SD-101):
+- Đủ 3 ô → sang `Checkout: Overview`
+- 3 ô trống → báo `Error: First Name is required`, ở lại trang Thông tin.
 
-**Thực tế**: cả 6 trường hợp (Enter ở 3 ô, khi đủ và khi trống) về **`/cart.html`, tiêu đề `Your Cart`**, không báo lỗi, không sang Tổng quan; quay lại Checkout thì 3 ô trống. Đối chứng: Tab tới nút Continue rồi Enter thì sang `Checkout: Overview` (đúng). Cả 5 tài khoản (O-43).
+**Thực tế**:
+- Cả 6 trường hợp (Enter ở 3 ô, khi đủ và khi trống) về **`/cart.html`, tiêu đề `Your Cart`**, không báo lỗi, không sang Tổng quan; quay lại Checkout thì 3 ô trống.
+- Đối chứng: Tab tới nút Continue rồi Enter thì sang `Checkout: Overview` (đúng).
+- Cả 5 tài khoản (O-43).
 
-Lần chạy chính thức (TC-009, 21 lỗi): vd `Biến thể 1 (đủ 3 ô, Enter ở ô first): URL` → Received `"https://www.saucedemo.com/cart.html"`; `tiêu đề` → Expected `"Checkout: Overview"`, Received `"Your Cart"`; biến thể 4 → 6 (trống): không có `Error: First Name is required`, nút Checkout của trang giỏ hiện.
+**Lần chạy chính thức** (TC-009, 21 lỗi):
+- Vd `Biến thể 1 (đủ 3 ô, Enter ở ô first): URL` → Received `"https://www.saucedemo.com/cart.html"`
+- `tiêu đề` → Expected `"Checkout: Overview"`, Received `"Your Cart"`
+- Biến thể 4 → 6 (trống): không có `Error: First Name is required`, nút Checkout của trang giỏ hiện.
 
 **Nguyên nhân dự đoán** (O-02): nút `Cancel` là `type=submit` đứng **trước** `Continue` trong form, nên Enter kích hoạt Cancel.
 
 ![BUG-23](<evidence/bugs/[id_bug_23]_BUG-23/manual/01-enter-o-first-name.png>)
 
 **Evidence**: [tự động: 6 biến thể](<evidence/bugs/[id_bug_23]_BUG-23/TC-009/README.md>) · [tái hiện độc lập: 3 biến thể + đối chứng](<evidence/bugs/[id_bug_23]_BUG-23/manual/README.md>)
+
 **Test tự động**: TC-009, 6 biến thể bằng `expect.soft`, `test.fail()`.
 
 ---
@@ -359,17 +503,28 @@ Lần chạy chính thức (TC-009, 21 lỗi): vd `Biến thể 1 (đủ 3 ô, E
 | **Liên quan** | AC-2 · Q4 · TVP-005 · TC-005 · O-06, O-43 · MSG-01, MSG-02, MSG-03, MSG-08 |
 | **Tài khoản / dữ liệu** | TD-01 `standard_user`; giỏ `[4]`; TD-19 (`" "`, `"   "`, ký tự tab) |
 
-**Các bước**: 1. Đăng nhập `standard_user`, thêm Sauce Labs Backpack, giỏ → Checkout · 2. Nhập 1 khoảng trắng vào cả 3 ô, bấm Continue · 3. Bấm Finish, Generate PDF order. Biến thể: First `An`, Last `"   "` (3 khoảng trắng), Zip `70000`; First `An`, Last `Le`, Zip là 1 ký tự tab (dán, không nhấn phím Tab).
+**Các bước**:
+1. Đăng nhập `standard_user`, thêm Sauce Labs Backpack, giỏ → Checkout
+2. Nhập 1 khoảng trắng vào cả 3 ô, bấm Continue
+3. Bấm Finish, Generate PDF order. Biến thể: First `An`, Last `"   "` (3 khoảng trắng), Zip `70000`; First `An`, Last `Le`, Zip là 1 ký tự tab (dán, không nhấn phím Tab).
 
-**Mong đợi** (Q4: cắt khoảng trắng đầu cuối rồi mới kiểm): báo như ô trống, nguyên văn `Error: First Name is required` / `Error: Last Name is required` / `Error: Postal Code is required` theo ô đầu tiên chỉ có khoảng trắng; ở lại trang Thông tin.
+**Mong đợi** (Q4: cắt khoảng trắng đầu cuối rồi mới kiểm):
+- Báo như ô trống, nguyên văn `Error: First Name is required` / `Error: Last Name is required` / `Error: Postal Code is required` theo ô đầu tiên chỉ có khoảng trắng
+- Ở lại trang Thông tin.
 
-**Thực tế**: cả 5 biến thể **sang `/checkout-step-two.html`** (`Checkout: Overview`), không báo lỗi; Finish đặt hàng được, PDF có tiêu đề `SHIP TO` nhưng phần tên / zip **không có chữ** (2 đoạn chỉ có khoảng trắng). Đối chứng: First trống thật thì báo `Error: First Name is required` (đúng). `visual_user`, `performance_glitch_user`, `error_user` giống nhau; `problem_user` bị BUG-28 che (O-43).
+**Thực tế**:
+- Cả 5 biến thể **sang `/checkout-step-two.html`** (`Checkout: Overview`), không báo lỗi; Finish đặt hàng được, PDF có tiêu đề `SHIP TO` nhưng phần tên / zip **không có chữ** (2 đoạn chỉ có khoảng trắng).
+- Đối chứng: First trống thật thì báo `Error: First Name is required` (đúng).
+- `visual_user`, `performance_glitch_user`, `error_user` giống nhau; `problem_user` bị BUG-28 che (O-43).
 
-Lần chạy chính thức (TC-005, 20 lỗi = 4 điểm × 5 biến thể): vd `Biến thể 1 (cả 3 ô 1 khoảng trắng): thông báo` → Expected `"Error: First Name is required"`, element not found; `vẫn ở /checkout-step-one.html` → Received `"https://www.saucedemo.com/checkout-step-two.html"`.
+**Lần chạy chính thức** (TC-005, 20 lỗi = 4 điểm × 5 biến thể):
+- Vd `Biến thể 1 (cả 3 ô 1 khoảng trắng): thông báo` → Expected `"Error: First Name is required"`, element not found
+- `vẫn ở /checkout-step-one.html` → Received `"https://www.saucedemo.com/checkout-step-two.html"`.
 
 ![BUG-34](<evidence/bugs/[id_bug_34]_BUG-34/manual/01-khoang-trang-sang-tong-quan.png>)
 
 **Evidence**: [tự động: 5 biến thể](<evidence/bugs/[id_bug_34]_BUG-34/TC-005/README.md>) · [tái hiện độc lập: 3 biến thể + PDF + đối chứng](<evidence/bugs/[id_bug_34]_BUG-34/manual/README.md>)
+
 **Test tự động**: TC-005, 5 biến thể bằng `expect.soft`, `test.fail()`.
 
 ---
@@ -384,17 +539,26 @@ Lần chạy chính thức (TC-005, 20 lỗi = 4 điểm × 5 biến thể): vd 
 | **Liên quan** | AC-2 · TVP-016 · TC-015 · O-34 · MSG-02, MSG-03 |
 | **Tài khoản / dữ liệu** | TD-03 `error_user`; giỏ `[4]`; First `Ann`, Zip `70000` |
 
-**Các bước**: 1. Đăng nhập `error_user`, thêm Sauce Labs Backpack, giỏ → Checkout · 2. First Name `Ann`, **không chạm** Last Name, Zip trống, bấm Continue · 3. Mở lại trang Thông tin, First `Ann`, Zip `70000`, Last Name không chạm, bấm Continue.
+**Các bước**:
+1. Đăng nhập `error_user`, thêm Sauce Labs Backpack, giỏ → Checkout
+2. First Name `Ann`, **không chạm** Last Name, Zip trống, bấm Continue
+3. Mở lại trang Thông tin, First `Ann`, Zip `70000`, Last Name không chạm, bấm Continue.
 
 **Mong đợi** (AC-2, thứ tự First → Last → Zip): cả 2 lần báo `Error: Last Name is required`, ở lại trang Thông tin.
 
-**Thực tế**: bước 2 báo **`Error: Postal Code is required`** (bỏ qua ô Last Name đang trống); bước 3 **sang `/checkout-step-two.html`** (`Checkout: Overview`), đơn không có họ. Đối chứng `standard_user` cùng thao tác bước 3: `Error: Last Name is required` (đúng). Không gõ Last Name để tách khỏi BUG-31.
+**Thực tế**:
+- Bước 2 báo **`Error: Postal Code is required`** (bỏ qua ô Last Name đang trống); bước 3 **sang `/checkout-step-two.html`** (`Checkout: Overview`), đơn không có họ.
+- Đối chứng `standard_user` cùng thao tác bước 3: `Error: Last Name is required` (đúng).
+- Không gõ Last Name để tách khỏi BUG-31.
 
-Lần chạy chính thức (TC-015, 5 lỗi): `Biến thể 1 (Ann / trống / trống): thông báo` → Expected `"Error: Last Name is required"`, Received `"Error: Postal Code is required"`; biến thể 2 `vẫn ở /checkout-step-one.html` → Received `"https://www.saucedemo.com/checkout-step-two.html"`.
+**Lần chạy chính thức** (TC-015, 5 lỗi):
+- `Biến thể 1 (Ann / trống / trống): thông báo` → Expected `"Error: Last Name is required"`, Received `"Error: Postal Code is required"`
+- Biến thể 2 `vẫn ở /checkout-step-one.html` → Received `"https://www.saucedemo.com/checkout-step-two.html"`.
 
 ![BUG-32](<evidence/bugs/[id_bug_32]_BUG-32/manual/02-bo-qua-last-name.png>)
 
 **Evidence**: [tự động: 2 biến thể](<evidence/bugs/[id_bug_32]_BUG-32/TC-015/README.md>) · [tái hiện độc lập + đối chứng](<evidence/bugs/[id_bug_32]_BUG-32/manual/README.md>)
+
 **Test tự động**: TC-015, 2 biến thể bằng `expect.soft`, `test.fail()`.
 
 ---
@@ -409,17 +573,28 @@ Lần chạy chính thức (TC-015, 5 lỗi): `Biến thể 1 (Ann / trống / t
 | **Liên quan** | AC-2 · Q9 · TVP-003 · TC-003 · O-04, O-43 · cùng kiểu SD-101 BUG-01 (khác form nên số mới) |
 | **Tài khoản / dữ liệu** | TD-01 `standard_user`; giỏ `[4]`; TD-18 (7 tổ hợp ô trống, giá trị bộ A) |
 
-**Các bước**: 1. Đăng nhập `standard_user`, thêm Sauce Labs Backpack, giỏ → Checkout · 2. Nhập First `An`, để trống Last, Zip; bấm Continue · 3. DevTools Console: `document.querySelector('#first-name').classList` (tương tự `#last-name`, `#postal-code`), đếm `.error_icon` trong **từng** `.form_group` (`[...document.querySelectorAll('.form_group')].map((g) => g.querySelectorAll('.error_icon').length)`, kết quả theo thứ tự First, Last, Zip). Lặp lại với các tổ hợp khác của TD-18.
+**Các bước**:
+1. Đăng nhập `standard_user`, thêm Sauce Labs Backpack, giỏ → Checkout
+2. Nhập First `An`, để trống Last, Zip; bấm Continue
+3. DevTools Console: `document.querySelector('#first-name').classList` (tương tự `#last-name`, `#postal-code`), đếm `.error_icon` trong **từng** `.form_group` (`[...document.querySelectorAll('.form_group')].map((g) => g.querySelectorAll('.error_icon').length)`, kết quả theo thứ tự First, Last, Zip). Lặp lại với các tổ hợp khác của TD-18.
 
-**Mong đợi** (Q9, tiền lệ SD-101 Q6): chỉ ô còn thiếu có viền đỏ (class `error`) và icon lỗi; ô đã nhập không bị tô đỏ. (Class `input_error` luôn có, không dùng làm dấu hiệu.)
+**Mong đợi** (Q9, tiền lệ SD-101 Q6):
+- Chỉ ô còn thiếu có viền đỏ (class `error`) và icon lỗi; ô đã nhập không bị tô đỏ.
+- (Class `input_error` luôn có, không dùng làm dấu hiệu.)
 
-**Thực tế**: thông báo đúng ô thiếu (vd `Error: Last Name is required`), nhưng **cả 3 ô** có class `error` (`input_error form_input error`) và 1 icon lỗi, kể cả ô `An` đã nhập. Lặp lại ở **6/6 tổ hợp có ít nhất một ô đã nhập** (tổ hợp trống cả 3 thì tô cả 3 là đúng). Cả 5 tài khoản (O-43).
+**Thực tế**:
+- Thông báo đúng ô thiếu (vd `Error: Last Name is required`), nhưng **cả 3 ô** có class `error` (`input_error form_input error`) và 1 icon lỗi, kể cả ô `An` đã nhập.
+- Lặp lại ở **6/6 tổ hợp có ít nhất một ô đã nhập** (tổ hợp trống cả 3 thì tô cả 3 là đúng).
+- Cả 5 tài khoản (O-43).
 
-Lần chạy chính thức (TC-003, 18 lỗi = 2 điểm × mỗi ô đã nhập ở 6 tổ hợp): vd `chỉ có First: ô đã nhập first không có class error` → Received `"input_error form_input error"`; `ô đã nhập first không có icon` → Expected `0`, Received `1`.
+**Lần chạy chính thức** (TC-003, 18 lỗi = 2 điểm × mỗi ô đã nhập ở 6 tổ hợp):
+- Vd `chỉ có First: ô đã nhập first không có class error` → Received `"input_error form_input error"`
+- `ô đã nhập first không có icon` → Expected `0`, Received `1`.
 
 ![BUG-22](<evidence/bugs/[id_bug_22]_BUG-22/manual/01-thieu-o-ca-3-o-do.png>)
 
 **Evidence**: [tự động: 7 tổ hợp](<evidence/bugs/[id_bug_22]_BUG-22/TC-003/README.md>) · [tái hiện độc lập: 3 tổ hợp](<evidence/bugs/[id_bug_22]_BUG-22/manual/README.md>)
+
 **Test tự động**: TC-003, 7 tổ hợp bằng `expect.soft`, `test.fail()`.
 
 ---
@@ -435,14 +610,20 @@ Lần chạy chính thức (TC-003, 18 lỗi = 2 điểm × mỗi ô đã nhập
 | **Tài khoản / dữ liệu** | TD-01 `standard_user`; TD-14 giỏ rỗng; TD-23 |
 
 **Các bước**: đăng nhập `standard_user`, không thêm sản phẩm (không có số giỏ), mở thẳng `https://www.saucedemo.com/checkout-step-one.html`.
+
 **Mong đợi** (SD-102 Q5, quy tắc "giỏ trống không vào thanh toán"): bị chặn, không vào trang Thông tin (không ép trang đích).
+
 **Thực tế**: ở `/checkout-step-one.html`, tiêu đề `Checkout: Your Information`, có 3 ô nhập. Cả 5 tài khoản (O-43).
 
-Lần chạy chính thức (TC-042, 2 lỗi): `không có ô First Name (chờ 5 giây)` → Received `true`; `không có tiêu đề "Checkout: Your Information"` → Received `1`.
+**Lần chạy chính thức** (TC-042, 2 lỗi):
+- `không có ô First Name (chờ 5 giây)` → Received `true`
+- `không có tiêu đề "Checkout: Your Information"` → Received `1`.
 
 ![BUG-19 biến thể](<evidence/bugs/[id_bug_19]_BUG-19/manual/01-gio-trong-mo-thang-thong-tin.png>)
 
-**Evidence**: [tự động](<evidence/bugs/[id_bug_19]_BUG-19/TC-042/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_19]_BUG-19/manual/README.md>) · **Test tự động**: TC-042, `test.fail()`, tag `@BUG-19`. Khi sửa BUG-19 phải kiểm cả nút Checkout (SD-102 TC-030) và URL (TC-042).
+**Evidence**:
+- [tự động](<evidence/bugs/[id_bug_19]_BUG-19/TC-042/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_19]_BUG-19/manual/README.md>) · **Test tự động**: TC-042, `test.fail()`, tag `@BUG-19`.
+- Khi sửa BUG-19 phải kiểm cả nút Checkout (SD-102 TC-030) và URL (TC-042).
 
 ---
 
@@ -458,7 +639,12 @@ Lần chạy chính thức (TC-042, 2 lỗi): `không có ô First Name (chờ 5
 | **Liên quan** | AC-4 · Q2 · TVP-025 · TC-026 · O-30 · MSG-08 · BUG-25 (định dạng, cùng màn hình), BUG-28 |
 | **Tài khoản / dữ liệu** | TD-02 `problem_user`; TD-07 `[4]`, TD-11 `[2]`, TD-15 `[0]`, TD-08 `[4,2]`, TD-09 `[4,0,2]`, TD-10 `[4,0,1,5,2,3]` |
 
-**Các bước** (`problem_user` không qua được trang Thông tin do BUG-28, nên vào Tổng quan bằng URL, nhờ BUG-26): 1. Đăng nhập `problem_user` · 2. Console: `localStorage.setItem("cart-contents","[4]")` · 3. Mở `/checkout-step-two.html`, đọc 3 dòng tiền · 4. Lặp với giỏ khác · 5. Giỏ `[4,2]`: bấm Finish, Generate PDF order.
+**Các bước** (`problem_user` không qua được trang Thông tin do BUG-28, nên vào Tổng quan bằng URL, nhờ BUG-26):
+1. Đăng nhập `problem_user`
+2. Console: `localStorage.setItem("cart-contents","[4]")`
+3. Mở `/checkout-step-two.html`, đọc 3 dòng tiền
+4. Lặp với giỏ khác
+5. Giỏ `[4,2]`: bấm Finish, Generate PDF order.
 
 **Mong đợi** (AC-4, Q2, tính từ TD-06 theo cent): như `standard_user` cùng giỏ.
 
@@ -476,11 +662,16 @@ Lần chạy chính thức (TC-042, 2 lỗi): `không có ô First Name (chờ 5
 
 Đối chứng: `standard_user` giỏ `[4]` cùng cách vào: `Item total: $29.99`, `Tax: $2.40`, `Total: $32.39`.
 
-Lần chạy chính thức (TC-026, 7 lỗi): so theo cent, vd `Giỏ [4]` → Expected `item 2999, tax 240, total 3239`, Received `item 5998, tax 480, total 6478`; `Giỏ [4,0,1,5,2,3]` → Received `25988 / 2079 / 28067`; PDF (annotation) `Item total | $ | 75.96 | Tax | $ | 6.08 | Total | $ | 82.04`. Hiện chỉ tới được bằng URL do BUG-28.
+**Lần chạy chính thức** (TC-026, 7 lỗi):
+- So theo cent, vd `Giỏ [4]` → Expected `item 2999, tax 240, total 3239`, Received `item 5998, tax 480, total 6478`
+- `Giỏ [4,0,1,5,2,3]` → Received `25988 / 2079 / 28067`
+- PDF (annotation) `Item total | $ | 75.96 | Tax | $ | 6.08 | Total | $ | 82.04`.
+- Hiện chỉ tới được bằng URL do BUG-28.
 
 ![BUG-29 cả 6 sản phẩm](<evidence/bugs/[id_bug_29]_BUG-29/manual/02-gio-401523.png>)
 
 **Evidence**: [tự động: 6 giỏ + PDF](<evidence/bugs/[id_bug_29]_BUG-29/TC-026/README.md>) · [tái hiện độc lập: 3 giỏ + PDF + đối chứng](<evidence/bugs/[id_bug_29]_BUG-29/manual/README.md>)
+
 **Test tự động**: TC-026, 7 điểm, so giá trị số (cent) để tách khỏi BUG-25, có chốt chặn BUG-26, `test.fail()`.
 
 ---
@@ -495,17 +686,32 @@ Lần chạy chính thức (TC-026, 7 lỗi): so theo cent, vd `Giỏ [4]` → E
 | **Liên quan** | AC-5 · TVP-032, TVP-044 · TC-033 · O-35 · MSG-07, MSG-10 |
 | **Tài khoản / dữ liệu** | TD-03 `error_user`; TD-09 giỏ `[4,0,2]` |
 
-**Các bước** (`error_user` không qua được trang Thông tin do BUG-31, nên vào bằng URL): 1. Đăng nhập `error_user` · 2. Console: `localStorage.setItem("cart-contents","[4,0,2]")` · 3. Mở `/checkout-step-two.html`, mở DevTools tab Console, Network · 4. Bấm **Finish**.
+**Các bước** (`error_user` không qua được trang Thông tin do BUG-31, nên vào bằng URL):
+1. Đăng nhập `error_user`
+2. Console: `localStorage.setItem("cart-contents","[4,0,2]")`
+3. Mở `/checkout-step-two.html`, mở DevTools tab Console, Network
+4. Bấm **Finish**.
 
 **Mong đợi** (AC-5, MSG-07): sang `/checkout-complete.html`, "Thank you for your order!", không còn số giỏ; không có lỗi JavaScript.
 
-**Thực tế**: vẫn ở `/checkout-step-two.html`, không có "Thank you…"; số giỏ **3**, `cart-contents` `[4,0,2]`; 1 lỗi JavaScript không được bắt nguyên văn `wa.cesetRart is not a function` (MSG-10) và 1 request tới `submit.backtrace.io` mỗi lần bấm.
+**Thực tế**:
+- Vẫn ở `/checkout-step-two.html`, không có "Thank you…"
+- Số giỏ **3**, `cart-contents` `[4,0,2]`
+- 1 lỗi JavaScript không được bắt nguyên văn `wa.cesetRart is not a function` (MSG-10) và 1 request tới `submit.backtrace.io` mỗi lần bấm.
 
-Lần chạy chính thức (TC-033, 6 lỗi): `sang Hoàn tất` → element not found; `URL` → Received `"https://www.saucedemo.com/checkout-step-two.html"`; `không còn khóa cart-contents` → Received `"[4,0,2]"`; `0 pageerror` → Received `"- [/checkout-step-two.html]: wa.cesetRart is not a function"`.
+**Lần chạy chính thức** (TC-033, 6 lỗi):
+- `sang Hoàn tất` → element not found
+- `URL` → Received `"https://www.saucedemo.com/checkout-step-two.html"`
+- `không còn khóa cart-contents` → Received `"[4,0,2]"`
+- `0 pageerror` → Received `"- [/checkout-step-two.html]: wa.cesetRart is not a function"`.
 
 ![BUG-33](<evidence/bugs/[id_bug_33]_BUG-33/manual/01-finish-khong-tac-dung.png>)
 
-**Evidence**: [tự động](<evidence/bugs/[id_bug_33]_BUG-33/TC-033/README.md>) · [tái hiện độc lập, có nội dung lỗi](<evidence/bugs/[id_bug_33]_BUG-33/manual/README.md>) · nội dung lỗi trong `annotations` của TC-033 trong run JSON
+**Evidence**:
+- [tự động](<evidence/bugs/[id_bug_33]_BUG-33/TC-033/README.md>)
+- [tái hiện độc lập, có nội dung lỗi](<evidence/bugs/[id_bug_33]_BUG-33/manual/README.md>)
+- Nội dung lỗi trong `annotations` của TC-033 trong run JSON
+
 **Test tự động**: TC-033, có chốt chặn BUG-26, `test.fail()`.
 
 ---
@@ -520,7 +726,11 @@ Lần chạy chính thức (TC-033, 6 lỗi): `sang Hoàn tất` → element not
 | **Liên quan** | AC-4 · TVP-024 · TC-025 · O-32 · SD-102 [`defects.md`](../saucedemo-products-cart-screen/defects.md) BUG-11 · TD-06 |
 | **Tài khoản / dữ liệu** | TD-02 `problem_user`; giỏ 1 sản phẩm `[id]` cho từng id 0 → 5 |
 
-**Các bước** (vào Tổng quan bằng URL do BUG-28): 1. Đăng nhập `problem_user` · 2. Console: `localStorage.setItem("cart-contents","[4]")` · 3. Mở `/checkout-step-two.html`, bấm **tên** Sauce Labs Backpack · 4. Lặp với 5 sản phẩm còn lại (phiên mới mỗi lần).
+**Các bước** (vào Tổng quan bằng URL do BUG-28):
+1. Đăng nhập `problem_user`
+2. Console: `localStorage.setItem("cart-contents","[4]")`
+3. Mở `/checkout-step-two.html`, bấm **tên** Sauce Labs Backpack
+4. Lặp với 5 sản phẩm còn lại (phiên mới mỗi lần).
 
 **Mong đợi** (AC-4, như `standard_user`): mở đúng chi tiết sản phẩm vừa bấm (`?id=` đúng TD-06).
 
@@ -535,11 +745,14 @@ Lần chạy chính thức (TC-033, 6 lỗi): `sang Hoàn tất` → element not
 | Sauce Labs Backpack | 4 | `?id=5` | Sauce Labs Fleece Jacket |
 | Sauce Labs Fleece Jacket | 5 | `?id=6` | `ITEM NOT FOUND` |
 
-Lần chạy chính thức (TC-025, 12 lỗi = URL + tên × 6): vd `Sauce Labs Backpack: URL ?id=4` → Received `"https://www.saucedemo.com/inventory-item.html?id=5"`; `Sauce Labs Fleece Jacket: tên` → Received `"ITEM NOT FOUND"`.
+**Lần chạy chính thức** (TC-025, 12 lỗi = URL + tên × 6):
+- Vd `Sauce Labs Backpack: URL ?id=4` → Received `"https://www.saucedemo.com/inventory-item.html?id=5"`
+- `Sauce Labs Fleece Jacket: tên` → Received `"ITEM NOT FOUND"`.
 
 ![BUG-11 biến thể](<evidence/bugs/[id_bug_11]_BUG-11/manual/02-bam-fleece-jacket.png>)
 
 **Evidence**: [tự động: 6 sản phẩm](<evidence/bugs/[id_bug_11]_BUG-11/TC-025/README.md>) · [tái hiện độc lập: 6 sản phẩm](<evidence/bugs/[id_bug_11]_BUG-11/manual/README.md>)
+
 **Test tự động**: TC-025, có chốt chặn BUG-26, `test.fail()`, tag `@BUG-11`. Khi sửa BUG-11 phải kiểm cả SD-102 TC-024 và TC-025.
 
 ---
@@ -554,7 +767,11 @@ Lần chạy chính thức (TC-025, 12 lỗi = URL + tên × 6): vd `Sauce Labs 
 | **Liên quan** | AC-4 · Q7 · TVP-021 · TC-020 · O-41, O-19, O-30, O-43 · MSG-06, MSG-08 · bài học L12 · BUG-29 (giá trị gấp đôi của `problem_user`) |
 | **Tài khoản / dữ liệu** | TD-01 `standard_user` (+ TD-02 → TD-05 ở test tự động); TD-13 giỏ gây lỗi số thực, TD-14 giỏ rỗng, TD-16 quét 120 giỏ; TD-17 bộ A |
 
-**Các bước**: 1. Đăng nhập `standard_user` · 2. Danh sách: Add to cart ở **Sauce Labs Bike Light** rồi **Sauce Labs Fleece Jacket** · 3. Giỏ → Checkout → `An` / `Le` / `70000` → Continue, đọc 3 dòng tiền · 4. Bấm Finish, Generate PDF order. Biến thể: đặt giỏ bằng Console (`localStorage.setItem("cart-contents","[2,5]")`…), giỏ rỗng (giỏ trống → Checkout, BUG-19).
+**Các bước**:
+1. Đăng nhập `standard_user`
+2. Danh sách: Add to cart ở **Sauce Labs Bike Light** rồi **Sauce Labs Fleece Jacket**
+3. Giỏ → Checkout → `An` / `Le` / `70000` → Continue, đọc 3 dòng tiền
+4. Bấm Finish, Generate PDF order. Biến thể: đặt giỏ bằng Console (`localStorage.setItem("cart-contents","[2,5]")`…), giỏ rỗng (giỏ trống → Checkout, BUG-19).
 
 **Mong đợi** (Q7): mọi số tiền dạng `$x.xx`, làm tròn tới cent; giỏ rỗng `Item total: $0.00`.
 
@@ -573,13 +790,16 @@ Lần chạy chính thức (TC-025, 12 lỗi = URL + tên × 6): vd `Sauce Labs 
 
 Quét 120 giỏ (TD-16): **26 giỏ** sai định dạng, tức **20/63 tổ hợp**, phụ thuộc tổ hợp và thứ tự thêm. Đối chứng: giỏ `[4,2]` đúng `Item total: $37.98`.
 
-Lần chạy chính thức (TC-020, 11 lỗi, annotation `đã quét 120/120 giỏ`): vd `Biến thể 1 [0,5] qua giao diện: Item total` → Expected `"Item total: $59.98"`, Received `"Item total: $59.980000000000004"`; `Biến thể 6 giỏ rỗng` → Received `"Item total: $0"`.
+**Lần chạy chính thức** (TC-020, 11 lỗi, annotation `đã quét 120/120 giỏ`):
+- Vd `Biến thể 1 [0,5] qua giao diện: Item total` → Expected `"Item total: $59.98"`, Received `"Item total: $59.980000000000004"`
+- `Biến thể 6 giỏ rỗng` → Received `"Item total: $0"`.
 
 **Nguyên nhân dự đoán**: Item total cộng giá bằng số thực (floating point) rồi in thẳng, không `toFixed(2)`; Tax, Total có làm tròn.
 
 ![BUG-25](<evidence/bugs/[id_bug_25]_BUG-25/manual/01-bike-light-fleece-jacket.png>)
 
 **Evidence**: [tự động: 11 biến thể](<evidence/bugs/[id_bug_25]_BUG-25/TC-020/README.md>) · [tái hiện độc lập: 4 giỏ + PDF + đối chứng](<evidence/bugs/[id_bug_25]_BUG-25/manual/README.md>)
+
 **Test tự động**: TC-020, 11 biến thể bằng `expect.soft` (biến thể 10 quét 120 giỏ), `test.fail()`.
 
 ---
@@ -596,17 +816,33 @@ Lần chạy chính thức (TC-020, 11 lỗi, annotation `đã quét 120/120 gi�
 | **Liên quan** | AC-5, AC-6 · TVP-031 · TC-032 · O-31, O-43 · MSG-07 · BUG-24 (đường 3), BUG-35 (3) |
 | **Tài khoản / dữ liệu** | TD-02 `problem_user`; TD-09 giỏ `[4,0,2]` |
 
-**Các bước** (vào Tổng quan bằng URL do BUG-28): 1. Đăng nhập `problem_user` · 2. Console: `localStorage.setItem("cart-contents","[4,0,2]")` · 3. Mở `/checkout-step-two.html`, bấm Finish · 4. Xem số giỏ, Console `localStorage.getItem("cart-contents")` · 5. Bấm Back Home · 6. (Phiên mới, lặp bước 1 → 3) bấm **Back** của trình duyệt, rồi Finish lần nữa.
+**Các bước** (vào Tổng quan bằng URL do BUG-28):
+1. Đăng nhập `problem_user`
+2. Console: `localStorage.setItem("cart-contents","[4,0,2]")`
+3. Mở `/checkout-step-two.html`, bấm Finish
+4. Xem số giỏ, Console `localStorage.getItem("cart-contents")`
+5. Bấm Back Home
+6. (Phiên mới, lặp bước 1 → 3) bấm **Back** của trình duyệt, rồi Finish lần nữa.
 
-**Mong đợi** (AC-5, AC-6): sau Finish không còn số giỏ, `cart-contents` không còn; Back Home mọi nút là `Add to cart`; Back về Tổng quan không còn sản phẩm, không đặt lại được.
+**Mong đợi** (AC-5, AC-6):
+- Sau Finish không còn số giỏ, `cart-contents` không còn
+- Back Home mọi nút là `Add to cart`
+- Back về Tổng quan không còn sản phẩm, không đặt lại được.
 
-**Thực tế**: "Thank you for your order!" hiện nhưng số giỏ **3**, `cart-contents` **`[4,0,2]`**; Back Home: 3 nút `Add to cart`, **3 nút `Remove`**, số giỏ 3; Back của trình duyệt về `/checkout-step-two.html` **còn 3 dòng** (`Item total: $95.93999999999998`, `Tax: $7.68`, `Total: $103.62`), Finish hiện "Thank you…" **lần 2** (đơn trùng có tiền).
+**Thực tế**:
+- "Thank you for your order!" hiện nhưng số giỏ **3**, `cart-contents` **`[4,0,2]`**
+- Back Home: 3 nút `Add to cart`, **3 nút `Remove`**, số giỏ 3
+- Back của trình duyệt về `/checkout-step-two.html` **còn 3 dòng** (`Item total: $95.93999999999998`, `Tax: $7.68`, `Total: $103.62`), Finish hiện "Thank you…" **lần 2** (đơn trùng có tiền).
 
-Lần chạy chính thức (TC-032, 7 lỗi): `Biến thể 1: không còn khóa cart-contents` → Received `"[4,0,2]"`; `Biến thể 2: 0 nút Remove` → Received `3`; `Biến thể 3: không đặt được đơn lần 2` → Received `true`.
+**Lần chạy chính thức** (TC-032, 7 lỗi):
+- `Biến thể 1: không còn khóa cart-contents` → Received `"[4,0,2]"`
+- `Biến thể 2: 0 nút Remove` → Received `3`
+- `Biến thể 3: không đặt được đơn lần 2` → Received `true`.
 
 ![BUG-30](<evidence/bugs/[id_bug_30]_BUG-30/manual/01-sau-finish-gio-con.png>)
 
 **Evidence**: [tự động: 3 biến thể](<evidence/bugs/[id_bug_30]_BUG-30/TC-032/README.md>) · [tái hiện độc lập: 3 biến thể](<evidence/bugs/[id_bug_30]_BUG-30/manual/README.md>)
+
 **Test tự động**: TC-032, 3 biến thể bằng `expect.soft`, có chốt chặn BUG-26, `test.fail()`.
 
 ---
@@ -621,17 +857,25 @@ Lần chạy chính thức (TC-032, 7 lỗi): `Biến thể 1: không còn khóa
 | **Liên quan** | AC-5 · Q3 (b) · TVP-039 · TC-041 · O-21, O-43 · MSG-07 |
 | **Tài khoản / dữ liệu** | TD-01 `standard_user`; TD-08 giỏ `[4,2]`; TD-23 |
 
-**Các bước**: 1. Đăng nhập `standard_user`, thêm Sauce Labs Backpack, Sauce Labs Onesie (không Checkout, không Finish) · 2. Mở thẳng `https://www.saucedemo.com/checkout-complete.html`.
+**Các bước**:
+1. Đăng nhập `standard_user`, thêm Sauce Labs Backpack, Sauce Labs Onesie (không Checkout, không Finish)
+2. Mở thẳng `https://www.saucedemo.com/checkout-complete.html`.
 
 **Mong đợi** (Q3 b): không hiện thông báo thành công (đưa về danh sách hoặc giỏ); giỏ vẫn 2.
 
-**Thực tế**: tiêu đề `Checkout: Complete!`, `Thank you for your order!` và `Your order has been dispatched, and will arrive just as fast as the pony can get there!`, trong khi số giỏ vẫn **2**, `cart-contents` `[4,2]`; không có nút `Generate PDF order`. Cả 5 tài khoản (O-43).
+**Thực tế**:
+- Tiêu đề `Checkout: Complete!`, `Thank you for your order!` và `Your order has been dispatched, and will arrive just as fast as the pony can get there!`, trong khi số giỏ vẫn **2**, `cart-contents` `[4,2]`; không có nút `Generate PDF order`.
+- Cả 5 tài khoản (O-43).
 
-Lần chạy chính thức (TC-041, 2 lỗi): `không hiện "Thank you for your order!"` → Received `true`; `không có đoạn dispatched` → Expected `0`, Received `1`.
+**Lần chạy chính thức** (TC-041, 2 lỗi):
+- `không hiện "Thank you for your order!"` → Received `true`
+- `không có đoạn dispatched` → Expected `0`, Received `1`.
 
 ![BUG-27](<evidence/bugs/[id_bug_27]_BUG-27/manual/01-mo-thang-hoan-tat.png>)
 
-**Evidence**: [tự động](<evidence/bugs/[id_bug_27]_BUG-27/TC-041/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_27]_BUG-27/manual/README.md>) · **Test tự động**: TC-041, `test.fail()`.
+**Evidence**:
+- [tự động](<evidence/bugs/[id_bug_27]_BUG-27/TC-041/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_27]_BUG-27/manual/README.md>)
+- **Test tự động**: TC-041, `test.fail()`.
 
 ---
 
@@ -646,8 +890,13 @@ Lần chạy chính thức (TC-041, 2 lỗi): `không hiện "Thank you for your
 
 ## Phương pháp và bằng chứng
 - **Lần chạy**: [`run-20261126-143604`](run-results/run-20261126-143604.json) (53 test, 22 test bug fail đúng assertion của bug; nội dung lỗi trong `error_details`, giá trị phụ như nội dung PDF trong `annotations`) · chạy lặp [`stability-20261126-1401`](run-results/stability-20261126-1401.json) (106/106 đúng như mong đợi) · phân loại: [`triage.md`](triage.md).
-- **Evidence tự động** (`npm run test:evidence`): ảnh + README của 22 test bug làm mới ngày 2026-11-26 lúc `08:36Z` → `08:37Z` (cùng code với lần chạy chính thức `run-20261126-143604`, README có mục "Ghi nhận (annotation)": số giỏ đã quét, lỗi JavaScript, chữ trong PDF…); **video giữ bản quay lúc `07:11Z` → `07:12Z`** (`EVIDENCE_KEEP_VIDEOS=1`, không quay lại để khỏi thêm ~60 MB video trùng nội dung vào lịch sử git; code của 22 test bug không đổi giữa 2 lần).
-- **Tái hiện độc lập** (2026-11-26): script riêng [`tests/repro/saucedemo-checkout-screen.repro.ts`](../../tests/repro/saucedemo-checkout-screen.repro.ts) (`npm run repro -- saucedemo-checkout-screen`), **không** dùng code test (locator id / class CSS, không dùng Page Object), mỗi tình huống phiên trình duyệt mới, chạy 2 lần; ảnh và bảng kết quả trong thư mục `manual/` của từng bug. Các bước trong từng bug viết để làm **bằng tay**; script làm đúng các bước đó bằng locator riêng.
+- **Evidence tự động** (`npm run test:evidence`):
+   - Ảnh + README của 22 test bug làm mới ngày 2026-11-26 lúc `08:36Z` → `08:37Z` (cùng code với lần chạy chính thức `run-20261126-143604`, README có mục "Ghi nhận (annotation)": số giỏ đã quét, lỗi JavaScript, chữ trong PDF…)
+   - **video giữ bản quay lúc `07:11Z` → `07:12Z`** (`EVIDENCE_KEEP_VIDEOS=1`, không quay lại để khỏi thêm ~60 MB video trùng nội dung vào lịch sử git; code của 22 test bug không đổi giữa 2 lần).
+
+- **Tái hiện độc lập** (2026-11-26):
+   - Script riêng [`tests/repro/saucedemo-checkout-screen.repro.ts`](../../tests/repro/saucedemo-checkout-screen.repro.ts) (`npm run repro -- saucedemo-checkout-screen`), **không** dùng code test (locator id / class CSS, không dùng Page Object), mỗi tình huống phiên trình duyệt mới, chạy 2 lần; ảnh và bảng kết quả trong thư mục `manual/` của từng bug.
+   - Các bước trong từng bug viết để làm **bằng tay**; script làm đúng các bước đó bằng locator riêng.
 
 ## Ghi chú
 - **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-26 · **Trạng thái duyệt**: HITL #3 (2026-11-26) duyệt **21 bug** theo mức đề xuất trong [`triage.md`](triage.md): 15 bug mới (BUG-22 → BUG-36) + 6 biến thể bug cũ (BUG-02, BUG-05, BUG-07, BUG-11, BUG-16, BUG-19); **BUG-29 chốt High**. Q14 là cải tiến IMP-12, không phải bug. Biến thể BUG-03 chỉ ghi nhận (mục "Không đưa vào bug report").

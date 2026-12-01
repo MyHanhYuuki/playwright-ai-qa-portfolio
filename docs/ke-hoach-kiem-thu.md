@@ -42,7 +42,11 @@ Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đ
 - Mã bug bắt đầu từ **BUG-61** (quy ước đánh số chung cả repo, [CLAUDE.md](../CLAUDE.md)).
 
 ## 3. Phân tích rủi ro và chiến lược theo tính năng
-Rủi ro = khả năng xảy ra × mức ảnh hưởng. Với SauceDemo và Restful Booker, mức rủi ro dưới đây được **đánh giá lại khi viết tài liệu này** (Bài 11), căn cứ là tỉ lệ test case `priority = high` trong `test-cases.csv` của từng feature và các bug đã gặp. Quy tắc: **Cao** nếu ≥ 40 % TC là high, **hoặc** tính năng chạm tới bảo mật / tiền (xác thực, kiểm soát truy cập, số tiền); còn lại **Trung bình**. Lúc test, dự án chưa ghi mức rủi ro riêng cho từng tính năng; đây là thiếu sót của quy trình, The Internet sẽ ghi mức rủi ro trước khi thiết kế test (phụ lục).
+
+- Rủi ro = khả năng xảy ra × mức ảnh hưởng.
+- Với SauceDemo và Restful Booker, mức rủi ro dưới đây được **đánh giá lại khi viết tài liệu này** (Bài 11), căn cứ là tỉ lệ test case `priority = high` trong `test-cases.csv` của từng feature và các bug đã gặp.
+- Quy tắc: **Cao** nếu ≥ 40 % TC là high, **hoặc** tính năng chạm tới bảo mật / tiền (xác thực, kiểm soát truy cập, số tiền); còn lại **Trung bình**.
+- Lúc test, dự án chưa ghi mức rủi ro riêng cho từng tính năng; đây là thiếu sót của quy trình, The Internet sẽ ghi mức rủi ro trước khi thiết kế test (phụ lục).
 
 | Tính năng | Rủi ro chính | Mức (TC high / tổng) | Loại test | Kỹ thuật thiết kế | Dữ liệu | Môi trường | Tự động / tay |
 |---|---|---|---|---|---|---|---|
@@ -100,7 +104,11 @@ Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_fe
 - 100 % AC có ít nhất 1 test case. Mỗi test case truy vết được về AC.
 - Mọi test case `automatable` đã có code, và hoặc **pass**, hoặc **fail kèm bug report đã duyệt**.
 - Không còn test chập chờn chưa rõ nguyên nhân.
-- CI xanh. PR chỉ chạy smoke (web + API cục bộ) và phải **dưới 3 phút**; bộ web đầy đủ chạy khi gộp vào `main`, **không quá 30 phút**. Trước Bài 11 là "dưới 2 phút" cho cả bộ, không còn thực tế khi có 133 test web (đổi 2026-11-29). Trạng thái: **đạt** ở PR #4 (Bài 11), cả lần chạy 65 giây ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169)); bộ web đầy đủ trên `main` sau PR #7: 133/133 đúng dự kiến trong 15,4 phút ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46436833169)).
+- CI xanh.
+  - PR chỉ chạy smoke (web + API cục bộ) và phải **dưới 3 phút**; bộ web đầy đủ chạy khi gộp vào `main`, **không quá 30 phút**.
+  - Trước Bài 11 là "dưới 2 phút" cho cả bộ, không còn thực tế khi có 133 test web (đổi 2026-11-29).
+  - Trạng thái: **đạt** ở PR #4 (Bài 11), cả lần chạy 65 giây ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169))
+  - Bộ web đầy đủ trên `main` sau PR #7: 133/133 đúng dự kiến trong 15,4 phút ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46436833169)).
 - Phát hiện của qa-reviewer ở review cuối đã xử lý; RTM sinh lại từ kết quả chạy chính thức.
 
 **Tiêu chí tạm dừng (suspension)**
@@ -209,7 +217,12 @@ Quy tắc giao tiếp (chi tiết: [qa-orchestrator.md](../.claude/commands/qa-o
 - **Thời điểm viết**: Bài 11, sau khi SauceDemo và Restful Booker đã test xong. Phần SauceDemo và Restful Booker **tổng hợp lại kế hoạch đã áp dụng** trong Bài 2 → 10 (không có buổi họp khởi động thật nào trước các phần này). Phần The Internet là **kế hoạch trước khi test**; phụ lục là biên bản mẫu cho buổi khởi động đầu tiên của nó.
 
 ## Phụ lục: biên bản họp khởi động mẫu (dùng cho The Internet)
-**Thông tin buổi họp**: ngày (điền khi họp) · 30 phút · chủ trì và quyết định: MyHanhYuuki (QA lead) · ghi biên bản: orchestrator · soát kế hoạch: qa-reviewer.
+**Thông tin buổi họp**:
+- Ngày (điền khi họp)
+- 30 phút
+- Chủ trì và quyết định: MyHanhYuuki (QA lead)
+- Ghi biên bản: orchestrator
+- Soát kế hoạch: qa-reviewer.
 
 **Chương trình (agenda)**
 | Thời gian | Nội dung | Đầu ra |

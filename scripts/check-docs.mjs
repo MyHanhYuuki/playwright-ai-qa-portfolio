@@ -1,12 +1,13 @@
 // Documentation-consistency checker: catches defects that can be found mechanically, so an agent runs it
 // BEFORE handing work to the qa-reviewer (a manual review costs 150-350k tokens).
 // Usage: npm run check:docs [-- <feature> | --repo]   (default: every folder in qa-runs/ + repo-level docs)
-//   --repo: only repo-level docs (README.md, CLAUDE.md, docs/**, reviews/**, .claude/**): checks 1, 2, 8, 9, 10
+//   --repo: only repo-level docs (README.md, CLAUDE.md, docs/**, reviews/**, .claude/**): checks 1, 2, 8, 9, 10, 11
 // Inputs: qa-runs/<feature>/**, tests/specs/<feature>.spec.ts, tests/repro/<feature>.repro.ts (optional), tests/data/bugs.ts
 // Checks (each prints ✅ / ❌ ERROR / ⚠️ WARN with file:line, exit code 1 if any ERROR):
 //   1 line endings (CRLF)   2 relative markdown links   3 CSV column count   4 TC ids csv <-> spec
 //   5 AC traceability      6 BUG ids across files       7 bug status parse (same rule as build-rtm)   8 privacy
 //   9 cut table rows (ai-log #22: an escaped newline written as a real one splits a row)   10 forbidden word
+//   11 body layout, WARN only (docs/chuan-mo-dau-tai-lieu.md §7): long prose line, inline list, glued **Label** lines
 // Shares the parsing rules of build-rtm.mjs (first sentence of notes, defects.md summary row, AC regex).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -66,6 +67,7 @@ function checkFeature(feature) {
     ['8. Riêng tư (đường dẫn, e-mail, token)', checkPrivacy],
     ['9. Dòng bảng Markdown bị cắt', checkTableRows],
     ['10. Từ cấm', checkForbidden],
+    ['11. Trình bày thân bài (chỉ cảnh báo)', checkLayout],
   ]);
 }
 
@@ -81,6 +83,7 @@ function checkRepo() {
     ['8. Riêng tư (đường dẫn, e-mail, token)', checkPrivacy],
     ['9. Dòng bảng Markdown bị cắt', checkTableRows],
     ['10. Từ cấm', checkForbidden],
+    ['11. Trình bày thân bài (chỉ cảnh báo)', checkLayout],
   ]);
 }
 
@@ -332,6 +335,35 @@ function checkForbidden(c) {
   for (const f of files) {
     fs.readFileSync(f, 'utf8').split('\n').forEach((ln, i) => {
       if (ln.toLowerCase().includes(word)) out.push(err(`${c.rel(f)}:${i + 1}`, 'từ cấm: dùng "Câu hỏi liên quan" hoặc bỏ'));
+    });
+  }
+  return out;
+}
+
+// ---------- 11. body layout (WARN) ----------
+// docs/chuan-mo-dau-tai-lieu.md §7: one idea per line, lists for 3+ items, a blank line between **Label** blocks.
+// Scope: hand-written docs only. Skipped: reviews/ (dated records), evidence/ and rtm.md (generated), .claude/ (agent rules).
+const LAYOUT_MAX = 400; // visible chars of one prose line (outside tables / code; link targets not counted)
+function checkLayout(c) {
+  const out = [];
+  const skip = (f) => /[\\/](reviews|evidence|\.claude)[\\/]/.test(f) || /[\\/]rtm\.md$/.test(f);
+  const isLabel = (s) => /^\*\*[^*]+\*\*/.test(s);
+  for (const f of c.files.filter((x) => ext(x) === '.md' && !skip(x))) {
+    const lines = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').split('\n');
+    let fence = false;
+    lines.forEach((ln, i) => {
+      if (/^\s*(```|~~~)/.test(ln)) { fence = !fence; return; }
+      if (fence || /^\s*(\||#|<a )/.test(ln) || !ln.trim()) return;
+      const where = `${c.rel(f)}:${i + 1}`;
+      const shown = ln.replace(/\]\(<?[^)>]*>?\)/g, ']').length; // a link [text](url) counts as [text]
+      const items = Math.max((ln.match(/(?:^|[\s:·(])\d{1,2}\. (?=\S)/g) || []).length, (ln.match(/[Bb]ước \d/g) || []).length);
+      if (shown > LAYOUT_MAX) out.push(warn(where, `dòng văn xuôi ${shown} ký tự (> ${LAYOUT_MAX}): tách mỗi ý một dòng hoặc dùng danh sách`));
+      else if (shown > 200 && items >= 3) out.push(warn(where, `${items} bước / ý đánh số viết liền một dòng: đổi thành danh sách`));
+      const prev = lines[i - 1] ?? '';
+      // also right after a list item / quote line: Markdown joins it as a lazy continuation line
+      if (i > 0 && isLabel(ln) && prev.trim() && !/^\s*(\||#|<a |```|~~~)/.test(prev)) {
+        out.push(warn(where, 'khối **Nhãn** dính dòng trước (Markdown gộp thành một đoạn): thêm 1 dòng trống'));
+      }
     });
   }
   return out;

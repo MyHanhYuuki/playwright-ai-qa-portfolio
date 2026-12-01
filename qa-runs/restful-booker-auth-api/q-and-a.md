@@ -39,7 +39,13 @@ Phiếu hỏi đáp duy nhất của RB-101: test-design đặt câu hỏi, ngư
 | Q9 | Non-blocking | Header bảo mật còn lại, CORS có trong phạm vi không? | Mọi phản hồi có `X-Powered-By: Express`; phản hồi chứa token không có `Cache-Control`; `X-Content-Type-Options` chỉ có ở `OPTIONS`; `OPTIONS` có `Origin` không trả `Access-Control-Allow-Origin` (O-17). HTTP / HSTS tách sang Q11 | Đọc header là kiểm **thụ động** (1 request, không phải pentest). `Cache-Control: no-store` của phản hồi token: TVP-037 `in` (low), thiếu header là **cải tiến** IMP-02 (rủi ro thấp: POST qua HTTPS không được cache dùng chung), test chỉ ghi annotation trừ khi PO chốt là yêu cầu. Các header khác, CORS: `out` (TVP-020), IMP-02 | Theo đề xuất (HITL #1, 2026-11-26): `Cache-Control: no-store` thiếu là **cải tiến** IMP-02, TVP-037 chỉ ghi annotation; header khác, CORS ngoài phạm vi (TVP-020) | Answered | TVP-020, TVP-037; IMP-02 |
 
 ## Quy tắc chung (không hỏi PO)
-- **Không hỏi lại** điều đã có quy tắc chung trong `knowledge-base/q-and-a-archive.md`, áp dụng thẳng: thông báo lỗi lấy nguyên văn hiện hành làm expected (`{"reason":"Bad credentials"}`); mật khẩu phân biệt hoa thường, không cắt khoảng trắng, tên đăng nhập theo hiện trạng; sai thông tin luôn dùng một thông báo chung, không lộ tài khoản tồn tại; độ dài không giới hạn thì thử chuỗi rất dài; không có AC hiệu năng thì chỉ ghi số đo; phiên / token tự tạo phải bị chặn (ở đây đã kiểm: bị chặn đúng, O-19).
+- **Không hỏi lại** điều đã có quy tắc chung trong `knowledge-base/q-and-a-archive.md`, áp dụng thẳng:
+  - Thông báo lỗi lấy nguyên văn hiện hành làm expected (`{"reason":"Bad credentials"}`)
+  - Mật khẩu phân biệt hoa thường, không cắt khoảng trắng, tên đăng nhập theo hiện trạng
+  - Sai thông tin luôn dùng một thông báo chung, không lộ tài khoản tồn tại
+  - Độ dài không giới hạn thì thử chuỗi rất dài
+  - Không có AC hiệu năng thì chỉ ghi số đo
+  - Phiên / token tự tạo phải bị chặn (ở đây đã kiểm: bị chặn đúng, O-19).
 - **Quyết định chung với RB-102** (orchestrator, áp dụng trước HITL #1): `201` của `/ping` và `DELETE` là hợp đồng tài liệu (Q1 ↔ RB-102 Q6); lỗi lớp đọc body tách bug riêng với lỗi kiểm tài khoản (BUG-39); mã từ chối `401` / `403` do **RB-102 Q4** quyết, RB-101 dùng theo; chiến lược reset dùng chung (Q6); phân chia RB-101 / RB-102 theo Q7.
 
 ## Lịch sử thay đổi

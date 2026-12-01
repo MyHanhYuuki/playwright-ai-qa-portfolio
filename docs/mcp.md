@@ -71,7 +71,11 @@ Số lượt gọi công cụ và token tiêu tốn cho MCP: **không có nguồ
 - **Kiểm đúng cái đã gửi**: công cụ có thể tự xử lý thay người dùng (Bài 10 §4: công cụ khám phá thủ công tự thêm header `Accept: */*`). Kết luận phải dựa trên request / hành vi thật sự xảy ra.
 - **Quan sát không phải yêu cầu**: thứ thấy qua MCP là **hành vi hiện tại** của web, không phải hành vi đúng. Không lấy quan sát làm expected (quy tắc oracle); expected lấy từ requirement và câu trả lời Q&A đã duyệt.
 - **Tốn token**: mỗi snapshot là cả trang dạng chữ. Dùng có mục tiêu (một câu hỏi cụ thể cho mỗi lần mở trang), không duyệt web lan man.
-- **Tên công cụ đổi theo phiên bản Playwright**: tài liệu Playwright khuyên tạo lại định nghĩa agent mỗi khi nâng cấp Playwright để nhận công cụ và hướng dẫn mới (https://playwright.dev/docs/test-agents). Dự án dùng agent tự viết nên không tạo lại được; thay vào đó, **mỗi lần nâng `@playwright/test` phải đối chiếu lại dòng `tools:` của 5 agent** với danh sách công cụ của server mới. Repo chưa có checklist nâng cấp Playwright; bước này là đề xuất, **chưa làm**.
+- **Tên công cụ đổi theo phiên bản Playwright**:
+   - Tài liệu Playwright khuyên tạo lại định nghĩa agent mỗi khi nâng cấp Playwright để nhận công cụ và hướng dẫn mới (https://playwright.dev/docs/test-agents).
+   - Dự án dùng agent tự viết nên không tạo lại được; thay vào đó, **mỗi lần nâng `@playwright/test` phải đối chiếu lại dòng `tools:` của 5 agent** với danh sách công cụ của server mới.
+   - Repo chưa có checklist nâng cấp Playwright; bước này là đề xuất, **chưa làm**.
+
 - **Chỉ chạy trên Windows**: `.mcp.json` dùng `"command": "cmd"` với `"/c"`. Trên macOS / Linux phải đổi thành `"command": "npx"`, `"args": ["playwright", "run-test-mcp-server"]`. Đây là giới hạn tính di động của repo.
 - **Healer chưa được kiểm chứng**: thiết kế của healer (công cụ, ranh giới) chưa qua một lần chạy thật. Lần đầu dùng cần theo dõi sát và review kết quả.
 

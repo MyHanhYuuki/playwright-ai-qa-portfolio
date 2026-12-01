@@ -109,25 +109,41 @@ Nhật ký dùng AI: AI đã làm gì, sai ở đâu, người kiểm soát th�
 - **Bài học**: kết luận về giao diện phải dựa trên **so sánh với chuẩn**, từng trường mà AC liệt kê. Gọi đúng tên việc mình đã làm (script khác bằng tay).
 
 ### #14: Oracle luôn đúng / luôn sai mà không ai thấy
-- **Chuyện xảy ra**: từ Bài 4, TC-028 (BUG-01) kiểm ô bị đánh dấu lỗi bằng class `input_error`. Thực tế ô nhập của SauceDemo **luôn** có class này, kể cả khi chưa lỗi; trạng thái lỗi thêm class `error` và icon ✕. Vì vậy bước "ô thiếu bị đánh dấu" luôn đúng (vô nghĩa), bước "ô đã nhập không bị đánh dấu" luôn sai: test fail đúng như dự kiến nhưng **vì lý do sai**, và sẽ fail mãi kể cả khi bug được sửa. Cả bug report, triage, ảnh tái hiện và ví dụ trong `script-gen.md` đều ghi theo.
+- **Chuyện xảy ra**:
+   - Từ Bài 4, TC-028 (BUG-01) kiểm ô bị đánh dấu lỗi bằng class `input_error`.
+   - Thực tế ô nhập của SauceDemo **luôn** có class này, kể cả khi chưa lỗi; trạng thái lỗi thêm class `error` và icon ✕.
+   - Vì vậy bước "ô thiếu bị đánh dấu" luôn đúng (vô nghĩa), bước "ô đã nhập không bị đánh dấu" luôn sai: test fail đúng như dự kiến nhưng **vì lý do sai**, và sẽ fail mãi kể cả khi bug được sửa.
+   - Cả bug report, triage, ảnh tái hiện và ví dụ trong `script-gen.md` đều ghi theo.
+
 - **Phát hiện**: qa-reviewer khi review test case SD-103 (cùng kiểu form) so class **trước và sau** khi bấm.
 - **Xử lý**: TC-028 kiểm class `error` (nguyên từ) + số icon ✕, có bước đối chứng "trước khi bấm: không ô nào bị đánh dấu"; sửa tài liệu SD-101 và ví dụ trong agent; bài học L15. BUG-01 vẫn là bug thật.
 - **Bài học**: assertion fail chưa chắc đã đúng. Oracle phải được chứng minh là **phân biệt được** đúng / sai (có trường hợp đối chứng), nhất là với test `test.fail()`.
 
 ### #15: Đổ lỗi nhầm cho reviewer vì script sửa file chạy sai mà không đọc lại
-- **Chuyện xảy ra**: AI điền bảng "Xử lý sau review" bằng một script Node. Regex viết trong template literal (dấu `` ` ``) nên dấu gạch chéo ngược trước `|` bị mất, `|` thành phép "hoặc" với chuỗi rỗng: chữ bị chèn vào **dòng tiêu đề** của file, bảng vẫn trống. Script vẫn in "ok". Hai lần qa-reviewer báo "bảng trống", AI kết luận sai là "reviewer ghi đè file" và ghi lý do sai đó vào file review. File review lỗi đã lên nhánh `feat/checkout-sd103` (commit `0195e69`).
+- **Chuyện xảy ra**:
+   - AI điền bảng "Xử lý sau review" bằng một script Node.
+   - Regex viết trong template literal (dấu `` ` ``) nên dấu gạch chéo ngược trước `|` bị mất, `|` thành phép "hoặc" với chuỗi rỗng: chữ bị chèn vào **dòng tiêu đề** của file, bảng vẫn trống. Script vẫn in "ok". Hai lần qa-reviewer báo "bảng trống", AI kết luận sai là "reviewer ghi đè file" và ghi lý do sai đó vào file review. File review lỗi đã lên nhánh `feat/checkout-sd103` (commit `0195e69`).
+
 - **Phát hiện**: lần thứ 3 điền bảng, AI đọc lại file ngay sau khi chạy script và thấy bảng vẫn trống, dòng tiêu đề dài bất thường.
 - **Xử lý**: sửa dòng tiêu đề của 2 file review, điền lại bảng bằng script mới (điền theo từng ô trong đúng mục, dừng nếu không thấy dòng hoặc ô đã có chữ), đính chính nguyên nhân trong 2 file review.
 - **Bài học**: script "in ok" chưa chắc đã làm đúng: **đọc lại kết quả** sau mỗi lần sửa file bằng script. Trước khi đổ lỗi cho bên khác, kiểm lại phần việc của mình trước.
 
 ### #16: Lần chạy thử đè evidence thật, bộ đếm mới bỏ sót lần chạy cũ
-- **Chuyện xảy ra**: khi review code test RB-101, reviewer chạy thử với server giả (stub) với `EVIDENCE=1` bật, nên ghi thẳng vào `qa-runs/restful-booker-auth-api/evidence/`, đè evidence thật của TC-004 lúc 14h35. Thư mục chưa commit, không có bản sao, nên mất. Cùng đợt, AI thêm bộ đếm "≤ 30 lần đăng nhập sai mỗi ngày UTC" nhưng không ghi bù khoảng 30 lần của lần chạy 14h35: code vẫn cho gửi thêm 30 lần nữa trong ngày, trái tinh thần TD-27 (server dùng chung).
+- **Chuyện xảy ra**:
+   - Khi review code test RB-101, reviewer chạy thử với server giả (stub) với `EVIDENCE=1` bật, nên ghi thẳng vào `qa-runs/restful-booker-auth-api/evidence/`, đè evidence thật của TC-004 lúc 14h35.
+   - Thư mục chưa commit, không có bản sao, nên mất.
+   - Cùng đợt, AI thêm bộ đếm "≤ 30 lần đăng nhập sai mỗi ngày UTC" nhưng không ghi bù khoảng 30 lần của lần chạy 14h35: code vẫn cho gửi thêm 30 lần nữa trong ngày, trái tinh thần TD-27 (server dùng chung).
+
 - **Phát hiện**: AI thấy evidence TC-004 chứa dữ liệu giả trước khi commit; qa-reviewer phát hiện file đếm của ngày chưa tồn tại khi được hỏi nên chạy lại lúc nào.
 - **Xử lý**: không commit `evidence/` và `run-results/` của RB-101; executor chạy lại toàn bộ ở ngày UTC mới; ghi bù bộ đếm của ngày bằng 30; thêm luật vào `qa-orchestrator.md` và `qa-reviewer.md` (nguyên tắc 12, bài học L19): chỉ executor được ghi vào `qa-runs/`, chạy thử ghi ra thư mục nháp, sao lưu evidence chưa commit trước khi chạy.
 - **Bài học**: trước khi chạy một lệnh, biết rõ nó **ghi vào đâu**. Thêm một cơ chế kiểm soát mới thì phải tính cả những gì đã xảy ra trước khi có nó.
 
 ### #17: "Body rỗng" mà thư viện tự đổi thành 2 byte
-- **Chuyện xảy ra**: TC-023 biến thể 4 (BUG-58: `POST /booking` với `Content-Type: application/json` và body rỗng trả 500 thay vì 400) được script-gen viết bằng `data: ''`. Playwright đổi `''` thành chuỗi JSON `""` (2 byte), server trả 400: test pass và AI đề xuất "biến thể 4 nay là 400, cập nhật known-issues". Công cụ khám phá thủ công cũng tự thêm `Accept: */*` nên hiện trạng ghi ở O-02, O-08 lệch khi gửi request thật sự không có header.
+- **Chuyện xảy ra**:
+   - TC-023 biến thể 4 (BUG-58: `POST /booking` với `Content-Type: application/json` và body rỗng trả 500 thay vì 400) được script-gen viết bằng `data: ''`.
+   - Playwright đổi `''` thành chuỗi JSON `""` (2 byte), server trả 400: test pass và AI đề xuất "biến thể 4 nay là 400, cập nhật known-issues".
+   - Công cụ khám phá thủ công cũng tự thêm `Accept: */*` nên hiện trạng ghi ở O-02, O-08 lệch khi gửi request thật sự không có header.
+
 - **Phát hiện**: qa-reviewer thử trực tiếp trên API thật bằng `node:https`: body 0 byte vẫn 500, body `""` mới 400 (`reviews/review-script-gen.md` A1, E1).
 - **Xử lý**: `restful-booker-booking-api.spec.ts:903-904` gửi `Buffer.alloc(0)`; `rb-client.ts:232` đổi `data === ''` thành buffer rỗng; BUG-58 giữ nguyên. Cùng đợt phát hiện BUG-60 (không gửi `Accept` trả 418 / 500), viết request thô trên socket cho BUG-58, BUG-60.
 - **Bài học**: assertion của test API chỉ có nghĩa khi request **đúng là thứ định thử**. Kiểm header và độ dài body thật sự gửi đi, không tin tham số truyền vào (bài học L15).
@@ -152,12 +168,26 @@ Nhật ký dùng AI: AI đã làm gì, sai ở đâu, người kiểm soát th�
 
 ### #21: Điều phối agent: ghi đè nháp, chạm hạn mức, phiếu HITL tự tóm tắt
 - **Chuyện xảy ra**: Bài 10 chạy phân tích RB-101 và RB-102 song song. Agent RB-102 ghi đè script nháp của RB-101; Bài 10 chạm hạn mức chi tiêu giữa chừng. Phiếu HITL do orchestrator gộp và rút gọn câu hỏi có nguy cơ sót câu, ý con hoặc đề xuất lệch bản gốc.
-- **Xử lý** (`.claude/commands/qa-orchestrator.md`): mặc định chạy tuần tự từng feature (người dùng chốt 2026-11-27); chạy song song thì mỗi agent một thư mục nháp, số bug tạm riêng (`BUG-A*`, `BUG-B*`), orchestrator chốt quyết định chung; phiếu HITL do orchestrator tóm tắt phải qua qa-reviewer đối chiếu với `q-and-a.md` (người dùng chốt 2026-11-26); lượt review 2 chỉ chạy khi lượt 1 còn 🔴 / 🟠, ngược lại orchestrator tự kiểm và ghi `## Orchestrator tự kiểm` (2026-11-27).
+- **Xử lý** (`.claude/commands/qa-orchestrator.md`):
+   - Mặc định chạy tuần tự từng feature (người dùng chốt 2026-11-27)
+   - Chạy song song thì mỗi agent một thư mục nháp, số bug tạm riêng (`BUG-A*`, `BUG-B*`), orchestrator chốt quyết định chung
+   - Phiếu HITL do orchestrator tóm tắt phải qua qa-reviewer đối chiếu với `q-and-a.md` (người dùng chốt 2026-11-26)
+   - Lượt review 2 chỉ chạy khi lượt 1 còn 🔴 / 🟠, ngược lại orchestrator tự kiểm và ghi `## Orchestrator tự kiểm` (2026-11-27).
+
 - **Bài học**: song song tiết kiệm thời gian nhưng tốn hạn mức và dễ giẫm chân nhau: chia thư mục, chia số tạm, chốt quyết định chung trước khi chạy. Bản tóm tắt của người điều phối cũng là sản phẩm phải được soát.
-- **Bổ sung (2026-11-28 → 29, theo nhật ký phiên làm việc, không có file riêng)**: (1) phiếu HITL #3 do orchestrator viết, qa-reviewer bắt 3 chỗ: chưa nêu đích danh bug cần đăng nhập sai (BUG-37 → BUG-40, 8 lần), ý orchestrator tự thêm chưa ghi là đề xuất, thiếu phương án B của Q13; (2) agent sửa review script-gen RB-102 **bị treo** (không tiến triển 600 giây), dừng giữa chừng: orchestrator đối chiếu `git diff` với từng mục review, giao agent mới làm nốt; (3) đợt A bug report RB-102 gửi **822 request** vì chạy lại nhiều lần: đợt B đặt trần dưới 400 (thực tế 422), viết xong code mới chạy một lần. Từ đó: chia việc lớn thành đợt, agent tự soát checklist trước khi nộp, `npm run check:docs` trước review.
+- **Bổ sung (2026-11-28 → 29, theo nhật ký phiên làm việc, không có file riêng)**:
+   - (1) phiếu HITL #3 do orchestrator viết, qa-reviewer bắt 3 chỗ: chưa nêu đích danh bug cần đăng nhập sai (BUG-37 → BUG-40, 8 lần), ý orchestrator tự thêm chưa ghi là đề xuất, thiếu phương án B của Q13
+   - (2) agent sửa review script-gen RB-102 **bị treo** (không tiến triển 600 giây), dừng giữa chừng: orchestrator đối chiếu `git diff` với từng mục review, giao agent mới làm nốt
+   - (3) đợt A bug report RB-102 gửi **822 request** vì chạy lại nhiều lần: đợt B đặt trần dưới 400 (thực tế 422), viết xong code mới chạy một lần.
+   - Từ đó: chia việc lớn thành đợt, agent tự soát checklist trước khi nộp, `npm run check:docs` trước review.
 
 ### #22: Ghi tài liệu bằng script làm hỏng ký hiệu đặc biệt
-- **Chuyện xảy ra**: khi xử lý review cuối Bài 10 và làm Bài 11, AI sửa tài liệu bằng script Node để thay chuỗi hàng loạt. Ba lỗi cùng họ: (1) ký hiệu gạch chéo ngược + `n` / `r` trong bài học #19 bị ghi thành ký tự xuống dòng thật, dòng bảng tổng hợp bị cắt đôi; (2) regex viết trong chuỗi mất dấu gạch chéo ngược trước `|`, thành biểu thức khớp chuỗi rỗng ở vị trí 0, nên toàn bộ ghi chú bị chèn lên **đầu** file `review-final.md` của RB-102 thay vì vào bảng; (3) tên bước workflow `Run Playwright tests (PR: smoke)` có dấu `:` làm YAML không hợp lệ.
+- **Chuyện xảy ra**:
+   - Khi xử lý review cuối Bài 10 và làm Bài 11, AI sửa tài liệu bằng script Node để thay chuỗi hàng loạt.
+   - Ba lỗi cùng họ: (1) ký hiệu gạch chéo ngược + `n` / `r` trong bài học #19 bị ghi thành ký tự xuống dòng thật, dòng bảng tổng hợp bị cắt đôi
+   - (2) regex viết trong chuỗi mất dấu gạch chéo ngược trước `|`, thành biểu thức khớp chuỗi rỗng ở vị trí 0, nên toàn bộ ghi chú bị chèn lên **đầu** file `review-final.md` của RB-102 thay vì vào bảng
+   - (3) tên bước workflow `Run Playwright tests (PR: smoke)` có dấu `:` làm YAML không hợp lệ.
+
 - **Phát hiện**: (1) qa-reviewer (review cuối Bài 10, A1) bằng cách đếm dấu backtick lẻ; (2) orchestrator đọc lại file sau khi ghi; (3) orchestrator parse workflow bằng thư viện `yaml` trước khi push. `check:docs` không bắt được (1) vì chỉ quét `qa-runs/<feature>`.
 - **Xử lý**: nối lại dòng, gỡ phần chèn và điền bảng bằng công cụ Edit; đổi tên bước; thêm bài học L21 cho qa-reviewer; Bài 11 backlog: mở rộng `check:docs` sang `docs/`, README và kiểm dòng bảng bị cắt.
 - **Bài học**: chữ có ký hiệu thoát (gạch chéo ngược, `|`, `:` trong YAML) ghi bằng công cụ sửa chính xác, và **đọc lại sau khi ghi**. Công cụ "im lặng ghi sai" nguy hiểm hơn công cụ báo lỗi.

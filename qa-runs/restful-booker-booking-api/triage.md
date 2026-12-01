@@ -30,7 +30,11 @@ Theo Playwright: 69 passed (gồm 35 `test.fail()` fail như dự kiến), 0 une
 - **Thống kê của teardown**: 159 booking trong sổ, dọn sót 0 · **962 request** (chưa tính teardown) + 15 request teardown = **977** · **đăng nhập thất bại 0** (RB-102 không gửi đăng nhập sai có chủ ý; ngân sách ngày đã dùng hết ở RB-101 nhưng không bị chạm, không đặt `RB_BAD_LOGIN_RESET`)
 
 ## Bug đã biết: kiểm từng lỗi (L18)
-Đọc **mọi** `error_details` (263 lỗi của 35 TC): mỗi lỗi nằm ở assertion của đúng bug, Received khớp hiện trạng trong `known-issues.md`. Không có `Test timeout`, `TypeError` / `ReferenceError`, lỗi cổng cứng "phần đang đúng phải đạt trước test.fail", `ResetSuspect`, EnvError / 503 hay lỗi ngân sách. Script `run-tests.mjs` cũng không cảnh báo TC nào. Vì cổng cứng không bắn, mọi phần đang đúng (không 5xx khi đã đúng, không lộ lỗi nội bộ, 6 giá trị còn lại đúng, đối chứng) đều đạt trước `test.fail()`.
+
+- Đọc **mọi** `error_details` (263 lỗi của 35 TC): mỗi lỗi nằm ở assertion của đúng bug, Received khớp hiện trạng trong `known-issues.md`.
+- Không có `Test timeout`, `TypeError` / `ReferenceError`, lỗi cổng cứng "phần đang đúng phải đạt trước test.fail", `ResetSuspect`, EnvError / 503 hay lỗi ngân sách.
+- Script `run-tests.mjs` cũng không cảnh báo TC nào.
+- Vì cổng cứng không bắn, mọi phần đang đúng (không 5xx khi đã đúng, không lộ lỗi nội bộ, 6 giá trị còn lại đúng, đối chứng) đều đạt trước `test.fail()`.
 
 | TC | Bug | Lỗi (số) | Expected → Received | Đúng lý do bug? |
 |---|---|---|---|---|
@@ -89,7 +93,13 @@ Không có bug **mới**. 35 TC fail đều là bug đã biết BUG-41 → BUG-5
 962 request trong 69 test + 15 teardown = 977 (ước lượng cũ ~864 với `@full`, +13 %). TC-013 = 34, TC-067 = 54, nên lần chạy mặc định (bỏ `@full`) khoảng 874 + 15 = ~889 (ước lượng cũ ~778, +14 %). Bảng theo describe đã cập nhật trong `test-data.md` mục "Ước lượng số request mỗi lần chạy".
 
 ## Cần quyết ở HITL #3
-1. **BUG-60 (không gửi `Accept` → 418) chưa có oracle được duyệt, mức Medium đề xuất**. AC-8 chỉ nói `Accept` chọn JSON / XML; Q9 (đã trả lời) chỉ chốt `Accept` **không hỗ trợ** → 406, không nói trường hợp **không gửi**. Expected "200 JSON như `Accept: */*`" là đề xuất của tester (`known-issues.md:37`), nay có **Q13** (Open) trong `q-and-a.md`. Bằng chứng: lần chạy này (TC-026: `GET` 418, `POST` 418 + booking #3162 tạo ngầm, tìm theo tên, đã dọn), script-gen 3/3 lần `GET`, 2/2 lần `POST`. **Cần quyết**: có phải bug không, mức độ; có thêm biến thể `PUT` (418 mà vẫn ghi) / `PATCH` (500 mà vẫn ghi) không `Accept` vào TC-026 (hoặc TC mới) ở vòng sau không (+6 request, trên booking của mình, sau khi PO xác nhận). Hai biến thể này mới đo 1 lần, chưa có TC.
+1. **BUG-60 (không gửi `Accept` → 418) chưa có oracle được duyệt, mức Medium đề xuất**.
+   - AC-8 chỉ nói `Accept` chọn JSON / XML; Q9 (đã trả lời) chỉ chốt `Accept` **không hỗ trợ** → 406, không nói trường hợp **không gửi**.
+   - Expected "200 JSON như `Accept: */*`" là đề xuất của tester (`known-issues.md:37`), nay có **Q13** (Open) trong `q-and-a.md`.
+   - Bằng chứng: lần chạy này (TC-026: `GET` 418, `POST` 418 + booking #3162 tạo ngầm, tìm theo tên, đã dọn), script-gen 3/3 lần `GET`, 2/2 lần `POST`.
+   - **Cần quyết**: có phải bug không, mức độ
+   - Có thêm biến thể `PUT` (418 mà vẫn ghi) / `PATCH` (500 mà vẫn ghi) không `Accept` vào TC-026 (hoặc TC mới) ở vòng sau không (+6 request, trên booking của mình, sau khi PO xác nhận).
+   - Hai biến thể này mới đo 1 lần, chưa có TC.
 2. **Tải request vượt mức duyệt ở HITL #2**: mặc định ~889 (suy từ số đo) so với ~778, `@full` 977 so với ~864 (+13 – 14 %). **Cần quyết**: chấp nhận ~889 / 977 hoặc giảm (chạy bản cục bộ qua `RB_BASE_URL`, xem `test-data.md`).
 3. **Tái hiện độc lập bug API**: `npm run repro` chỉ có SauceDemo; bug API tái hiện độc lập bằng gì (script `curl` / Node riêng ghi vào `bugs/<…>/manual/`)? Xem RB-101 triage mục cùng tên.
 
@@ -102,10 +112,19 @@ Không cần: 69/69 TC `automatable`, API không có phần cần mắt người
 - Mục lục `evidence/README.md` đã **dựng lại sau review** bằng `--index-only` (không chạy test): dòng đầu ghi rõ "Mục lục dựng lại … từ evidence có sẵn", thời điểm chạy của từng TC nằm trong README của TC (review-executor E1, N1).
 
 ## Riêng tư
-Quét `run-results/run-20261128-052139.json` và `evidence/`: không có đường dẫn máy (`C:\`, `Users`, `AppData`; JSON chỉ có `<repo>\…`), tên người dùng máy, mật khẩu quản trị, chuỗi hex dạng token. Token / Basic / Bearer đều là `***` hoặc `<token>`; giá trị token còn lại là dữ liệu sai công khai của test (`abc123`, `wrongtoken123`, rỗng). Mọi `firstname` / `lastname` trong phản hồi là booking của chính lần chạy (`QA-RB102-261128052139-eq72…`, hoặc tên rỗng / khoảng trắng / tab do TC-017, TC-053 tự tạo); không ghi tên booking của người khác.
+
+- Quét `run-results/run-20261128-052139.json` và `evidence/`: không có đường dẫn máy (`C:\`, `Users`, `AppData`; JSON chỉ có `<repo>\…`), tên người dùng máy, mật khẩu quản trị, chuỗi hex dạng token.
+- Token / Basic / Bearer đều là `***` hoặc `<token>`; giá trị token còn lại là dữ liệu sai công khai của test (`abc123`, `wrongtoken123`, rỗng).
+- Mọi `firstname` / `lastname` trong phản hồi là booking của chính lần chạy (`QA-RB102-261128052139-eq72…`, hoặc tên rỗng / khoảng trắng / tab do TC-017, TC-053 tự tạo)
+- Không ghi tên booking của người khác.
 
 ## Kết quả HITL #3 (2026-11-28)
-Người duyệt trả lời **"theo đề xuất"**: (1) chuyển BUG-37 → BUG-60 (24 bug) sang bước bug report; (2) BUG-60 là bug, mong đợi như `Accept: */*`, Medium, biến thể `PUT` / `PATCH` chỉ ghi trong bug report (test ở Bài 11); (3) chấp nhận tải ~889 request mặc định / 977 có `@full`; (4) tái hiện độc lập bằng script Node riêng `tests/repro/restful-booker-booking-api.repro.ts` (tên theo feature, `npm run repro -- <feature>`; RB-101 dùng file riêng theo tên feature); BUG-37 → BUG-40 (8 lần đăng nhập sai) tái hiện ở ngày UTC kế tiếp.
+Người duyệt trả lời **"theo đề xuất"**:
+- (1) chuyển BUG-37 → BUG-60 (24 bug) sang bước bug report
+- (2) BUG-60 là bug, mong đợi như `Accept: */*`, Medium, biến thể `PUT` / `PATCH` chỉ ghi trong bug report (test ở Bài 11)
+- (3) chấp nhận tải ~889 request mặc định / 977 có `@full`
+- (4) tái hiện độc lập bằng script Node riêng `tests/repro/restful-booker-booking-api.repro.ts` (tên theo feature, `npm run repro -- <feature>`; RB-101 dùng file riêng theo tên feature)
+- BUG-37 → BUG-40 (8 lần đăng nhập sai) tái hiện ở ngày UTC kế tiếp.
 
 ## Thay đổi sau lần chạy chính thức (review-final C1)
 - **TC-038** (BUG-48): người dùng chốt 2026-11-29 theo Q7 (f) → nhận `400` **hoặc** `200 []` (không bao giờ trả toàn bộ danh sách, không 5xx); trước đó chỉ nhận `400` (review-defects D1). Đã sửa `test-cases.csv` dòng 39, spec (title + oracle), `defects.md` BUG-48.

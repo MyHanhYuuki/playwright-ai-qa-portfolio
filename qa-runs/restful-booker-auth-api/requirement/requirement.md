@@ -14,7 +14,9 @@ Ticket mô phỏng cho `/auth` và `/ping` của Restful Booker (API luyện t�
 
 ## User story
 **Là** hệ thống / nhân viên quản trị gọi Restful Booker API,
+
 **tôi muốn** đổi tài khoản quản trị lấy một token, và kiểm tra nhanh API có đang hoạt động không,
+
 **để** chỉ người có quyền mới sửa, xóa được booking, và biết khi nào API ngừng hoạt động.
 
 ## Acceptance Criteria

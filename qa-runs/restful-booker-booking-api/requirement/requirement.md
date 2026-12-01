@@ -18,7 +18,9 @@ Ticket mô phỏng cho nhóm endpoint `/booking` của Restful Booker (API luy�
 
 ## User story
 **Là** hệ thống đặt phòng gọi Restful Booker API,
+
 **tôi muốn** tạo, xem, tìm, sửa và xóa booking,
+
 **để** quản lý việc đặt phòng của khách.
 
 ## Dữ liệu một booking
