@@ -48,10 +48,23 @@ Phiếu hỏi đáp duy nhất của SD-103: test-design đặt câu hỏi, ngư
 | Q12 (bổ sung) | Tổng quan → Hoàn tất | Finish không tạo được đơn (đăng xuất ở tab khác) mà giỏ bị xóa (O-46) | **Không tạo được đơn thì giỏ phải giữ nguyên** (ghi ở ô trả lời Q12) | BUG-35 biến thể (6), TC-051 biến thể 5 |
 | HITL #2-1 | Thông tin → Tổng quan; Tổng quan → Hoàn tất | Bấm đúp `Continue` / `Finish`: trình xử lý chạy 2 lần, phải bấm Back 2 lần mới về trang trước (O-45). qa-reviewer đề xuất "không phải bug, cải tiến chặn bấm lặp" | **Là bug** (BUG-36, Low, P3): hiệu ứng người dùng thấy được. Expected: nút chỉ xử lý **một lần** dù bấm lặp (chặn bấm lặp): `history.length` tăng đúng 1, một lần Back về trang trước. "Chặn bấm lặp" **không** là cải tiến (IMP-11 bỏ, nội dung chuyển vào BUG-36) | TVP-058, TC-052 (`test.fail()`) |
 
-**Người trả lời**: người duyệt (PO/BA), HITL #1 ngày 2026-11-25. Q11, Q13 người duyệt giao QA chốt, chọn phương án A của qa-reviewer (`reviews/review-test-design.md` mục "Trao đổi HITL #1"). Đã đồng bộ vào `spec-review.md` (Business Rules), `viewpoint.csv`, `known-issues.md`, `improvements.md` và `knowledge-base/q-and-a-archive.md`.
+**Người trả lời**:
+- Người duyệt (PO/BA), HITL #1 ngày 2026-11-25.
+- Q11, Q13 người duyệt giao QA chốt, chọn phương án A của qa-reviewer (`reviews/review-test-design.md` mục "Trao đổi HITL #1").
+- Đã đồng bộ vào `spec-review.md` (Business Rules), `viewpoint.csv`, `known-issues.md`, `improvements.md` và `knowledge-base/q-and-a-archive.md`.
 
 ## Quy tắc chung (không hỏi PO)
-- **Không hỏi lại** điều đã có quy tắc chung trong `knowledge-base/q-and-a-archive.md`; các bug dựa trên quy tắc đó ghi trạng thái `knowledge-base` trong `known-issues.md`: tài khoản đặc biệt phải như `standard_user` (BUG-28 → BUG-33, biến thể BUG-11, BUG-16), giỏ gắn tài khoản (biến thể BUG-07), phiên giả mạo (biến thể BUG-02), Reset App State thấy ngay (biến thể BUG-05), danh sách rỗng vẫn bấm bước tiếp (BUG-24, biến thể BUG-19 qua URL), lỗi console (TVP-044), so bố cục bằng tọa độ, thông báo lỗi lấy nguyên văn trên web, độ dài input coi như không giới hạn, hiệu năng không đánh fail.
+- **Không hỏi lại** điều đã có quy tắc chung trong `knowledge-base/q-and-a-archive.md`; các bug dựa trên quy tắc đó ghi trạng thái `knowledge-base` trong `known-issues.md`:
+  - Tài khoản đặc biệt phải như `standard_user` (BUG-28 → BUG-33, biến thể BUG-11, BUG-16)
+  - Giỏ gắn tài khoản (biến thể BUG-07)
+  - Phiên giả mạo (biến thể BUG-02)
+  - Reset App State thấy ngay (biến thể BUG-05)
+  - Danh sách rỗng vẫn bấm bước tiếp (BUG-24, biến thể BUG-19 qua URL)
+  - Lỗi console (TVP-044)
+  - So bố cục bằng tọa độ
+  - Thông báo lỗi lấy nguyên văn trên web
+  - Độ dài input coi như không giới hạn
+  - Hiệu năng không đánh fail.
 
 ## Lịch sử thay đổi
 - Q7, Q12, Q13 và phần bổ sung của Q3, Q6, Q8, Q9, Q11 thêm sau `reviews/review-test-design.md`.

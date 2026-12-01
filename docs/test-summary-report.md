@@ -18,6 +18,7 @@ Summary of the test results of 5 features (SauceDemo web, Restful Booker API) fr
 | Booking API (RB-102) | Restful Booker | `/booking` create, read, filter, update (`PUT` / `PATCH`), delete; stored data read back | [run-20261128-052139](../qa-runs/restful-booker-booking-api/run-results/run-20261128-052139.json) |
 
 **Out of scope**: performance and in-depth security testing, mobile devices, Firefox / WebKit (observations only, no pass / fail).
+
 **Planned, not done**: The Internet (herokuapp).
 
 ## 2. Environment

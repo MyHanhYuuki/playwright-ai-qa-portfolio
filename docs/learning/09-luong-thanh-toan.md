@@ -61,10 +61,18 @@ Quy tắc chung cho **mọi thao tác tạo dữ liệu**: thử 2 tab, Back r�
 ### 4. File biên nhận PDF: tự động phần chữ, làm tay phần nhìn
 - **Tự động** (TC-034): tải file, đọc chữ trong luồng nội dung, so **đúng danh sách** dòng sản phẩm (không chỉ "có xuất hiện theo thứ tự": dòng thừa / trùng vẫn lọt), đúng 1 file (chờ thêm 5 giây xem có file thứ 2 không).
 - **Làm tay** (TC-035, lý do M2 + M3): mở file bằng trình đọc PDF (pdf.js), chụp trang, đánh giá bố cục, chữ đọc được. Ghi rõ **ai đánh giá** và lưu kết quả vào `run-results/manual-*.json`; RTM gộp kết quả tự động + tay, lấy kết quả **xấu hơn**.
-- **Múi giờ**: lúc làm tay TC-035, so ảnh biên nhận với tên file thì thấy lệch 7 giờ. Thử thêm bằng `timezoneId` ở 3 múi giờ (reviewer thử thêm 1): `Order Date` theo giờ máy, còn **tên file luôn theo UTC** (O-47). Chưa có quy định nào → hỏi PO (Q14), PO chốt là **cải tiến**, không phải bug. Sau đó TC-034 mới được thêm bước chạy ở `Asia/Ho_Chi_Minh` để kiểm `Order Date` đúng giờ địa phương (CI chạy UTC nên giờ địa phương và UTC trùng nhau, không phân biệt được); giờ trong tên file chỉ ghi lại, không kiểm.
+- **Múi giờ**:
+   - Lúc làm tay TC-035, so ảnh biên nhận với tên file thì thấy lệch 7 giờ.
+   - Thử thêm bằng `timezoneId` ở 3 múi giờ (reviewer thử thêm 1): `Order Date` theo giờ máy, còn **tên file luôn theo UTC** (O-47).
+   - Chưa có quy định nào → hỏi PO (Q14), PO chốt là **cải tiến**, không phải bug.
+   - Sau đó TC-034 mới được thêm bước chạy ở `Asia/Ho_Chi_Minh` để kiểm `Order Date` đúng giờ địa phương (CI chạy UTC nên giờ địa phương và UTC trùng nhau, không phân biệt được); giờ trong tên file chỉ ghi lại, không kiểm.
 
 ### 5. Test đi qua trang của tính năng khác
-TC-048 (`error_user` dương tính) đặt oracle "0 lỗi JavaScript suốt test", nhưng bước 5 bấm tên sản phẩm → sang **trang chi tiết** (SD-102), trang này dính sẵn **BUG-21**. Test đỏ không phải vì thanh toán sai. Cách làm đúng (bài học L16): liệt kê bug đã biết của trang kia **theo từng tài khoản**; oracle chỉ tính lỗi trên trang của tính năng đang test, lỗi ở trang kia ghi tham khảo. Không dùng `test.fail()` cho cả test: sẽ che ~25 điểm kiểm dương tính.
+
+- TC-048 (`error_user` dương tính) đặt oracle "0 lỗi JavaScript suốt test", nhưng bước 5 bấm tên sản phẩm → sang **trang chi tiết** (SD-102), trang này dính sẵn **BUG-21**.
+- Test đỏ không phải vì thanh toán sai.
+- Cách làm đúng (bài học L16): liệt kê bug đã biết của trang kia **theo từng tài khoản**; oracle chỉ tính lỗi trên trang của tính năng đang test, lỗi ở trang kia ghi tham khảo.
+- Không dùng `test.fail()` cho cả test: sẽ che ~25 điểm kiểm dương tính.
 
 ### 6. Ngân sách thời gian CI
 53 test mới, CI chạy 1 worker: cộng dồn ~12 phút, cộng bộ cũ ~19 phút, **sát giới hạn 20 phút**. Hai lựa chọn: thêm worker (nhanh nhưng dễ chập chờn trên máy CI yếu) hoặc nâng giới hạn (chậm nhưng chắc). Người duyệt chọn nâng lên 30 phút, giữ 1 worker. Cần nhanh hơn thì chia job (sharding), mỗi job vẫn 1 worker.

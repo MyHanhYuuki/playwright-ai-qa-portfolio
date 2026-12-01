@@ -42,7 +42,9 @@ Người dùng dễ tưởng ô mình đã nhập đúng là bị sai.
 
 **Evidence**: [test tự động, cả 2 chiều: 4 ảnh + video](<evidence/bugs/[id_bug_1]_BUG-01/TC-028/README.md>) · [tái hiện bằng tay, cả 2 chiều](<evidence/bugs/[id_bug_1]_BUG-01/manual/README.md>)
 
-**Test tự động**: TC-028 kiểm tra **cả 2 chiều** (dùng `expect.soft` để chiều 1 fail vẫn chạy tiếp chiều 2), đánh dấu `test.fail()`. Chỉ khi **cả 2 chiều** được sửa, test mới báo để bỏ `test.fail()`.
+**Test tự động**:
+- TC-028 kiểm tra **cả 2 chiều** (dùng `expect.soft` để chiều 1 fail vẫn chạy tiếp chiều 2), đánh dấu `test.fail()`.
+- Chỉ khi **cả 2 chiều** được sửa, test mới báo để bỏ `test.fail()`.
 
 ---
 
@@ -65,9 +67,14 @@ Người dùng dễ tưởng ô mình đã nhập đúng là bị sai.
 
 **Kết quả mong đợi** (AC-6, Q12): bị đưa về trang đăng nhập `/`, hiện thông báo `Epic sadface: You can only access '/inventory.html' when you are logged in.`
 
-**Kết quả thực tế**: vào thẳng trang **Products** (thấy 6 sản phẩm) mà không cần nhập mật khẩu. Đã thử thêm, đều vào được: `/cart.html`, `/inventory-item.html?id=4`, `/checkout-step-one.html`, `/checkout-step-two.html`, `/checkout-complete.html`. Tức là **mọi trang bên trong** đều bị ảnh hưởng.
+**Kết quả thực tế**:
+- Vào thẳng trang **Products** (thấy 6 sản phẩm) mà không cần nhập mật khẩu.
+- Đã thử thêm, đều vào được: `/cart.html`, `/inventory-item.html?id=4`, `/checkout-step-one.html`, `/checkout-step-two.html`, `/checkout-complete.html`.
+- Tức là **mọi trang bên trong** đều bị ảnh hưởng.
 
-**Nguyên nhân dự đoán**: web chỉ kiểm tra cookie `session-username` ở trình duyệt, không có phiên phía server để đối chiếu. Cookie có `httpOnly: false` nên JavaScript tự ghi được.
+**Nguyên nhân dự đoán**:
+- Web chỉ kiểm tra cookie `session-username` ở trình duyệt, không có phiên phía server để đối chiếu.
+- Cookie có `httpOnly: false` nên JavaScript tự ghi được.
 
 **Evidence**: [test tự động: ảnh từng bước + video](<evidence/bugs/[id_bug_2]_BUG-02/TC-033/README.md>) · [tái hiện bằng tay trên 4 trang](<evidence/bugs/[id_bug_2]_BUG-02/manual/README.md>)
 

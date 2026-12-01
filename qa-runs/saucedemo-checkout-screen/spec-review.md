@@ -41,16 +41,37 @@ Tên màn hình dùng trong mọi tài liệu của feature:
 - BR-7: Tổng quan (và PDF) liệt kê sản phẩm **theo thứ tự của giỏ = thứ tự thêm vào** (món bỏ rồi thêm lại xếp theo lần thêm sau cùng), như trang giỏ SD-102 Q12 (Q13).
 - BR-8: Phần thanh toán / giao hàng ở Tổng quan là **2 dòng chữ cố định**: `Payment Information:` `SauceCard #31337`, `Shipping Information:` `Free Pony Express Delivery!`, nhãn `Price Total`. Không hiện tên / zip đã nhập **không phải bug** (Q1, IMP-01).
 - BR-9: Đã đăng nhập cũng **không được mở thẳng URL để bỏ qua bước**: mở `/checkout-step-two.html` khi chưa nhập thông tin phải đưa về Thông tin (Q3 a, BUG-26); mở `/checkout-complete.html` khi chưa Finish **không** được hiện thông báo đặt hàng thành công (Q3 b, BUG-27).
-- BR-10: Finish tạo đơn từ **giỏ hiện tại**, không từ trang Tổng quan đang hiện; giỏ đã trống thì không tạo đơn. **Không tạo được đơn (bị chặn, lỗi) thì giỏ phải giữ nguyên** (bổ sung Q12, người duyệt đồng ý ở HITL #2 ngày 2026-11-25; hiện trạng là BUG-35 biến thể (6), O-46) (Q12: BUG-35 giữ số riêng; đơn rỗng là BUG-24). Finish thành công thì giỏ trống: không còn số trên biểu tượng giỏ, Back Home về danh sách với 6 nút "Add to cart" (AC-5, AC-6).
+- BR-10:
+  - Finish tạo đơn từ **giỏ hiện tại**, không từ trang Tổng quan đang hiện; giỏ đã trống thì không tạo đơn.
+  - **Không tạo được đơn (bị chặn, lỗi) thì giỏ phải giữ nguyên** (bổ sung Q12, người duyệt đồng ý ở HITL #2 ngày 2026-11-25; hiện trạng là BUG-35 biến thể (6), O-46) (Q12: BUG-35 giữ số riêng; đơn rỗng là BUG-24).
+  - Finish thành công thì giỏ trống: không còn số trên biểu tượng giỏ, Back Home về danh sách với 6 nút "Add to cart" (AC-5, AC-6).
 - BR-11: Nút `Generate PDF order` **trong phạm vi ở mức cơ bản**: tải được file, nội dung khớp đơn vừa đặt (tên + zip, sản phẩm theo thứ tự giỏ, giá, Item total / Tax / Total đã làm tròn). Mất nút sau khi tải lại trang, cột `DESCRIPTION` in tên sản phẩm, chữ ngoài Latin-1 (tiếng Việt) sai: **cải tiến** (IMP-05, IMP-10), chưa tính là bug (Q6).
 - BR-12: Chưa đăng nhập không vào được 3 trang thanh toán (AC-7); thông báo `Epic sadface: You can only access '<path>' when you are logged in.` đúng đường dẫn.
-- BR-13 (knowledge-base): tài khoản đặc biệt phải hoạt động như `standard_user`; giỏ phải gắn với tài khoản; phiên giả mạo phải bị chặn; Reset App State phải thấy kết quả ngay; danh sách rỗng mà vẫn bấm được bước tiếp theo là bug (thường Low); lỗi chỉ thấy ở console / mạng là bug nếu khác `standard_user`; bố cục so tọa độ với `standard_user`, không so ảnh pixel; hiệu năng không đánh fail khi không có AC (Q11: `performance_glitch_user` chậm ~5,1 giây khi về danh sách là **biến thể BUG-03, chỉ ghi nhận**).
+- BR-13 (knowledge-base):
+  - Tài khoản đặc biệt phải hoạt động như `standard_user`
+  - Giỏ phải gắn với tài khoản
+  - Phiên giả mạo phải bị chặn
+  - Reset App State phải thấy kết quả ngay
+  - Danh sách rỗng mà vẫn bấm được bước tiếp theo là bug (thường Low)
+  - Lỗi chỉ thấy ở console / mạng là bug nếu khác `standard_user`
+  - Bố cục so tọa độ với `standard_user`, không so ảnh pixel
+  - Hiệu năng không đánh fail khi không có AC (Q11: `performance_glitch_user` chậm ~5,1 giây khi về danh sách là **biến thể BUG-03, chỉ ghi nhận**).
 - BR-14 (người dùng quyết định ở HITL #2, 2026-11-25): nút `Continue` / `Finish` chỉ xử lý **một lần** dù bấm lặp (chặn bấm lặp): `history.length` tăng đúng 1, một lần Back về trang trước; bấm lặp gây hiệu ứng người dùng thấy được là **bug**, không phải cải tiến (hiện trạng là BUG-36, Low).
 
-**Hành vi hiện tại lúc phân tích** (nay đã chốt ở HITL #1, xem BR ở trên): thuế 8 % làm tròn cent (Q2 → BR-2); thứ tự thêm vào giỏ (Q13 → BR-7); 2 dòng Payment / Shipping cố định (Q1 → BR-8); thông tin đã nhập không lưu ở `localStorage`, `sessionStorage` hay cookie, chỉ có trong PDF (O-11, O-27; Q10 → BR-6, Q6 → BR-11).
+**Hành vi hiện tại lúc phân tích** (nay đã chốt ở HITL #1, xem BR ở trên):
+- Thuế 8 % làm tròn cent (Q2 → BR-2)
+- Thứ tự thêm vào giỏ (Q13 → BR-7)
+- 2 dòng Payment / Shipping cố định (Q1 → BR-8)
+- Thông tin đã nhập không lưu ở `localStorage`, `sessionStorage` hay cookie, chỉ có trong PDF (O-11, O-27; Q10 → BR-6, Q6 → BR-11).
 
 ## Quan sát thực tế (khám phá web ngày 2026-11-25, Chromium, viewport 1280×720, mỗi tình huống một phiên trình duyệt sạch)
-Cột **Màn hình**: Thông tin / Tổng quan / Hoàn tất (xem bảng tên màn hình ở trên). `A → B` = thao tác ở A dẫn tới B. Cả 3 = mọi màn hình thanh toán. Quan sát lạ đã chạy lại **2 lần**, kết quả giống nhau (ghi "2/2"). O-40 → O-43 và phần bổ sung ghi "review Ax" được thêm sau `reviews/review-test-design.md` (reviewer kiểm 2/2, test-design kiểm lại ở O-43). O-44, O-45 do test-impl thêm khi viết test case (2/2); O-45 bổ sung, O-46 thêm sau `reviews/review-test-impl.md` (A2, A3).
+Cột **Màn hình**:
+- Thông tin / Tổng quan / Hoàn tất (xem bảng tên màn hình ở trên).
+- `A → B` = thao tác ở A dẫn tới B.
+- Cả 3 = mọi màn hình thanh toán.
+- Quan sát lạ đã chạy lại **2 lần**, kết quả giống nhau (ghi "2/2").
+- O-40 → O-43 và phần bổ sung ghi "review Ax" được thêm sau `reviews/review-test-design.md` (reviewer kiểm 2/2, test-design kiểm lại ở O-43).
+- O-44, O-45 do test-impl thêm khi viết test case (2/2); O-45 bổ sung, O-46 thêm sau `reviews/review-test-impl.md` (A2, A3).
 
 Quy ước cột `axis` của `viewpoint.csv`: **tài khoản đặc biệt được coi là một phân vùng dữ liệu** (`data`), như SD-102 (TVP-020 → TVP-024); viewpoint về thời gian chạy là `non-functional`.
 
@@ -104,10 +125,16 @@ Quy ước cột `axis` của `viewpoint.csv`: **tài khoản đặc biệt đư
 | O-46 | Tổng quan → Hoàn tất | (review-test-impl A3, 2/2) Cùng phiên: tab 1 ở Tổng quan giỏ `[4,2]`; tab 2 **Logout** (cookie mất, `cart-contents` vẫn `[4,2]` do BUG-07); bấm Finish ở tab 1 | Bị chặn đúng về `/` với `Epic sadface: You can only access '/checkout-complete.html' when you are logged in.` (AC-7 ✅), **nhưng `cart-contents` bị xóa** (`[4,2]` → null): giỏ mất mà không có đơn nào | 🔴 Biến thể (6) của BUG-35, xác nhận ở HITL #2 (2026-11-25) cùng quy tắc mới "không tạo được đơn thì giỏ phải giữ nguyên" (BR-10). Đối chứng (qa-reviewer 2/2): bấm Cancel thay vì Finish thì giỏ còn → giỏ mất do Finish. Tab 2 đăng nhập `visual_user` rồi Finish ở tab 1 = BUG-07, không cấp số. Chiều "phiên đổi" của bài học L14 |
 | O-47 | Hoàn tất (PDF) | (executor 2026-11-26, review-executor A1: 4 múi giờ) Đặt đơn, bấm `Generate PDF order` với `timezoneId` Asia/Ho_Chi_Minh, UTC, America/New_York (+ 1 múi giờ reviewer thử) | **Giờ trong tên file luôn là UTC** (`swag-labs-order-2026-11-26_07-16-10.pdf` khi máy ở UTC+7 là 14:16), còn `Order Date` trong biên nhận **đúng giờ máy** người dùng (`2:23 PM` / `7:23 AM` / `2:23 AM` / `9:23 PM`). Dữ liệu đơn đúng; chỉ tên file lệch giờ, không có hậu tố `Z` để biết là UTC. Trường hợp "file mang ngày hôm sau" (đặt tối ở UTC−5) là suy ra, chưa quan sát | 💡 Cải tiến IMP-12 (Q14, HITL #3 2026-11-26: không phải bug) |
 
-> **Lưu ý từ lần khám phá:** (1) trang Tổng quan **cũng có** `data-test="cart-list"` và `inventory-item` như trang giỏ: mốc chờ phải là phần tử riêng (`finish` cho Tổng quan, `checkout` cho giỏ, `firstName` cho Thông tin, `complete-header` cho Hoàn tất); một lần script đọc nhầm Tổng quan là giỏ vì chờ `cart-list` (bài học L3). (2) Bấm Finish rồi kiểm tra ngay có thể còn thấy nút `finish` của trang cũ: chờ `complete-header`. (3) Ảnh ở Hoàn tất tải chậm hơn trang (lúc đầu cao 0 px): chờ ảnh tải xong trước khi so bố cục. (4) Kích thước ô nhập lệch 2 px giữa các lần chạy do font tải muộn: chờ `document.fonts` xong rồi mới so.
+> **Lưu ý từ lần khám phá:** (1) trang Tổng quan **cũng có** `data-test="cart-list"` và `inventory-item` như trang giỏ: mốc chờ phải là phần tử riêng (`finish` cho Tổng quan, `checkout` cho giỏ, `firstName` cho Thông tin, `complete-header` cho Hoàn tất); một lần script đọc nhầm Tổng quan là giỏ vì chờ `cart-list` (bài học L3).
+> - (2) Bấm Finish rồi kiểm tra ngay có thể còn thấy nút `finish` của trang cũ: chờ `complete-header`.
+> - (3) Ảnh ở Hoàn tất tải chậm hơn trang (lúc đầu cao 0 px): chờ ảnh tải xong trước khi so bố cục.
+> - (4) Kích thước ô nhập lệch 2 px giữa các lần chạy do font tải muộn: chờ `document.fonts` xong rồi mới so.
 
 ## Ma trận tài khoản × trang × thao tác
-✅ đúng như `standard_user` · ❌ lỗi · ⚠️ chạy được nhưng có lỗi kèm · – không áp dụng / không tới được. **Bảng 1** là thao tác chính theo AC; **bảng 2** là các thao tác có lỗi chung (BUG-22 → BUG-27, BUG-34, BUG-35, biến thể BUG-02 / BUG-05 / BUG-19) đã thử với **từng** tài khoản (O-43). `problem_user` không qua được Thông tin, nên các cột sau đó kiểm bằng cách mở thẳng `/checkout-step-two.html`. **test-impl tách TC theo từng tài khoản, mỗi TC một bug.**
+
+- ✅ đúng như `standard_user` · ❌ lỗi · ⚠️ chạy được nhưng có lỗi kèm · – không áp dụng / không tới được.
+- **Bảng 1** là thao tác chính theo AC; **bảng 2** là các thao tác có lỗi chung (BUG-22 → BUG-27, BUG-34, BUG-35, biến thể BUG-02 / BUG-05 / BUG-19) đã thử với **từng** tài khoản (O-43).
+- `problem_user` không qua được Thông tin, nên các cột sau đó kiểm bằng cách mở thẳng `/checkout-step-two.html`. **test-impl tách TC theo từng tài khoản, mỗi TC một bug.**
 
 **Bảng 1: thao tác chính**
 
@@ -131,7 +158,11 @@ Quy ước cột `axis` của `viewpoint.csv`: **tài khoản đặc biệt đư
 | `performance_glitch_user` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `locked_out_user` | – | – | – | – | – | – | – | – | – | – | – | – (cookie bị chặn) | – | – | – |
 
-> Bổ sung khi viết test case và sau review-test-impl (O-44, O-45, O-46): Finish khi giỏ đổi ở tab khác (thêm / bỏ sản phẩm), bấm đúp Continue / Finish, đăng xuất ở tab khác rồi Finish **mới thử với `standard_user`**. Tài khoản đặc biệt dùng cùng mã Finish nên dự kiến giống (BUG-35 đã thấy ở cả 4 tài khoản đặt hàng được, O-43); `error_user` không Finish được (BUG-33). HITL #2 (quyết định 7): chấp nhận các ô "lỗi chung" chỉ test bằng `standard_user`; bug report ghi "5 tài khoản" dẫn nguồn O-43 (phân tích), không trích như kết quả chạy; khi bug được sửa, **confirmation test** chạy lại thao tác đó với cả 5 tài khoản (một lần, không vào bộ hồi quy).
+> Bổ sung khi viết test case và sau review-test-impl (O-44, O-45, O-46): Finish khi giỏ đổi ở tab khác (thêm / bỏ sản phẩm), bấm đúp Continue / Finish, đăng xuất ở tab khác rồi Finish **mới thử với `standard_user`**.
+> - Tài khoản đặc biệt dùng cùng mã Finish nên dự kiến giống (BUG-35 đã thấy ở cả 4 tài khoản đặt hàng được, O-43); `error_user` không Finish được (BUG-33).
+> - HITL #2 (quyết định 7): chấp nhận các ô "lỗi chung" chỉ test bằng `standard_user`
+> - Bug report ghi "5 tài khoản" dẫn nguồn O-43 (phân tích), không trích như kết quả chạy
+> - Khi bug được sửa, **confirmation test** chạy lại thao tác đó với cả 5 tài khoản (một lần, không vào bộ hồi quy).
 
 ## Dependencies
 - SD-101 Đăng nhập (fixture đã đăng nhập; cookie `session-username`; BUG-02, BUG-03).
@@ -141,8 +172,40 @@ Quy ước cột `axis` của `viewpoint.csv`: **tài khoản đặc biệt đư
 - Tải file (download) của trình duyệt cho nút `Generate PDF order`.
 
 ## Phạm vi test
-- **Trong phạm vi**: AC-1 → AC-7 với `standard_user`; ma trận 5 tài khoản đăng nhập được (quy tắc knowledge-base); kiểm tra ô trống, khoảng trắng, chuỗi dài, ký tự đặc biệt, phím Enter; số tiền nhiều giỏ; mở thẳng URL từng bước (đã / chưa đăng nhập, phiên giả mạo); Back / Forward / tải lại; Reset App State, Logout ở cả 3 trang; giỏ của tài khoản khác bị đặt hàng, cả 2 chiều (BUG-07); đặt hàng chỉ một lần (2 tab, sau Reset, Back: Q12); đơn thứ 2; định dạng tiền với giỏ có lỗi số thực; giỏ trống vào bằng URL (biến thể BUG-19); lỗi console / mạng; bố cục `visual_user`; nút `Generate PDF order` mức cơ bản (Q6: tải được, nội dung khớp đơn); 3 ô trống lại sau Cancel / Back / tải lại (Q10, kiểm dương tính); Finish khi giỏ đổi ở tab khác (O-44); bấm 2 lần (O-45); đăng xuất ở tab khác rồi Finish (O-46).
-- **Ngoài phạm vi** (ghi trong `viewpoint.csv` với `scope=out`, hoặc trong mô tả viewpoint liên quan: TVP-013 cho giữ giá trị đã nhập, TVP-033 cho cột `DESCRIPTION` và mất nút PDF sau tải lại): thanh toán thật, cổng thanh toán, email (ticket); thêm / bỏ sản phẩm ở danh sách, chi tiết, giỏ và giỏ trống bấm Checkout (SD-102, BUG-19 TC-030); đăng nhập / đăng xuất (SD-101); `locked_out_user`; BVA độ dài khi chưa có giới hạn (knowledge-base) và định dạng (Q8); hiệu năng (Q11); giữ giá trị đã nhập (Q10: không giữ là đúng, TVP-013 chỉ kiểm 3 ô trống); hiển thị địa chỉ giao hàng ở Tổng quan (Q1, IMP-01); Unicode, bố cục cột `DESCRIPTION`, mất nút sau tải lại của PDF (Q6, IMP-05, IMP-10); accessibility; About, Dynamic Catalog; hết hạn phiên.
+- **Trong phạm vi**:
+   - AC-1 → AC-7 với `standard_user`
+   - Ma trận 5 tài khoản đăng nhập được (quy tắc knowledge-base)
+   - Kiểm tra ô trống, khoảng trắng, chuỗi dài, ký tự đặc biệt, phím Enter
+   - Số tiền nhiều giỏ
+   - Mở thẳng URL từng bước (đã / chưa đăng nhập, phiên giả mạo)
+   - Back / Forward / tải lại
+   - Reset App State, Logout ở cả 3 trang
+   - Giỏ của tài khoản khác bị đặt hàng, cả 2 chiều (BUG-07)
+   - Đặt hàng chỉ một lần (2 tab, sau Reset, Back: Q12)
+   - Đơn thứ 2
+   - Định dạng tiền với giỏ có lỗi số thực
+   - Giỏ trống vào bằng URL (biến thể BUG-19)
+   - Lỗi console / mạng
+   - Bố cục `visual_user`
+   - Nút `Generate PDF order` mức cơ bản (Q6: tải được, nội dung khớp đơn)
+   - 3 ô trống lại sau Cancel / Back / tải lại (Q10, kiểm dương tính)
+   - Finish khi giỏ đổi ở tab khác (O-44)
+   - Bấm 2 lần (O-45)
+   - Đăng xuất ở tab khác rồi Finish (O-46).
+
+- **Ngoài phạm vi** (ghi trong `viewpoint.csv` với `scope=out`, hoặc trong mô tả viewpoint liên quan: TVP-013 cho giữ giá trị đã nhập, TVP-033 cho cột `DESCRIPTION` và mất nút PDF sau tải lại):
+   - Thanh toán thật, cổng thanh toán, email (ticket)
+   - Thêm / bỏ sản phẩm ở danh sách, chi tiết, giỏ và giỏ trống bấm Checkout (SD-102, BUG-19 TC-030)
+   - Đăng nhập / đăng xuất (SD-101)
+   - `locked_out_user`
+   - BVA độ dài khi chưa có giới hạn (knowledge-base) và định dạng (Q8)
+   - Hiệu năng (Q11)
+   - Giữ giá trị đã nhập (Q10: không giữ là đúng, TVP-013 chỉ kiểm 3 ô trống)
+   - Hiển thị địa chỉ giao hàng ở Tổng quan (Q1, IMP-01)
+   - Unicode, bố cục cột `DESCRIPTION`, mất nút sau tải lại của PDF (Q6, IMP-05, IMP-10)
+   - Accessibility
+   - About, Dynamic Catalog
+   - Hết hạn phiên.
 
 ## Review checklist
 | Mục | Kết quả | Ghi chú |

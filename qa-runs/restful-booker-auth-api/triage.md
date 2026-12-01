@@ -70,13 +70,28 @@ Không có bug **mới**. 13 TC fail đều là bug đã biết BUG-37 → BUG-4
 Không cần: 30/30 TC `automatable`, API không có phần cần mắt người / ngoài phạm vi Playwright (M1–M7 không xảy ra), không có kết quả đáng ngờ (M6).
 
 ## Evidence
-- `test:run` của feature `-api` tự ghi evidence: 43 README (30 `all-cases/TC-001…030` + 13 `bugs/…/TC-xxx`), đều ghi lúc 2026-11-28T05:14:07Z → 05:15:17Z (thuộc lần chạy này; mục lục dựng lại sau review, xem dưới). README của TC ghi "Thời điểm" (UTC), không ghi `run_id`; TC có booking ghi thêm tên lần chạy dữ liệu `QA-RB101-20261128-051406`. Đã kiểm cả 43 README: "Thời điểm" đều trong 05:14:07Z → 05:15:16Z.
+- `test:run` của feature `-api` tự ghi evidence: 43 README (30 `all-cases/TC-001…030` + 13 `bugs/…/TC-xxx`), đều ghi lúc 2026-11-28T05:14:07Z → 05:15:17Z (thuộc lần chạy này; mục lục dựng lại sau review, xem dưới).
+  - README của TC ghi "Thời điểm" (UTC), không ghi `run_id`; TC có booking ghi thêm tên lần chạy dữ liệu `QA-RB101-20261128-051406`.
+  - Đã kiểm cả 43 README: "Thời điểm" đều trong 05:14:07Z → 05:15:16Z.
 - Không còn file evidence nào cũ hơn lần chạy; không còn dấu vết dữ liệu stub (`stubuser`, `127.0.0.1`, `2026-11-27`). Evidence TC-004 giả từ lần chạy stub đã được thay bằng dữ liệu thật.
-- `run-results/run-20261127-143546.json`: lần chạy **cũ** (2026-11-27), trên code **trước** review script-gen lượt 2–3, **không phải** lần chạy chính thức. Evidence của nó đã bị lần chạy stub ghi đè rồi được tạo lại toàn bộ bởi lần chạy này. Giữ trong repo làm lịch sử (người dùng chốt 2026-11-28, theo qa-reviewer: các feature SauceDemo cũng giữ lần chạy đã bị thay thế; `reviews/review-script-gen.md` dẫn file này làm bằng chứng). **Lần chạy chính thức: `run-20261128-051405`** (RTM tự lấy lần chạy mới nhất, `scripts/build-rtm.mjs:29`).
+- `run-results/run-20261127-143546.json`: lần chạy **cũ** (2026-11-27), trên code **trước** review script-gen lượt 2–3, **không phải** lần chạy chính thức.
+  - Evidence của nó đã bị lần chạy stub ghi đè rồi được tạo lại toàn bộ bởi lần chạy này.
+  - Giữ trong repo làm lịch sử (người dùng chốt 2026-11-28, theo qa-reviewer: các feature SauceDemo cũng giữ lần chạy đã bị thay thế; `reviews/review-script-gen.md` dẫn file này làm bằng chứng).
+  - **Lần chạy chính thức: `run-20261128-051405`** (RTM tự lấy lần chạy mới nhất, `scripts/build-rtm.mjs:29`).
 - Mục lục `evidence/README.md` đã **dựng lại sau review** bằng `--index-only` (không chạy test): dòng đầu ghi rõ "Mục lục dựng lại … từ evidence có sẵn", thời điểm chạy của từng TC nằm trong README của TC (review-executor E1, N1).
 
 ## Riêng tư
-Quét `run-results/run-20261128-051405.json` và `evidence/`: không có đường dẫn máy (`C:\`, `Users`, `AppData`), tên người dùng máy, mật khẩu quản trị, chuỗi `Basic` / `Bearer`, chuỗi hex dạng token. Token / cookie đều là `***`, `***(15 ký tự)` hoặc `abc123` (giá trị công khai của tài liệu, TC-022). TC-016 chỉ hiện `username=…&password=…`. TC-030 chỉ gửi tài khoản **sai** qua HTTP. Mật khẩu xuất hiện chỉ là dữ liệu sai của test (`qa-rb101-wrong-pass`).
+
+- Quét `run-results/run-20261128-051405.json` và `evidence/`: không có đường dẫn máy (`C:\`, `Users`, `AppData`), tên người dùng máy, mật khẩu quản trị, chuỗi `Basic` / `Bearer`, chuỗi hex dạng token.
+- Token / cookie đều là `***`, `***(15 ký tự)` hoặc `abc123` (giá trị công khai của tài liệu, TC-022).
+- TC-016 chỉ hiện `username=…&password=…`.
+- TC-030 chỉ gửi tài khoản **sai** qua HTTP.
+- Mật khẩu xuất hiện chỉ là dữ liệu sai của test (`qa-rb101-wrong-pass`).
 
 ## Kết quả HITL #3 (2026-11-28)
-Người duyệt trả lời **"theo đề xuất"**: (1) chuyển BUG-37 → BUG-60 (24 bug) sang bước bug report; (2) BUG-60 là bug, mong đợi như `Accept: */*`, Medium, biến thể `PUT` / `PATCH` chỉ ghi trong bug report (test ở Bài 11); (3) chấp nhận tải ~889 request mặc định / 977 có `@full`; (4) tái hiện độc lập bằng script Node riêng `tests/repro/restful-booker-auth-api.repro.ts` (mỗi feature một file theo tên feature; RB-102: `restful-booker-booking-api.repro.ts`); BUG-37 → BUG-40 (8 lần đăng nhập sai) tái hiện ở ngày UTC kế tiếp.
+Người duyệt trả lời **"theo đề xuất"**:
+- (1) chuyển BUG-37 → BUG-60 (24 bug) sang bước bug report
+- (2) BUG-60 là bug, mong đợi như `Accept: */*`, Medium, biến thể `PUT` / `PATCH` chỉ ghi trong bug report (test ở Bài 11)
+- (3) chấp nhận tải ~889 request mặc định / 977 có `@full`
+- (4) tái hiện độc lập bằng script Node riêng `tests/repro/restful-booker-auth-api.repro.ts` (mỗi feature một file theo tên feature; RB-102: `restful-booker-booking-api.repro.ts`)
+- BUG-37 → BUG-40 (8 lần đăng nhập sai) tái hiện ở ngày UTC kế tiếp.

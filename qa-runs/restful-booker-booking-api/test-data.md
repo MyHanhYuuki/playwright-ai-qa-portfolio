@@ -9,8 +9,16 @@ Danh mục dữ liệu test của RB-102: mỗi mã TD-xx mô tả dữ liệu, 
 - **Liên quan**: [`test-cases.csv`](test-cases.csv) · [`known-issues.md`](known-issues.md)
 
 ## Quy ước
-- **Mật khẩu quản trị không ghi trong test case, tài liệu hay code.** Đọc từ biến môi trường **`RB_ADMIN_USERNAME`** và **`RB_ADMIN_PASSWORD`** (HITL #2 chốt, **cùng tên với RB-101**; base URL: `RB_BASE_URL`). Ghi 3 tên (không có giá trị) vào `.env.example`. Mặc định của cả hai là **giá trị công khai trong tài liệu API** (`requirement/apidoc.txt`), đặt trong `tests/data/` giống `SAUCE_PASSWORD` của SauceDemo. Chuỗi `Authorization: Basic …` **ghép lúc chạy** từ hai biến này, không ghi sẵn ở đâu. Không ghi token thật vào log, annotation, evidence (chỉ ghi độ dài).
-- **Ký hiệu**: `<RUN>` = mã lần chạy (TD-02); `X`, `Y`, `A`… = id booking do **chính test** tạo; `<token>` = token lấy bằng `POST /auth` (TD-05). "7 giá trị" = `firstname`, `lastname`, `totalprice`, `depositpaid`, `bookingdates.checkin`, `bookingdates.checkout`, `additionalneeds` (spec-review). Expected trong `test-cases.csv` theo **quyết định HITL #1** (400 / 404 / 406 / 415 / 403, `DELETE` 201, lưu nguyên văn…), **không** theo hiện trạng; cột "hiện tại" trong các bảng dưới chỉ để đối chiếu khi đọc lỗi.
+- **Mật khẩu quản trị không ghi trong test case, tài liệu hay code.** Đọc từ biến môi trường **`RB_ADMIN_USERNAME`** và **`RB_ADMIN_PASSWORD`** (HITL #2 chốt, **cùng tên với RB-101**; base URL: `RB_BASE_URL`).
+  - Ghi 3 tên (không có giá trị) vào `.env.example`.
+  - Mặc định của cả hai là **giá trị công khai trong tài liệu API** (`requirement/apidoc.txt`), đặt trong `tests/data/` giống `SAUCE_PASSWORD` của SauceDemo.
+  - Chuỗi `Authorization: Basic …` **ghép lúc chạy** từ hai biến này, không ghi sẵn ở đâu.
+  - Không ghi token thật vào log, annotation, evidence (chỉ ghi độ dài).
+- **Ký hiệu**:
+   - `<RUN>` = mã lần chạy (TD-02)
+   - `X`, `Y`, `A`… = id booking do **chính test** tạo
+   - `<token>` = token lấy bằng `POST /auth` (TD-05). "7 giá trị" = `firstname`, `lastname`, `totalprice`, `depositpaid`, `bookingdates.checkin`, `bookingdates.checkout`, `additionalneeds` (spec-review).
+   - Expected trong `test-cases.csv` theo **quyết định HITL #1** (400 / 404 / 406 / 415 / 403, `DELETE` 201, lưu nguyên văn…), **không** theo hiện trạng; cột "hiện tại" trong các bảng dưới chỉ để đối chiếu khi đọc lỗi.
 
 ## Danh mục dữ liệu
 | ID | Tên | Dữ liệu | Dùng cho |
@@ -108,29 +116,56 @@ Gửi body bằng **chuỗi JSON thô** cho `-0`, `1e20`, `9007199254740993` (s�
 | 11 | `1925078400000` (số) | Số mili giây | đổi thành ngày | TC-014 |
 
 ## TD-26: chiến lược dữ liệu trên máy chủ dùng chung (chung RB-101 / RB-102, Q12)
-1. **Tên theo lần chạy và sổ lần chạy** (TD-02, review-test-impl B1): bộ lọc tên **khớp chính xác** (O-30), nên một truy vấn `firstname=QA-RB102-<RUN>` **không** thấy booking có firstname biến thể. Vì vậy mỗi lần chạy giữ một **sổ** (file tạm `test-results/rb102-ledger-<RUN>.json`, thư mục đã bỏ qua trong git): (a) mọi id tạo được (`POST` thành công, id đọc từ phản hồi lỗi có `bookingid`, id tìm thấy theo tên); (b) mọi giá trị tên đã gửi (firstname biến thể, lastname / additionalneeds mang `QA-RB102-<RUN>`).
+1. **Tên theo lần chạy và sổ lần chạy** (TD-02, review-test-impl B1):
+   - Bộ lọc tên **khớp chính xác** (O-30), nên một truy vấn `firstname=QA-RB102-<RUN>` **không** thấy booking có firstname biến thể.
+   - Vì vậy mỗi lần chạy giữ một **sổ** (file tạm `test-results/rb102-ledger-<RUN>.json`, thư mục đã bỏ qua trong git): (a) mọi id tạo được (`POST` thành công, id đọc từ phản hồi lỗi có `bookingid`, id tìm thấy theo tên)
+   - (b) mọi giá trị tên đã gửi (firstname biến thể, lastname / additionalneeds mang `QA-RB102-<RUN>`).
 2. **Không** `retries` của Playwright (đặt `retries: 0` ở describe / project API, vì cấu hình chung đang `retries: 2` trên CI). Chạy tuần tự, `workers: 1`.
 3. **Token**: lấy mới ngay trước nhóm request cần quyền; **không** `beforeAll`.
-4. **Phát hiện dữ liệu bị đặt lại**: chỉ khi **đủ 3 dấu hiệu**: (a) booking do chính test tạo trả 404 (hoặc đổi chủ sở hữu); (b) token **mới** gọi `PATCH /booking/999999999` (body `{}`) **không bị 403** (hiện 405; sau khi sửa BUG-52 là 404, dấu hiệu vẫn đúng); (c) thời điểm nằm trong cửa sổ **x0:50 → x1:30** (giờ UTC) quanh lần đặt lại ở phút x1. Đủ 3: làm lại **bước chuẩn bị một lần** trong test (tạo lại booking, token mới), thêm annotation **`env-reset`** (ghi thời điểm, không ghi token). Bị đặt lại **lần 2** trong cùng test: test **fail**. Thiếu dấu hiệu nào: xử lý như kết quả thật (fail).
+4. **Phát hiện dữ liệu bị đặt lại**:
+   - Chỉ khi **đủ 3 dấu hiệu**: (a) booking do chính test tạo trả 404 (hoặc đổi chủ sở hữu)
+   - (b) token **mới** gọi `PATCH /booking/999999999` (body `{}`) **không bị 403** (hiện 405; sau khi sửa BUG-52 là 404, dấu hiệu vẫn đúng)
+   - (c) thời điểm nằm trong cửa sổ **x0:50 → x1:30** (giờ UTC) quanh lần đặt lại ở phút x1.
+   - Đủ 3: làm lại **bước chuẩn bị một lần** trong test (tạo lại booking, token mới), thêm annotation **`env-reset`** (ghi thời điểm, không ghi token).
+   - Bị đặt lại **lần 2** trong cùng test: test **fail**.
+   - Thiếu dấu hiệu nào: xử lý như kết quả thật (fail).
 5. **Request có `bookingid` trong body** (TC-021, TC-064) và mọi request ghi / xóa: `GET` **ngay trước** để kiểm chủ sở hữu **cả 2 id**; không đúng thì **không gửi**, áp mục 4.
-6. **Dọn dẹp** (`afterEach`, chạy cả khi test fail): với từng id test đã tạo (và id tìm thấy theo tên của test): `GET /booking/<id>` → chỉ khi đúng chủ sở hữu (TD-02) thì `DELETE` với token mới; chấp nhận **201 / 403 / 404** (token / booking mất do đặt lại). Id có thể có nhiều bản ghi (BUG-51): lặp tới khi `GET` trả 404, tối đa 5 lần. **Quét cuối là teardown** của project API (Playwright project `teardown` hoặc `globalTeardown`, không phải TC; TC-070 cũ đã bỏ): đọc sổ, `GET` từng id trong sổ, rồi truy vấn `GET /booking?firstname=<v>` cho **mọi** firstname trong sổ và `GET /booking?lastname=<v>` cho mọi lastname mang `QA-RB102-<RUN>`; với mỗi id tìm được: `GET`, chỉ `DELETE` khi tên **khớp chính xác** giá trị trong sổ; truy vấn lại phải `[]`. Ghi annotation / log "đã dọn n booking sót" (n > 0 chỉ ghi nhận, lỗi dọn dẹp của TC đã báo ở TC đó) và danh sách test có annotation `env-reset`.
+6. **Dọn dẹp** (`afterEach`, chạy cả khi test fail):
+   - Với từng id test đã tạo (và id tìm thấy theo tên của test): `GET /booking/<id>` → chỉ khi đúng chủ sở hữu (TD-02) thì `DELETE` với token mới
+   - Chấp nhận **201 / 403 / 404** (token / booking mất do đặt lại).
+   - Id có thể có nhiều bản ghi (BUG-51): lặp tới khi `GET` trả 404, tối đa 5 lần.
+   - **Quét cuối là teardown** của project API (Playwright project `teardown` hoặc `globalTeardown`, không phải TC; TC-070 cũ đã bỏ): đọc sổ, `GET` từng id trong sổ, rồi truy vấn `GET /booking?firstname=<v>` cho **mọi** firstname trong sổ và `GET /booking?lastname=<v>` cho mọi lastname mang `QA-RB102-<RUN>`
+   - Với mỗi id tìm được: `GET`, chỉ `DELETE` khi tên **khớp chính xác** giá trị trong sổ
+   - Truy vấn lại phải `[]`.
+   - Ghi annotation / log "đã dọn n booking sót" (n > 0 chỉ ghi nhận, lỗi dọn dẹp của TC đã báo ở TC đó) và danh sách test có annotation `env-reset`.
 7. **Heroku 503** / máy chủ ngủ: **lỗi môi trường**, không phải bug (ghi annotation, không tính vào defect). Lần gọi đầu đặt thời gian chờ đủ lâu (vd 60 giây).
 8. **Lọc**: chỉ khẳng định booking **của test** có / không có trong kết quả; không đếm tổng, không dựa vào thứ tự.
 
 ## TD-27: so sánh, mốc, khôi phục
 - **So 7 giá trị**: so từng giá trị lá với dữ liệu đã gửi, đúng **kiểu** (`totalprice` number, `depositpaid` boolean, ngày là chuỗi `CCYY-MM-DD` đúng nguyên văn) và không có khóa thừa ở cấp 1 (6 khóa) và trong `bookingdates` (2 khóa). So ở **cả** body trả về **và** `GET` đọc lại (L12).
 - **Mốc**: chuỗi body thô của `GET /booking/X` (`Accept: application/json`) ngay trước biến thể. **"Giống hệt mốc"** = status 200 và chuỗi body **byte-identical** (không chỉ so đối tượng sau khi phân tích).
-- **Khôi phục mốc** (bug làm booking đổi giữa các biến thể): `PUT /booking/X` (token mới) với đúng 7 giá trị của mốc, rồi `GET` làm mốc mới; booking đã bị xóa thì tạo lại booking mới (cùng lastname) và dùng id mới. Mỗi biến thể vì vậy bắt đầu từ trạng thái riêng, không phụ thuộc kết quả biến thể trước. Biến thể **bị từ chối đúng** (booking giống hệt mốc) thì **không** khôi phục, **không** lấy mốc lại: `GET` so mốc sau biến thể này cũng là bước kiểm chủ sở hữu ngay trước biến thể sau (HITL #2, giảm request ở ma trận quyền).
+- **Khôi phục mốc** (bug làm booking đổi giữa các biến thể):
+   - `PUT /booking/X` (token mới) với đúng 7 giá trị của mốc, rồi `GET` làm mốc mới; booking đã bị xóa thì tạo lại booking mới (cùng lastname) và dùng id mới.
+   - Mỗi biến thể vì vậy bắt đầu từ trạng thái riêng, không phụ thuộc kết quả biến thể trước.
+   - Biến thể **bị từ chối đúng** (booking giống hệt mốc) thì **không** khôi phục, **không** lấy mốc lại: `GET` so mốc sau biến thể này cũng là bước kiểm chủ sở hữu ngay trước biến thể sau (HITL #2, giảm request ở ma trận quyền).
 
 ## TD-28: kiểm "không tạo booking"
-- **Quanh từng biến thể** (review-test-impl D2): `S0` = `GET /booking?firstname=QA-RB102-<RUN>` **ngay trước** biến thể, `S1` = cùng truy vấn **ngay sau** biến thể (`S1` của biến thể này là `S0` của biến thể sau). Loại khỏi `S1 \ S0` id mà chính biến thể **dự kiến thành công** trả về (vd TC-009 biến thể 1, 2). Phần còn lại phải rỗng; nếu không, `GET` từng id mới để xác nhận lastname của biến thể, ghi vào thông báo lỗi, ghi vào sổ, rồi dọn. Không quy booking của biến thể trước cho biến thể sau.
+- **Quanh từng biến thể** (review-test-impl D2):
+   - `S0` = `GET /booking?firstname=QA-RB102-<RUN>` **ngay trước** biến thể, `S1` = cùng truy vấn **ngay sau** biến thể (`S1` của biến thể này là `S0` của biến thể sau).
+   - Loại khỏi `S1 \ S0` id mà chính biến thể **dự kiến thành công** trả về (vd TC-009 biến thể 1, 2).
+   - Phần còn lại phải rỗng; nếu không, `GET` từng id mới để xác nhận lastname của biến thể, ghi vào thông báo lỗi, ghi vào sổ, rồi dọn.
+   - Không quy booking của biến thể trước cho biến thể sau.
+
 - Biến thể không giữ firstname của lần chạy: `GET /booking?lastname=<lastname biến thể>` (lastname có `QA-RB102-<RUN>`, TD-02) phải `[]`.
 - Body không mang tên (`{}`, `[]`, TD-16): không kiểm được bằng bộ lọc; nếu phản hồi có `bookingid` thì dọn theo id đó.
 - Mã trả về và "không tạo booking" là **2 thông báo `expect.soft` riêng** (lưu ý 6 của `known-issues.md`).
 - **Kiểm chung phản hồi lỗi** (HITL #2, review-test-impl D4): với **mọi** phản hồi lỗi mã mới theo HITL #1 (400 / 404 / 406 / 415) chỉ kiểm **mã** + **không 5xx** + body **không có dấu hiệu lỗi nội bộ** (MSG-14); không so body vì định dạng lỗi có thể đổi (IMP-01). Lỗi **đã có và đang đúng** (`Not Found`, `Forbidden`, `Bad Request`) vẫn so **nguyên văn** (TC-006, 024, 027, 041, 066, 067…).
 
 ## Ghi chú cho script-gen (TD-29: thứ tự kiểm khi có bug đã biết)
-`test.fail()` đánh dấu **cả test** là "phải fail", gọi lúc nào cũng vậy: lỗi `expect.soft` ghi **trước** `test.fail()` vẫn bị tính là "fail như mong đợi". Vì vậy các phần **đang đúng** (không tạo booking khi server trả 500, trường không gửi giữ nguyên, 200 + 6 giá trị còn lại đúng, không 5xx, không lộ lỗi nội bộ…) phải qua một **chặn cứng** trước khi gọi `test.fail()` (review-test-impl D1, bài học L18; cùng mẫu RB-101 TD-28). Thứ tự bắt buộc cho **mọi** TC có "Bug đã biết" ở câu đầu `notes` (34 TC); phần đang đúng và phần dự kiến FAIL của từng TC ghi ở cuối cột `notes` ("Thứ tự TD-29: …"):
+
+- `test.fail()` đánh dấu **cả test** là "phải fail", gọi lúc nào cũng vậy: lỗi `expect.soft` ghi **trước** `test.fail()` vẫn bị tính là "fail như mong đợi".
+- Vì vậy các phần **đang đúng** (không tạo booking khi server trả 500, trường không gửi giữ nguyên, 200 + 6 giá trị còn lại đúng, không 5xx, không lộ lỗi nội bộ…) phải qua một **chặn cứng** trước khi gọi `test.fail()` (review-test-impl D1, bài học L18; cùng mẫu RB-101 TD-28).
+- Thứ tự bắt buộc cho **mọi** TC có "Bug đã biết" ở câu đầu `notes` (34 TC); phần đang đúng và phần dự kiến FAIL của từng TC ghi ở cuối cột `notes` ("Thứ tự TD-29: …"):
 
 1. Gửi **mọi** biến thể, lưu phản hồi (bước chuẩn bị / đối chứng dùng `expect` cứng).
 2. `expect.soft` **phần đang đúng** của **mọi** biến thể, để thấy đủ lỗi.
@@ -163,7 +198,11 @@ Kiểm lại trên API thật 2026-11-26. MSG ghi "(hiện trạng)" chỉ để
 | MSG-14 | Dấu hiệu lỗi nội bộ, **không được xuất hiện** trong body phản hồi lỗi: chuỗi `is not a function`, `Error:`, dòng bắt đầu bằng `at ` (stack trace), đường dẫn mã nguồn (`/app/…`, `node_modules`, `.js:<số>`) |
 
 ## Ước lượng số request mỗi lần chạy
-**Số đo thật** (cập nhật 2026-11-28, review script-gen D1, executor): lần chạy chính thức `run-20261128-052139` (`npm run test:run -- restful-booker-booking-api --include-full`, 69 TC, 0 `env-reset`, 0 đăng nhập sai, dọn sót 0). Mỗi test ghi annotation `requests` (gồm token, `GET` kiểm chủ sở hữu và dọn dẹp `afterEach`); cộng theo `test.describe` trong spec. Tổng 69 test = **962** request, khớp số của teardown ("cả lần chạy (chưa tính teardown): 962 request"); teardown **15** request.
+**Số đo thật** (cập nhật 2026-11-28, review script-gen D1, executor):
+- Lần chạy chính thức `run-20261128-052139` (`npm run test:run -- restful-booker-booking-api --include-full`, 69 TC, 0 `env-reset`, 0 đăng nhập sai, dọn sót 0).
+- Mỗi test ghi annotation `requests` (gồm token, `GET` kiểm chủ sở hữu và dọn dẹp `afterEach`); cộng theo `test.describe` trong spec.
+- Tổng 69 test = **962** request, khớp số của teardown ("cả lần chạy (chưa tính teardown): 962 request"); teardown **15** request.
+
 - **Cả `@full`: hiện tại** = số đo trực tiếp.
 - **Mặc định: hiện tại** = số đo trừ request của 2 TC `@full`: TC-013 **34** (nhóm `POST /booking`) và TC-067 **54** (nhóm Chung), tổng 88. Teardown giữ 15 (giả định: teardown chỉ truy vấn theo firstname của lần chạy và lastname mang `QA-RB102-<RUN>`, số tên này gần như không đổi khi bỏ 2 TC). Chưa đo bằng một lần chạy mặc định riêng.
 - **"Khi đã sửa"** vẫn là **ước lượng** (chưa đo được khi bug còn): số đo hiện tại trừ phần dọn dẹp do bug mà bảng cũ đã tính (chênh lệch "hiện tại − khi đã sửa" của bảng ước lượng cũ: `POST` 66 / 89 với `@full`, `PUT` 6, `PATCH` 11, Chung 16).
@@ -181,10 +220,24 @@ Kiểm lại trên API thật 2026-11-26. MSG ghi "(hiện trạng)" chỉ để
 | Teardown (quét sổ lần chạy, TD-26) | – | ~15 | ~15 | 15 | ~15 | ~15 / ~15 |
 | **Tổng** | **69 (2)** | **~889** (874 + teardown) | **~790** | **977** (962 + 15) | **~855** | ~778 / ~864 |
 
-So với ước lượng cũ: mặc định ~889 / ~778 (+14 %), `@full` 977 / ~864 (+13 %), vẫn trong biên ±15 % nhưng sát mép; lần chạy thử script-gen trước khi `cleanupTracked` dùng chung token là 1015. Nhóm vượt nhiều nhất: `PATCH` (+35 %), `DELETE` (+38 %), `PUT` (+18 %), Chung (+19 %, +14 % nếu không tính TC-026 vừa chuyển nhóm từ `GET /booking/:id`: 258 / 226). Dòng `GET /booking/:id` không so được với bảng cũ (khác số TC: TC-026 đã chuyển sang Chung). Sổ lần chạy có 159 booking (dọn 2 request mỗi booking: `GET` + `DELETE`).
+So với ước lượng cũ:
+- Mặc định ~889 / ~778 (+14 %), `@full` 977 / ~864 (+13 %), vẫn trong biên ±15 % nhưng sát mép; lần chạy thử script-gen trước khi `cleanupTracked` dùng chung token là 1015.
+- Nhóm vượt nhiều nhất: `PATCH` (+35 %), `DELETE` (+38 %), `PUT` (+18 %), Chung (+19 %, +14 % nếu không tính TC-026 vừa chuyển nhóm từ `GET /booking/:id`: 258 / 226).
+- Dòng `GET /booking/:id` không so được với bảng cũ (khác số TC: TC-026 đã chuyển sang Chung).
+- Sổ lần chạy có 159 booking (dọn 2 request mỗi booking: `GET` + `DELETE`).
 
-Sau HITL #2 (tag `@full` cho TC-013, TC-067; biến thể bị từ chối đúng chỉ 1 `GET` so mốc; bỏ v04 trùng RB-101 ở TC-068) lần chạy mặc định giảm khoảng 11 % so với ~875 ban đầu (~778; ước lượng lúc HITL #2, số suy từ lần chạy đo được là ~889, xem bảng), vẫn cao hơn mức "dưới ~300" của lưu ý 7: phần lớn là dọn dẹp (2 request mỗi booking, nhiều booking do bug đang tạo ngoài ý muốn) và các TC nhiều biến thể dữ liệu. Chạy trên bản Restful Booker cục bộ qua `RB_BASE_URL` (reviewer gợi ý, chưa thử) sẽ bỏ được giới hạn này.
+- Sau HITL #2 (tag `@full` cho TC-013, TC-067; biến thể bị từ chối đúng chỉ 1 `GET` so mốc; bỏ v04 trùng RB-101 ở TC-068) lần chạy mặc định giảm khoảng 11 % so với ~875 ban đầu (~778; ước lượng lúc HITL #2, số suy từ lần chạy đo được là ~889, xem bảng).
+  - Vẫn cao hơn mức "dưới ~300" của lưu ý 7: phần lớn là dọn dẹp (2 request mỗi booking, nhiều booking do bug đang tạo ngoài ý muốn) và các TC nhiều biến thể dữ liệu.
+- Chạy trên bản Restful Booker cục bộ qua `RB_BASE_URL` (reviewer gợi ý, chưa thử) sẽ bỏ được giới hạn này.
 
 ## Kiểm lại trên API thật
-- **Kiểm lại trên API thật** (test-impl, 2026-11-26, 35 request, booking `firstname` `QA-RB102-TI` của mình, đã xóa hết, lọc lại `[]`): đúng các giá trị header / thông báo ở mục "Thông báo nguyên văn", cấu trúc XML (TD-19), cú pháp urlencoded có ngoặc vuông (TD-20), `POST` `Accept: text/plain` trả 418 mà vẫn tạo booking ẩn (BUG-49), token mới gọi `PATCH /booking/999999999` nhận **405** (không phải 403: dấu hiệu 2 của TD-26 dùng được), `PUT` bỏ `additionalneeds` vẫn giữ giá trị cũ (BUG-53). Giữa 2 lần chạy cách nhau vài phút, id mới từ `5229` về `14`: **dữ liệu bị đặt lại** đúng như O-04. **Phát hiện mới O-44**: body XML `<depositpaid>false</depositpaid>` lưu `true` (biến thể BUG-42, đã thêm vào `spec-review.md`, `known-issues.md`, `viewpoint.csv` TVP-047; bắt ở TC-058).
-- **Kiểm lại lần 2 sau `reviews/review-test-impl.md`** (test-impl, 2026-11-26, 19 request, booking `QA-RB102-TI2` của mình, đã xóa, lọc lại `[]`): `PUT` `totalprice` `"150"` → 200 lưu `150`, `true` → 200 lưu `null` (BUG-43); `PUT` `depositpaid` `0` → 200 lưu `false` (BUG-42); `PUT` body XML `<depositpaid>false</depositpaid>` trên booking đang `true` → lưu `true` (2/2, O-44 mở rộng sang `PUT`, TC-058 biến thể 6). Reviewer đo `PUT` `totalprice: null` → **400**, giữ nguyên (đúng, TC-041) và `PATCH` `totalprice: null` → 200 lưu `null` (bug, TC-050).
+- **Kiểm lại trên API thật** (test-impl, 2026-11-26, 35 request, booking `firstname` `QA-RB102-TI` của mình, đã xóa hết, lọc lại `[]`):
+   - Đúng các giá trị header / thông báo ở mục "Thông báo nguyên văn", cấu trúc XML (TD-19), cú pháp urlencoded có ngoặc vuông (TD-20), `POST` `Accept: text/plain` trả 418 mà vẫn tạo booking ẩn (BUG-49), token mới gọi `PATCH /booking/999999999` nhận **405** (không phải 403: dấu hiệu 2 của TD-26 dùng được), `PUT` bỏ `additionalneeds` vẫn giữ giá trị cũ (BUG-53).
+   - Giữa 2 lần chạy cách nhau vài phút, id mới từ `5229` về `14`: **dữ liệu bị đặt lại** đúng như O-04.
+   - **Phát hiện mới O-44**: body XML `<depositpaid>false</depositpaid>` lưu `true` (biến thể BUG-42, đã thêm vào `spec-review.md`, `known-issues.md`, `viewpoint.csv` TVP-047; bắt ở TC-058).
+
+- **Kiểm lại lần 2 sau `reviews/review-test-impl.md`** (test-impl, 2026-11-26, 19 request, booking `QA-RB102-TI2` của mình, đã xóa, lọc lại `[]`):
+   - `PUT` `totalprice` `"150"` → 200 lưu `150`, `true` → 200 lưu `null` (BUG-43)
+   - `PUT` `depositpaid` `0` → 200 lưu `false` (BUG-42)
+   - `PUT` body XML `<depositpaid>false</depositpaid>` trên booking đang `true` → lưu `true` (2/2, O-44 mở rộng sang `PUT`, TC-058 biến thể 6).
+   - Reviewer đo `PUT` `totalprice: null` → **400**, giữ nguyên (đúng, TC-041) và `PATCH` `totalprice: null` → 200 lưu `null` (bug, TC-050).

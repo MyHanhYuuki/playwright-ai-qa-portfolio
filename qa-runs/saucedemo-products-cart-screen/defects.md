@@ -34,9 +34,17 @@ Bug report các defect SD-102 đã duyệt ở HITL #3: bước tái hiện bằ
 
 ## Môi trường và chuẩn bị chung
 **Môi trường chung**: https://www.saucedemo.com · Chromium (Playwright 1.65.1, Desktop Chrome, 1280×720) · Windows 11 · 2026-11-25.
-**Điều kiện trước chung**: phiên trình duyệt mới (cửa sổ ẩn danh), giỏ trống. Mật khẩu hợp lệ in sẵn trên trang đăng nhập. Giỏ lưu ở `localStorage` và còn lại sau đăng xuất, nên **mỗi lần tái hiện phải mở phiên mới**.
+
+**Điều kiện trước chung**:
+- Phiên trình duyệt mới (cửa sổ ẩn danh), giỏ trống.
+- Mật khẩu hợp lệ in sẵn trên trang đăng nhập.
+- Giỏ lưu ở `localStorage` và còn lại sau đăng xuất, nên **mỗi lần tái hiện phải mở phiên mới**.
+
 **Bước dùng DevTools Console**: F12 → tab Console. Nếu Chrome chặn dán lệnh, gõ `allow pasting` rồi Enter trước.
-**Tần suất**: mọi bug **100%**: lần chạy chính thức (đọc `error_details`: fail đúng assertion của bug) và tái hiện độc lập 2/2 lần. Chạy lặp ×2 chỉ ghi "đúng như mong đợi / không", dùng để chứng minh test không chập chờn, không dùng làm bằng chứng nội dung lỗi.
+
+**Tần suất**:
+- Mọi bug **100%**: lần chạy chính thức (đọc `error_details`: fail đúng assertion của bug) và tái hiện độc lập 2/2 lần.
+- Chạy lặp ×2 chỉ ghi "đúng như mong đợi / không", dùng để chứng minh test không chập chờn, không dùng làm bằng chứng nội dung lỗi.
 
 ---
 
@@ -64,6 +72,7 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 ![BUG-07 biến thể 3](<evidence/bugs/[id_bug_7]_BUG-07/manual/03-nguoi-sau-sua-gio.png>)
 
 **Evidence**: [tự động, 4 biến thể](<evidence/bugs/[id_bug_7]_BUG-07/TC-040/README.md>) · [tái hiện độc lập, 4 biến thể](<evidence/bugs/[id_bug_7]_BUG-07/manual/README.md>)
+
 **Test tự động**: TC-040, 4 biến thể bằng `expect.soft`, `test.fail()`.
 
 ---
@@ -77,16 +86,30 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Priority** | **P1**: sai tiền, ảnh hưởng mọi sản phẩm |
 | **Liên quan** | AC-1, AC-5 (giá ở chi tiết phải giống danh sách) · Q1 · TVP-024 · TC-013 · O-24 |
 
-**Các bước**: 1. Đăng nhập `visual_user` · 2. Xem giá 6 sản phẩm · 3. Tải lại trang (F5), xem lại giá · 4. Bấm tên Sauce Labs Backpack · 5. Bấm Add to cart, mở giỏ.
+**Các bước**:
+1. Đăng nhập `visual_user`
+2. Xem giá 6 sản phẩm
+3. Tải lại trang (F5), xem lại giá
+4. Bấm tên Sauce Labs Backpack
+5. Bấm Add to cart, mở giỏ.
 
-**Mong đợi** (AC-1, AC-5, dữ liệu chuẩn TD-06): Backpack $29.99, Bike Light $9.99, Bolt T-Shirt $15.99, Fleece Jacket $49.99, Onesie $7.99, Red T-Shirt $15.99; giá ở danh sách bằng giá ở chi tiết và giỏ.
+**Mong đợi** (AC-1, AC-5, dữ liệu chuẩn TD-06):
+- Backpack $29.99, Bike Light $9.99, Bolt T-Shirt $15.99, Fleece Jacket $49.99, Onesie $7.99, Red T-Shirt $15.99
+- Giá ở danh sách bằng giá ở chi tiết và giỏ.
 
-**Thực tế**: giá ở danh sách sai **và khác nhau mỗi lần tải** (xem [tái hiện độc lập](<evidence/bugs/[id_bug_14]_BUG-14/manual/README.md>): 2 lần tải cho 2 bộ giá khác nhau). Trang chi tiết và giỏ hiện **đúng** `$29.99`. Một lần chạy thử (2026-11-26, không lưu bằng chứng) còn thấy giá ngẫu nhiên **thiếu số 0 cuối** (`$74.2` thay vì `$74.20`): cùng bộ sinh giá ngẫu nhiên của BUG-14; annotation 2 lần tải của TC-013 sẽ ghi lại nếu gặp lại. Thứ tự khi sắp theo giá vẫn đúng theo giá thật, chỉ phần hiển thị sai.
+**Thực tế**:
+- Giá ở danh sách sai **và khác nhau mỗi lần tải** (xem [tái hiện độc lập](<evidence/bugs/[id_bug_14]_BUG-14/manual/README.md>): 2 lần tải cho 2 bộ giá khác nhau).
+- Trang chi tiết và giỏ hiện **đúng** `$29.99`.
+- Một lần chạy thử (2026-11-26, không lưu bằng chứng) còn thấy giá ngẫu nhiên **thiếu số 0 cuối** (`$74.2` thay vì `$74.20`): cùng bộ sinh giá ngẫu nhiên của BUG-14; annotation 2 lần tải của TC-013 sẽ ghi lại nếu gặp lại.
+- Thứ tự khi sắp theo giá vẫn đúng theo giá thật, chỉ phần hiển thị sai.
 
 ![BUG-14](<evidence/bugs/[id_bug_14]_BUG-14/manual/01-gia-lan-1.png>)
 
 **Evidence**: [tự động: danh sách, chi tiết, giỏ](<evidence/bugs/[id_bug_14]_BUG-14/TC-013/README.md>) · [tái hiện độc lập: 2 lần tải, chi tiết, giỏ](<evidence/bugs/[id_bug_14]_BUG-14/manual/README.md>)
-**Test tự động**: TC-013, `test.fail()`. Từ 2026-11-26 TC-013 tải lại danh sách và ghi giá của 2 lần tải vào annotation (vd lần 1 Backpack `$12.33`, lần 2 `$60.35`): bằng chứng tự động cho "đổi mỗi lần tải".
+
+**Test tự động**:
+- TC-013, `test.fail()`.
+- Từ 2026-11-26 TC-013 tải lại danh sách và ghi giá của 2 lần tải vào annotation (vd lần 1 Backpack `$12.33`, lần 2 `$60.35`): bằng chứng tự động cho "đổi mỗi lần tải".
 
 ---
 
@@ -99,7 +122,10 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Priority** | **P1**: chặn luồng mua hàng chính |
 | **Liên quan** | AC-3, AC-4, AC-5 · Q1 · TVP-022 · TC-018 · O-20 |
 
-**Các bước** (mỗi bước từ phiên mới, đăng nhập `problem_user`): 1. Danh sách: bấm **Add to cart** ở Sauce Labs Bolt T-Shirt · 2. Danh sách: thêm Sauce Labs Backpack rồi bấm **Remove** · 3. Mở chi tiết Fleece Jacket (`/inventory-item.html?id=5`), bấm **Add to cart**.
+**Các bước** (mỗi bước từ phiên mới, đăng nhập `problem_user`):
+1. Danh sách: bấm **Add to cart** ở Sauce Labs Bolt T-Shirt
+2. Danh sách: thêm Sauce Labs Backpack rồi bấm **Remove**
+3. Mở chi tiết Fleece Jacket (`/inventory-item.html?id=5`), bấm **Add to cart**.
 
 **Mong đợi** (AC-3, AC-4): Add → nút thành `Remove`, số giỏ tăng 1. Remove → nút về `Add to cart`, số giỏ giảm.
 
@@ -115,6 +141,7 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 ![BUG-10](<evidence/bugs/[id_bug_10]_BUG-10/manual/01-danh-sach-add-bolt.png>)
 
 **Evidence**: [tự động: 12 ảnh, mỗi biến thể lỗi một ảnh](<evidence/bugs/[id_bug_10]_BUG-10/TC-018/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_10]_BUG-10/manual/README.md>)
+
 **Test tự động**: TC-018, 24 điểm kiểm (6 sản phẩm × Add / Remove × 2 trang), `test.fail()`.
 
 ---
@@ -130,7 +157,10 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 
 **Các bước, mong đợi**: như BUG-10, đăng nhập `error_user`.
 
-**Thực tế**: cùng 3 + 3 sản phẩm như BUG-10, ở cả danh sách và chi tiết; bỏ ở trang giỏ thì được. Mỗi lần bấm không ăn, trang ném **lỗi JavaScript không được bắt** (DevTools hiện ở tab Console, Playwright bắt qua `pageerror`) và gửi 1 request tới `submit.backtrace.io`:
+**Thực tế**:
+- Cùng 3 + 3 sản phẩm như BUG-10, ở cả danh sách và chi tiết; bỏ ở trang giỏ thì được.
+- Mỗi lần bấm không ăn, trang ném **lỗi JavaScript không được bắt** (DevTools hiện ở tab Console, Playwright bắt qua `pageerror`) và gửi 1 request tới `submit.backtrace.io`:
+
 - Add: `Failed to add item to the cart.` (MSG-05)
 - Remove: `Failed to remove item from cart.` (MSG-06)
 
@@ -138,7 +168,11 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 
 ![BUG-13](<evidence/bugs/[id_bug_13]_BUG-13/manual/02-danh-sach-remove-backpack.png>)
 
-**Evidence**: [tự động: 12 ảnh](<evidence/bugs/[id_bug_13]_BUG-13/TC-019/README.md>) · [tái hiện độc lập, có nội dung lỗi](<evidence/bugs/[id_bug_13]_BUG-13/manual/README.md>) · nội dung lỗi trong `annotations` của TC-019 trong run JSON
+**Evidence**:
+- [tự động: 12 ảnh](<evidence/bugs/[id_bug_13]_BUG-13/TC-019/README.md>)
+- [tái hiện độc lập, có nội dung lỗi](<evidence/bugs/[id_bug_13]_BUG-13/manual/README.md>)
+- Nội dung lỗi trong `annotations` của TC-019 trong run JSON
+
 **Test tự động**: TC-019, 24 điểm kiểm, `test.fail()`; lỗi JavaScript chỉ ghi làm bằng chứng.
 
 ---
@@ -152,7 +186,10 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Priority** | **P1**: ảnh hưởng mọi sản phẩm, ở cả danh sách và giỏ |
 | **Liên quan** | AC-5 · Q1 · TVP-023 · TC-024 · O-21 |
 
-**Các bước** (mỗi bước từ phiên mới, đăng nhập `problem_user`): 1. Danh sách: bấm **tên** Sauce Labs Backpack · 2. Danh sách: bấm **ảnh** Sauce Labs Fleece Jacket · 3. Console: `localStorage.setItem("cart-contents","[0]")`, mở `/cart.html`, bấm **tên** Sauce Labs Bike Light trong giỏ.
+**Các bước** (mỗi bước từ phiên mới, đăng nhập `problem_user`):
+1. Danh sách: bấm **tên** Sauce Labs Backpack
+2. Danh sách: bấm **ảnh** Sauce Labs Fleece Jacket
+3. Console: `localStorage.setItem("cart-contents","[0]")`, mở `/cart.html`, bấm **tên** Sauce Labs Bike Light trong giỏ.
 
 **Mong đợi** (AC-5): mở đúng chi tiết sản phẩm vừa bấm (`?id=` đúng TD-06).
 
@@ -170,6 +207,7 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 ![BUG-11](<evidence/bugs/[id_bug_11]_BUG-11/manual/01-bam-ten-backpack.png>)
 
 **Evidence**: [tự động: 18 ảnh](<evidence/bugs/[id_bug_11]_BUG-11/TC-024/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_11]_BUG-11/manual/README.md>)
+
 **Test tự động**: TC-024, 18 điểm (6 sản phẩm × tên, ảnh ở danh sách, tên ở giỏ), `test.fail()`.
 
 ---
@@ -183,7 +221,10 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Priority** | **P1**: lỗ hổng bảo mật, vượt qua đăng nhập |
 | **Liên quan** | AC-5, AC-6 · TVP-037 · TC-045 · O-30 · SD-101 [`defects.md`](../saucedemo-login-screen/defects.md) BUG-02 · tag `@security` |
 
-**Các bước**: 1. Mở https://www.saucedemo.com (chưa đăng nhập) · 2. DevTools Console: `document.cookie = "session-username=standard_user"` · 3. Mở `/cart.html`, rồi `/inventory-item.html?id=4`.
+**Các bước**:
+1. Mở https://www.saucedemo.com (chưa đăng nhập)
+2. DevTools Console: `document.cookie = "session-username=standard_user"`
+3. Mở `/cart.html`, rồi `/inventory-item.html?id=4`.
 
 **Mong đợi** (AC-6, như BUG-02): về trang đăng nhập, thông báo `Epic sadface: You can only access '/cart.html' when you are logged in.` (tương tự `/inventory-item.html`).
 
@@ -192,6 +233,7 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 ![BUG-02 biến thể](<evidence/bugs/[id_bug_2]_BUG-02/manual/01-cookie-gia-mo-gio.png>)
 
 **Evidence**: [tự động](<evidence/bugs/[id_bug_2]_BUG-02/TC-045/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_2]_BUG-02/manual/README.md>)
+
 **Test tự động**: TC-045, `test.fail()`, tag `@BUG-02`. Khi sửa BUG-02 phải kiểm cả trang giỏ, chi tiết (TC-045) và trang Products (SD-101 TC-033).
 
 ---
@@ -205,15 +247,21 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Priority** | **P2**: chức năng phụ; tải lại trang thì đúng, không mất dữ liệu |
 | **Liên quan** | AC-3, AC-4, AC-7 · Q4 · TVP-019 · TC-041 · O-17 |
 
-**Các bước** (đăng nhập `standard_user`, mỗi trường hợp từ phiên mới): 1. Danh sách: bấm Add to cart ở Sauce Labs Backpack, ☰ → **Reset App State** · 2. Chi tiết `?id=4`: bấm Add to cart, Reset App State · 3. **Ở danh sách** thêm Backpack, mở giỏ, Reset App State.
+**Các bước** (đăng nhập `standard_user`, mỗi trường hợp từ phiên mới):
+1. Danh sách: bấm Add to cart ở Sauce Labs Backpack, ☰ → **Reset App State**
+2. Chi tiết `?id=4`: bấm Add to cart, Reset App State
+3. **Ở danh sách** thêm Backpack, mở giỏ, Reset App State.
 
 **Mong đợi** (Q4): giỏ trống, mọi nút về `Add to cart`, trang giỏ không còn dòng nào, **không cần tải lại**.
 
-**Thực tế**: số trên giỏ mất (đúng), nhưng nút ở danh sách và chi tiết vẫn `Remove`, trang giỏ vẫn hiện 1 dòng Backpack. Tải lại trang thì đúng (dữ liệu đã xóa, chỉ giao diện không cập nhật).
+**Thực tế**:
+- Số trên giỏ mất (đúng), nhưng nút ở danh sách và chi tiết vẫn `Remove`, trang giỏ vẫn hiện 1 dòng Backpack.
+- Tải lại trang thì đúng (dữ liệu đã xóa, chỉ giao diện không cập nhật).
 
 ![BUG-05](<evidence/bugs/[id_bug_5]_BUG-05/manual/01-danh-sach-sau-reset.png>)
 
 **Evidence**: [tự động: 3 trang](<evidence/bugs/[id_bug_5]_BUG-05/TC-041/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_5]_BUG-05/manual/README.md>)
+
 **Test tự động**: TC-041, 3 trang bằng `expect.soft`, `test.fail()`.
 
 ---
@@ -235,7 +283,10 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 
 ![BUG-06](<evidence/bugs/[id_bug_6]_BUG-06/manual/02-gio-sau-id-99.png>)
 
-**Evidence**: [tự động: 3 ảnh (id=99, `[4,4]`, `[4,"x"]`), test kiểm đủ 5 biến thể](<evidence/bugs/[id_bug_6]_BUG-06/TC-025/README.md>) · [tái hiện độc lập: đủ 5 biến thể](<evidence/bugs/[id_bug_6]_BUG-06/manual/README.md>)
+**Evidence**:
+- [tự động: 3 ảnh (id=99, `[4,4]`, `[4,"x"]`), test kiểm đủ 5 biến thể](<evidence/bugs/[id_bug_6]_BUG-06/TC-025/README.md>)
+- [tái hiện độc lập: đủ 5 biến thể](<evidence/bugs/[id_bug_6]_BUG-06/manual/README.md>)
+
 **Test tự động**: TC-025, `test.fail()`.
 
 ---
@@ -249,15 +300,22 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Priority** | **P3**: thẩm mỹ, không chặn thao tác |
 | **Liên quan** | AC-1, AC-3, AC-6 · Q1, Q11 · TVP-025 · TC-035 · O-25 |
 
-**Các bước**: mở danh sách bằng `visual_user` và `standard_user` (2 cửa sổ cùng cỡ 1280×720); đo biểu tượng giỏ bằng DevTools Console: `document.querySelector('.shopping_cart_container').getBoundingClientRect()` (vị trí) và `getComputedStyle(document.querySelector('.shopping_cart_container')).transform` (xoay); tương tự `.bm-icon` (menu ☰). Lặp lại ở trang chi tiết `?id=4` và trang giỏ.
+**Các bước**:
+- Mở danh sách bằng `visual_user` và `standard_user` (2 cửa sổ cùng cỡ 1280×720)
+- Đo biểu tượng giỏ bằng DevTools Console: `document.querySelector('.shopping_cart_container').getBoundingClientRect()` (vị trí) và `getComputedStyle(document.querySelector('.shopping_cart_container')).transform` (xoay)
+- Tương tự `.bm-icon` (menu ☰).
+- Lặp lại ở trang chi tiết `?id=4` và trang giỏ.
 
 **Mong đợi** (Q11): vị trí như `standard_user` (sai số ≤ 5 px), không xoay (`transform: none`).
 
-**Thực tế** (cả 3 trang): biểu tượng giỏ lệch **186 px** ngang, **29 px** dọc (`standard_user` x=1220, y=10; `visual_user` x=1034, y=39) và xoay ~3° (`matrix(0.99863, 0.052336, …)`); biểu tượng menu xoay ~3°. Riêng danh sách: nút Add của Red T-Shirt lệch 54 px ngang.
+**Thực tế** (cả 3 trang):
+- Biểu tượng giỏ lệch **186 px** ngang, **29 px** dọc (`standard_user` x=1220, y=10; `visual_user` x=1034, y=39) và xoay ~3° (`matrix(0.99863, 0.052336, …)`); biểu tượng menu xoay ~3°.
+- Riêng danh sách: nút Add của Red T-Shirt lệch 54 px ngang.
 
 ![BUG-16](<evidence/bugs/[id_bug_16]_BUG-16/manual/02-visual_user.png>)
 
 **Evidence**: [tự động: 3 trang + nút Red T-Shirt](<evidence/bugs/[id_bug_16]_BUG-16/TC-035/README.md>) · [tái hiện độc lập, so 2 tài khoản](<evidence/bugs/[id_bug_16]_BUG-16/manual/README.md>)
+
 **Test tự động**: TC-035 so tọa độ và `transform` với `standard_user`, `test.fail()`.
 
 ---
@@ -274,12 +332,16 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Liên quan** | AC-2 · Q1 · TVP-021 · TC-011 · O-19 |
 
 **Các bước**: đăng nhập `problem_user`, chọn lần lượt `Name (Z to A)`, `Price (low to high)`, `Price (high to low)`.
+
 **Mong đợi** (AC-2): nhãn dropdown đổi theo lựa chọn, thứ tự đúng TD-06 (vd Z→A: Test.allTheThings() T-Shirt (Red) đứng đầu).
+
 **Thực tế**: cả 3 kiểu, nhãn vẫn `Name (A to Z)`, Sauce Labs Backpack vẫn đứng đầu, không có thông báo.
 
 ![BUG-09](<evidence/bugs/[id_bug_9]_BUG-09/manual/01-chon-za.png>)
 
-**Evidence**: [tự động: 3 kiểu](<evidence/bugs/[id_bug_9]_BUG-09/TC-011/README.md>) · [tái hiện độc lập: 3 kiểu](<evidence/bugs/[id_bug_9]_BUG-09/manual/README.md>) · **Test tự động**: TC-011.
+**Evidence**:
+- [tự động: 3 kiểu](<evidence/bugs/[id_bug_9]_BUG-09/TC-011/README.md>) · [tái hiện độc lập: 3 kiểu](<evidence/bugs/[id_bug_9]_BUG-09/manual/README.md>)
+- **Test tự động**: TC-011.
 
 ---
 
@@ -293,12 +355,18 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Liên quan** | AC-2 · Q1 · TVP-021 · TC-012 · O-22 · MSG-01 |
 
 **Các bước**: đăng nhập `error_user`, chọn lần lượt `Name (Z to A)`, `Price (low to high)`, `Price (high to low)`.
+
 **Mong đợi** (AC-2): sắp xếp đúng, không có hộp thoại.
-**Thực tế**: cả 3 kiểu, mỗi lần chọn hiện hộp thoại của trình duyệt `Sorting is broken! This error has been reported to Backtrace.` (MSG-01); nhãn và thứ tự không đổi.
+
+**Thực tế**:
+- Cả 3 kiểu, mỗi lần chọn hiện hộp thoại của trình duyệt `Sorting is broken! This error has been reported to Backtrace.` (MSG-01)
+- Nhãn và thứ tự không đổi.
 
 ![BUG-12](<evidence/bugs/[id_bug_12]_BUG-12/manual/01-chon-za.png>)
 
-**Evidence**: [tự động: 3 kiểu, nội dung hộp thoại ghi trong ảnh](<evidence/bugs/[id_bug_12]_BUG-12/TC-012/README.md>) · [tái hiện độc lập: 3 kiểu](<evidence/bugs/[id_bug_12]_BUG-12/manual/README.md>) · **Test tự động**: TC-012 (kiểm hộp thoại đúng MSG-01).
+**Evidence**:
+- [tự động: 3 kiểu, nội dung hộp thoại ghi trong ảnh](<evidence/bugs/[id_bug_12]_BUG-12/TC-012/README.md>) · [tái hiện độc lập: 3 kiểu](<evidence/bugs/[id_bug_12]_BUG-12/manual/README.md>)
+- **Test tự động**: TC-012 (kiểm hộp thoại đúng MSG-01).
 
 ---
 
@@ -312,12 +380,16 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Liên quan** | AC-1 · Q1 · TVP-020 · TC-004 · O-18 |
 
 **Các bước**: đăng nhập `problem_user`, xem ảnh 6 sản phẩm.
+
 **Mong đợi** (AC-1, Q1): mỗi sản phẩm có ảnh của chính nó (như `standard_user`).
+
 **Thực tế**: cả 6 ảnh là cùng một ảnh lỗi (`sl-404…jpg`).
 
 ![BUG-08](<evidence/bugs/[id_bug_8]_BUG-08/manual/01-anh-problem-user.png>)
 
-**Evidence**: [tự động](<evidence/bugs/[id_bug_8]_BUG-08/TC-004/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_8]_BUG-08/manual/README.md>) · **Test tự động**: TC-004.
+**Evidence**:
+- [tự động](<evidence/bugs/[id_bug_8]_BUG-08/TC-004/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_8]_BUG-08/manual/README.md>)
+- **Test tự động**: TC-004.
 
 ---
 
@@ -331,12 +403,16 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Liên quan** | AC-1 · Q1 · TVP-020 · TC-005 · O-25 |
 
 **Các bước**: đăng nhập `visual_user`, xem ảnh Sauce Labs Backpack.
+
 **Mong đợi** (AC-1: mỗi sản phẩm có ảnh; Q1: như `standard_user`): ảnh balo.
+
 **Thực tế**: ảnh lỗi `sl-404…jpg`; 5 ảnh còn lại đúng.
 
 ![BUG-15](<evidence/bugs/[id_bug_15]_BUG-15/manual/01-anh-visual-user.png>)
 
-**Evidence**: [tự động](<evidence/bugs/[id_bug_15]_BUG-15/TC-005/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_15]_BUG-15/manual/README.md>) · **Test tự động**: TC-005.
+**Evidence**:
+- [tự động](<evidence/bugs/[id_bug_15]_BUG-15/TC-005/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_15]_BUG-15/manual/README.md>)
+- **Test tự động**: TC-005.
 
 ---
 
@@ -352,7 +428,9 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Liên quan** | AC-5 · Q2 · TVP-035 · TC-026 · O-33 · TD-08 |
 
 **Các bước**: đăng nhập `standard_user`, mở lần lượt `/inventory-item.html?id=` với các giá trị bên dưới.
+
 **Mong đợi** (Q2): id sai định dạng báo `ITEM NOT FOUND` (MSG-03) như id ngoài khoảng.
+
 **Thực tế**: id được đọc như số:
 
 | Giá trị | Hiện |
@@ -363,7 +441,9 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 
 ![BUG-20](<evidence/bugs/[id_bug_20]_BUG-20/manual/01-id-4abc.png>)
 
-**Evidence**: [tự động: 10 giá trị](<evidence/bugs/[id_bug_20]_BUG-20/TC-026/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_20]_BUG-20/manual/README.md>) · **Test tự động**: TC-026.
+**Evidence**:
+- [tự động: 10 giá trị](<evidence/bugs/[id_bug_20]_BUG-20/TC-026/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_20]_BUG-20/manual/README.md>)
+- **Test tự động**: TC-026.
 
 ---
 
@@ -376,14 +456,28 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Priority** | **P2**: vẫn mua được (tên, giá, nút đúng) nhưng mọi trang chi tiết đều thiếu mô tả |
 | **Liên quan** | AC-5 · Q1 · TVP-045 · TC-046 · O-36 · MSG-07 · phát hiện ở review-defects A3; phần mất mô tả phát hiện ở review-final A1 |
 
-**Các bước**: 1. Đăng nhập `error_user` · 2. Mở DevTools, tab **Console** và tab **Network** · 3. Bấm tên Sauce Labs Backpack (hoặc bất kỳ sản phẩm nào) để mở trang chi tiết · 4. So với cùng trang khi đăng nhập `standard_user`.
+**Các bước**:
+1. Đăng nhập `error_user`
+2. Mở DevTools, tab **Console** và tab **Network**
+3. Bấm tên Sauce Labs Backpack (hoặc bất kỳ sản phẩm nào) để mở trang chi tiết
+4. So với cùng trang khi đăng nhập `standard_user`.
+
 **Mong đợi** (AC-5, Q1: như `standard_user`): trang chi tiết có ảnh, tên, **mô tả**, giá; không có lỗi trong console, không có request báo lỗi.
-**Thực tế**: mỗi lần mở trang chi tiết (cả 6 sản phẩm): **không có phần mô tả** (vd Backpack thiếu đoạn "carry.allTheThings() with the sleek…"); console báo `Error: This component failed to render!` (MSG-07) và trang gửi 1 request tới `submit.backtrace.io`. Tên, giá, ảnh, nút vẫn đúng. Đối chứng: `standard_user` có đủ mô tả, không lỗi; danh sách, giỏ của `error_user` vẫn có mô tả, không lỗi.
+
+**Thực tế**:
+- Mỗi lần mở trang chi tiết (cả 6 sản phẩm): **không có phần mô tả** (vd Backpack thiếu đoạn "carry.allTheThings() with the sleek…"); console báo `Error: This component failed to render!` (MSG-07) và trang gửi 1 request tới `submit.backtrace.io`.
+- Tên, giá, ảnh, nút vẫn đúng.
+- Đối chứng: `standard_user` có đủ mô tả, không lỗi; danh sách, giỏ của `error_user` vẫn có mô tả, không lỗi.
 
 ![BUG-21](<evidence/bugs/[id_bug_21]_BUG-21/manual/01-error_user.png>)
 
-**Evidence**: [tự động: 6 ảnh (mỗi trang chi tiết một ảnh), nội dung lỗi ghi trong ảnh và `annotations`](<evidence/bugs/[id_bug_21]_BUG-21/TC-046/README.md>) · [tái hiện độc lập, có đối chứng `standard_user`](<evidence/bugs/[id_bug_21]_BUG-21/manual/README.md>)
-**Test tự động**: TC-046 kiểm mô tả, giá, lỗi console, request báo lỗi ở cả 6 trang (18 điểm sai), `test.fail()`. Đã thử test với `standard_user`: test pass, tức là test phân biệt được đúng / sai.
+**Evidence**:
+- [tự động: 6 ảnh (mỗi trang chi tiết một ảnh), nội dung lỗi ghi trong ảnh và `annotations`](<evidence/bugs/[id_bug_21]_BUG-21/TC-046/README.md>)
+- [tái hiện độc lập, có đối chứng `standard_user`](<evidence/bugs/[id_bug_21]_BUG-21/manual/README.md>)
+
+**Test tự động**:
+- TC-046 kiểm mô tả, giá, lỗi console, request báo lỗi ở cả 6 trang (18 điểm sai), `test.fail()`.
+- Đã thử test với `standard_user`: test pass, tức là test phân biệt được đúng / sai.
 
 ---
 
@@ -398,13 +492,20 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Priority** | **P2**: vẫn bấm được nhưng nằm ở nút chính của luồng mua hàng |
 | **Liên quan** | AC-6 · Q1, Q11 · TVP-025 · TC-036 · O-29 |
 
-**Các bước**: đăng nhập `visual_user`, thêm Backpack, mở giỏ; so với `standard_user`. Đo bằng Console: `document.querySelector('#checkout').getBoundingClientRect().y` và `#continue-shopping`.
+**Các bước**:
+- Đăng nhập `visual_user`, thêm Backpack, mở giỏ; so với `standard_user`.
+- Đo bằng Console: `document.querySelector('#checkout').getBoundingClientRect().y` và `#continue-shopping`.
+
 **Mong đợi** (Q11): nút Checkout cùng hàng với Continue Shopping (như `standard_user`: cả 2 ở y=412).
+
 **Thực tế**: Checkout ở y=0 (góc trên phải, đè vùng tiêu đề), lệch 412 px so với Continue Shopping.
 
 ![BUG-18](<evidence/bugs/[id_bug_18]_BUG-18/manual/02-visual_user.png>)
 
-**Evidence**: [tự động](<evidence/bugs/[id_bug_18]_BUG-18/TC-036/README.md>) · [tái hiện độc lập, so 2 tài khoản](<evidence/bugs/[id_bug_18]_BUG-18/manual/README.md>) · **Test tự động**: TC-036.
+**Evidence**:
+- [tự động](<evidence/bugs/[id_bug_18]_BUG-18/TC-036/README.md>)
+- [tái hiện độc lập, so 2 tài khoản](<evidence/bugs/[id_bug_18]_BUG-18/manual/README.md>)
+- **Test tự động**: TC-036.
 
 ---
 
@@ -418,12 +519,16 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | **Liên quan** | AC-6 · Q5 · TVP-015 · TC-030 · O-13 |
 
 **Các bước**: đăng nhập `standard_user`, không thêm gì, mở giỏ, bấm **Checkout**.
+
 **Mong đợi** (Q5): không cho thanh toán khi giỏ trống (khóa nút hoặc báo lỗi, vẫn ở `/cart.html`).
+
 **Thực tế**: nút bấm được, sang `/checkout-step-one.html`, tiêu đề `Checkout: Your Information`.
 
 ![BUG-19](<evidence/bugs/[id_bug_19]_BUG-19/manual/02-sau-khi-bam-checkout.png>)
 
-**Evidence**: [tự động](<evidence/bugs/[id_bug_19]_BUG-19/TC-030/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_19]_BUG-19/manual/README.md>) · **Test tự động**: TC-030.
+**Evidence**:
+- [tự động](<evidence/bugs/[id_bug_19]_BUG-19/TC-030/README.md>) · [tái hiện độc lập](<evidence/bugs/[id_bug_19]_BUG-19/manual/README.md>)
+- **Test tự động**: TC-030.
 
 ---
 
@@ -434,7 +539,10 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 
 ## Phương pháp và bằng chứng
 - **Lần chạy**: [`run-20261125-150817`](run-results/run-20261125-150817.json) (nội dung lỗi trong `error_details`) · chạy lặp [`stability-20261125-1512`](run-results/stability-20261125-1512.json) · phân loại: [`triage.md`](triage.md).
-- **Evidence tự động** chụp ngay sau lần chạy trên, cùng code (`npm run test:evidence`). **Tái hiện độc lập** (2026-11-25): script riêng [`tests/repro/saucedemo-products-cart-screen.repro.ts`](../../tests/repro/saucedemo-products-cart-screen.repro.ts) (`npm run repro`), **không** dùng code test, mỗi tình huống phiên trình duyệt mới, chạy 2 lần; ảnh trong thư mục `manual/` của từng bug. Các bước trong từng bug viết để làm **bằng tay**; script làm đúng các bước đó bằng locator riêng.
+- **Evidence tự động** chụp ngay sau lần chạy trên, cùng code (`npm run test:evidence`).
+  - **Tái hiện độc lập** (2026-11-25): script riêng [`tests/repro/saucedemo-products-cart-screen.repro.ts`](../../tests/repro/saucedemo-products-cart-screen.repro.ts) (`npm run repro`), **không** dùng code test, mỗi tình huống phiên trình duyệt mới, chạy 2 lần
+  - Ảnh trong thư mục `manual/` của từng bug.
+  - Các bước trong từng bug viết để làm **bằng tay**; script làm đúng các bước đó bằng locator riêng.
 
 ## Ghi chú
 - **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-25 · **Trạng thái duyệt**: HITL #3 (2026-11-25) duyệt 16 bug, giữ mức đề xuất, riêng BUG-06 nâng Medium; **BUG-21** phát hiện sau đó (review-defects A3), người duyệt chốt là bug Low, sau review cuối (phần mô tả bị mất) **nâng lên Medium**.

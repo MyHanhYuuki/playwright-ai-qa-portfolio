@@ -31,7 +31,12 @@ Tên endpoint dùng trong mọi tài liệu của feature:
 - BR-1: `POST /auth` với body JSON đúng tài khoản quản trị trả `200`, `Content-Type: application/json`, body có `token` là chuỗi không rỗng (AC-1, AC-5). Tài khoản đọc từ biến môi trường: tên đăng nhập và **mật khẩu quản trị từ biến môi trường (mặc định: giá trị công khai trong tài liệu)**; không ghi mật khẩu trong TC.
 - BR-2: Sai tên đăng nhập, sai mật khẩu, thiếu trường → body **không** có `token` (AC-2). Mã HTTP: **`401`** khi sai tài khoản (chuỗi sai), **`400`** khi thiếu trường / sai kiểu (Q2; hiện trạng `200` là BUG-37). Thông báo: nguyên văn hiện hành `{"reason":"Bad credentials"}` (knowledge-base), **cùng một thông báo** cho mọi kiểu sai, không lộ tài khoản có tồn tại hay không (knowledge-base).
 - BR-3: Mật khẩu **phân biệt hoa thường, không cắt khoảng trắng**; tên đăng nhập theo hiện trạng (hiện cũng phân biệt hoa thường, không cắt) (knowledge-base SD-101).
-- BR-4: Token vừa cấp dùng được cho `PUT`, `PATCH`, `DELETE /booking/:id` qua `Cookie: token=<token>` (AC-3). Token không do hệ thống cấp (tự tạo, bị sửa) phải bị từ chối (knowledge-base: phiên giả mạo là bug bảo mật); mã từ chối **`403`** (RB-102 Q4: `403` là hợp đồng, `401` là cải tiến; một quyết định cho cả 2 feature). Token có hiệu lực trong cùng chu kỳ reset ~10 phút; token cũ vẫn dùng được khi đã cấp token mới là đúng; chiến lược reset 3 dấu hiệu (Q6, `known-issues.md`). Phân chia với RB-102 theo Q7.
+- BR-4:
+  - Token vừa cấp dùng được cho `PUT`, `PATCH`, `DELETE /booking/:id` qua `Cookie: token=<token>` (AC-3).
+  - Token không do hệ thống cấp (tự tạo, bị sửa) phải bị từ chối (knowledge-base: phiên giả mạo là bug bảo mật)
+  - Mã từ chối **`403`** (RB-102 Q4: `403` là hợp đồng, `401` là cải tiến; một quyết định cho cả 2 feature).
+  - Token có hiệu lực trong cùng chu kỳ reset ~10 phút; token cũ vẫn dùng được khi đã cấp token mới là đúng; chiến lược reset 3 dấu hiệu (Q6, `known-issues.md`).
+  - Phân chia với RB-102 theo Q7.
 - BR-5: `GET /ping` trả **`201`** kèm thân `Created` (AC-4; hợp đồng tài liệu, quyết định chung với RB-102 Q6; Q1 là dòng tham chiếu). Tiêu đề `Success 200` của tài liệu là lỗi trình bày (IMP-06).
 - BR-6: **Mọi** phản hồi của `POST /auth` là JSON (AC-5), kể cả lỗi `400` / `413` (Q3; hiện trạng `text/plain` là BUG-38).
 - BR-7: Body chính thức là JSON; URL-encoded được chấp nhận; định dạng không hỗ trợ trả **`415`** JSON, không báo `Bad credentials` (Q4; hiện trạng là BUG-39). Thông tin đăng nhập trên query string bị từ chối. Sai phương thức: tối thiểu **4xx**, không `5xx` (Q8; `405` là IMP-01). Trường thừa bị bỏ qua (Q10).
@@ -40,12 +45,22 @@ Tên endpoint dùng trong mọi tài liệu của feature:
 - BR-10: Không có yêu cầu giới hạn thử sai (Q5): không phải bug, ghi **IMP-05** (Medium, rủi ro bảo mật), không kiểm tự động. Header bảo mật còn lại, `Cache-Control`: cải tiến IMP-02 (Q9).
 - BR-11: Ngân sách test: **≤ 30 lần đăng nhập thất bại / lần chạy**, tuần tự, nhóm sai tài khoản không chạy lặp, không retry (Q12).
 
-**Hành vi hiện tại lúc phân tích** (nay đã chốt ở HITL #1, xem BR ở trên): sai / thiếu thông tin trả `200` + `Bad credentials` (Q2); ping trả `201` (khớp tài liệu, Q1); `http://` được phục vụ (Q11); lỗi body trả `text/plain` (Q3); URL-encoded được cấp token, XML không (Q4); token sống tới khi API reset ở phút x1 UTC (Q6).
+**Hành vi hiện tại lúc phân tích** (nay đã chốt ở HITL #1, xem BR ở trên):
+- Sai / thiếu thông tin trả `200` + `Bad credentials` (Q2)
+- Ping trả `201` (khớp tài liệu, Q1)
+- `http://` được phục vụ (Q11)
+- Lỗi body trả `text/plain` (Q3)
+- URL-encoded được cấp token, XML không (Q4)
+- Token sống tới khi API reset ở phút x1 UTC (Q6).
 
 ## Quan sát thực tế (khám phá API ngày 2026-11-26)
 Cách khám phá: script Node nhỏ dùng `fetch` (không theo chuyển hướng), ghi đủ **mã, header, body** từng lần gọi; script để ngoài repo, không commit. Quan sát lạ đã chạy lại **ít nhất 2 lần**, kết quả giống nhau (ghi "2/2"). Header chung của mọi phản hồi (O-17) không nhắc lại ở từng dòng.
 
-**An toàn khi khám phá** (API công khai dùng chung): chỉ tạo **3 booking** riêng (firstname `QA-RB101`), sửa / xóa đúng 3 booking đó và đã xóa hết (GET sau xóa `404`); không đụng booking của người khác (kiểm token bằng booking không tồn tại, O-22). **15 lần** đăng nhập sai tài khoản (tính cả lần gửi trên query string và 2 lần qua HTTP thường ở O-24) + 7 lần thiếu trường / sai kiểu; không load test; không gửi mật khẩu thật qua HTTP thường.
+**An toàn khi khám phá** (API công khai dùng chung):
+- Chỉ tạo **3 booking** riêng (firstname `QA-RB101`), sửa / xóa đúng 3 booking đó và đã xóa hết (GET sau xóa `404`)
+- Không đụng booking của người khác (kiểm token bằng booking không tồn tại, O-22). **15 lần** đăng nhập sai tài khoản (tính cả lần gửi trên query string và 2 lần qua HTTP thường ở O-24) + 7 lần thiếu trường / sai kiểu
+- Không load test
+- Không gửi mật khẩu thật qua HTTP thường.
 
 | # | Endpoint | Thao tác | Kết quả quan sát | Ghi chú |
 |---|---|---|---|---|
@@ -131,7 +146,15 @@ Sau mỗi lần bị `403`, `GET` kiểm lại: booking **không đổi** (O-19)
 
 ## Phạm vi test
 - **Trong phạm vi**: AC-1 → AC-5; mọi lớp input của `POST /auth` ở bảng 2 (trừ tần suất); mọi phương thức trên 2 endpoint (bảng 1); token vừa cấp / token cũ / token giả trên `PUT`, `PATCH`, `DELETE` của booking tự tạo; luồng smoke ping → auth → dùng token (TVP-035); kiểm thụ động HTTP thường (TVP-036, chỉ tài khoản sai) và `Cache-Control` của phản hồi token (TVP-037).
-- **Ngoài phạm vi** (ghi trong `viewpoint.csv` với `scope=out`): giới hạn thử sai / dò mật khẩu (TVP-019, Q5); header bảo mật còn lại, CORS (TVP-020, Q9); Unicode ở tên / mật khẩu (TVP-038, Q12); thời gian phản hồi (TVP-021, knowledge-base); token hết hạn sau reset (TVP-022, Q6); ma trận quyền đầy đủ thuộc RB-102 AC-7 (TVP-029, Q7); ping khi API sập (TVP-034). Theo ticket: nghiệp vụ booking (RB-102), hiệu năng / tải, kiểm thử xâm nhập chuyên sâu, giao diện web.
+- **Ngoài phạm vi** (ghi trong `viewpoint.csv` với `scope=out`):
+   - Giới hạn thử sai / dò mật khẩu (TVP-019, Q5)
+   - Header bảo mật còn lại, CORS (TVP-020, Q9)
+   - Unicode ở tên / mật khẩu (TVP-038, Q12)
+   - Thời gian phản hồi (TVP-021, knowledge-base)
+   - Token hết hạn sau reset (TVP-022, Q6)
+   - Ma trận quyền đầy đủ thuộc RB-102 AC-7 (TVP-029, Q7)
+   - Ping khi API sập (TVP-034).
+   - Theo ticket: nghiệp vụ booking (RB-102), hiệu năng / tải, kiểm thử xâm nhập chuyên sâu, giao diện web.
 
 ## Review checklist
 | Mục | Kết quả | Ghi chú |
@@ -145,4 +168,6 @@ Sau mỗi lần bị `403`, `GET` kiểm lại: booking **không đổi** (O-19)
 | Kiểm soát truy cập? | ⚠️ | Token tự tạo / bị sửa / sai chỗ đều bị từ chối (`403`, hợp đồng theo RB-102 Q4), booking không đổi (O-19); không có lỗi kiểu BUG-02 của SD-101. Ranh giới với RB-102: Q7. API phục vụ cả HTTP thường, HITL #1 chốt bắt buộc HTTPS (O-24, Q11, BUG-40) |
 | Có câu hỏi blocking? | ✅ | 12 câu (7 blocking, 4 non-blocking, 1 tham chiếu Q1), **11 đã trả lời ở HITL #1** (2026-11-26, "theo đề xuất hết"; Q5 theo đính chính của qa-reviewer), xem [`q-and-a.md`](q-and-a.md). Câu đã có quy tắc chung trong knowledge-base không hỏi lại |
 
-**Bug phát hiện sớm** (đã xác nhận ở HITL #1): xem [`known-issues.md`](known-issues.md) (BUG-37 → BUG-40; bảng số tạm → số chính thức trong file đó; giới hạn thử sai là IMP-05, `/ping` trả `201` là lỗi tài liệu IMP-06). **Cải tiến**: [`improvements.md`](improvements.md) (IMP-01 → IMP-08; IMP-09 đã chuyển thành BUG-40).
+**Bug phát hiện sớm** (đã xác nhận ở HITL #1):
+- Xem [`known-issues.md`](known-issues.md) (BUG-37 → BUG-40; bảng số tạm → số chính thức trong file đó; giới hạn thử sai là IMP-05, `/ping` trả `201` là lỗi tài liệu IMP-06).
+- **Cải tiến**: [`improvements.md`](improvements.md) (IMP-01 → IMP-08; IMP-09 đã chuyển thành BUG-40).

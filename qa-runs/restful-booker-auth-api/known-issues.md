@@ -9,11 +9,22 @@ Bug và vấn đề RB-101 thấy khi phân tích, trước khi chạy test; m�
 - **Nguồn**: khám phá API 2026-11-26 ([`spec-review.md`](spec-review.md)) · [`q-and-a.md`](q-and-a.md)
 
 ## Quy tắc biến thể và cấp số
-**Cấp số**: **số chính thức BUG-37 → BUG-40** (chung cả repo, sau BUG-36 của SD-103) do orchestrator cấp ở HITL #1; RB-102 dùng tiếp BUG-41 → BUG-60 (BUG-60 phát hiện ở script-gen RB-102). Số tạm dùng lúc phân tích và cách quy đổi: bảng "Số tạm → số chính thức (HITL #1)" ngay dưới.
+**Cấp số**:
+- **số chính thức BUG-37 → BUG-40** (chung cả repo, sau BUG-36 của SD-103) do orchestrator cấp ở HITL #1; RB-102 dùng tiếp BUG-41 → BUG-60 (BUG-60 phát hiện ở script-gen RB-102).
+- Số tạm dùng lúc phân tích và cách quy đổi: bảng "Số tạm → số chính thức (HITL #1)" ngay dưới.
 
 **Quy tắc biến thể hay số mới** (`CLAUDE.md` điểm 4): cùng thành phần / cùng chỗ sửa → biến thể (giữ số); khác điểm kiểm → số mới.
-- **Đối chiếu bug cũ của repo**: BUG-01 → BUG-36 đều thuộc web SauceDemo (hệ thống khác, chỗ sửa khác), nên **không** có bug nào của RB-101 là biến thể của bug cũ. Riêng **BUG-02** (SD-101: tự tạo cookie phiên là vào được) đã được kiểm **dạng tương tự** trên API này: token tự tạo (`abc123` của tài liệu), token bị sửa 1 ký tự, viết hoa, rỗng đều bị từ chối và booking không đổi (O-19). **Không** có lỗi kiểu BUG-02 ở Restful Booker.
-- **Tách theo chỗ sửa** (quyết định chung của orchestrator, RB-102 áp dụng cùng quy tắc cho lỗi 500): lỗi ở **lớp đọc body / xử lý `Content-Type`** là bug riêng với lỗi ở **bước kiểm tài khoản**. Vì vậy: BUG-37 = mã HTTP khi kiểm tài khoản thất bại; **BUG-39** = định dạng body không hỗ trợ bị coi như thiếu trường rồi báo `Bad credentials` (sửa BUG-37 thành `401` thì BUG-39 vẫn sai: tài khoản đúng gửi XML sẽ nhận `401 Bad credentials`; expected của BUG-39 là `415`); **BUG-38** = lớp đọc body trả lỗi `text/plain` (cùng lớp với BUG-39 nhưng khác điểm kiểm: định dạng của **phản hồi** lỗi, không phải việc **nhận diện** định dạng gửi lên). **BUG-40** = cấu hình giao thức (HTTP / HTTPS), chỗ sửa ở hạ tầng.
+- **Đối chiếu bug cũ của repo**:
+   - BUG-01 → BUG-36 đều thuộc web SauceDemo (hệ thống khác, chỗ sửa khác), nên **không** có bug nào của RB-101 là biến thể của bug cũ.
+   - Riêng **BUG-02** (SD-101: tự tạo cookie phiên là vào được) đã được kiểm **dạng tương tự** trên API này: token tự tạo (`abc123` của tài liệu), token bị sửa 1 ký tự, viết hoa, rỗng đều bị từ chối và booking không đổi (O-19).
+   - **Không** có lỗi kiểu BUG-02 ở Restful Booker.
+
+- **Tách theo chỗ sửa** (quyết định chung của orchestrator, RB-102 áp dụng cùng quy tắc cho lỗi 500):
+   - Lỗi ở **lớp đọc body / xử lý `Content-Type`** là bug riêng với lỗi ở **bước kiểm tài khoản**.
+   - Vì vậy: BUG-37 = mã HTTP khi kiểm tài khoản thất bại
+   - **BUG-39** = định dạng body không hỗ trợ bị coi như thiếu trường rồi báo `Bad credentials` (sửa BUG-37 thành `401` thì BUG-39 vẫn sai: tài khoản đúng gửi XML sẽ nhận `401 Bad credentials`; expected của BUG-39 là `415`)
+   - **BUG-38** = lớp đọc body trả lỗi `text/plain` (cùng lớp với BUG-39 nhưng khác điểm kiểm: định dạng của **phản hồi** lỗi, không phải việc **nhận diện** định dạng gửi lên).
+   - **BUG-40** = cấu hình giao thức (HTTP / HTTPS), chỗ sửa ở hạ tầng.
 
 ## Số tạm → số chính thức (HITL #1)
 | Số tạm | Số chính thức | Mức | Ghi chú |
@@ -26,7 +37,14 @@ Bug và vấn đề RB-101 thấy khi phân tích, trước khi chạy test; m�
 | BUG-A6 | **BUG-40** | Medium | API phục vụ trên HTTP thường (thêm sau review A1) |
 
 ## Bug đã biết (chia theo endpoint)
-Bug nào test không bắt được tức là test sai. Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`). **HITL #1 (2026-11-26) đã trả lời cả 11 câu** ("theo đề xuất hết", Q1 là dòng tham chiếu): 4 bug trong mục này **đã xác nhận**; giới hạn thử sai **không phải bug** (IMP-05, đính chính của qa-reviewer); `/ping` trả `201` là hợp đồng tài liệu (IMP-06). Quyết định chi tiết: mục "Quyết định HITL #1". Quy tắc tách bug: mục "Quy tắc biến thể và cấp số".
+
+- Bug nào test không bắt được tức là test sai.
+- Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`).
+- **HITL #1 (2026-11-26) đã trả lời cả 11 câu** ("theo đề xuất hết", Q1 là dòng tham chiếu): 4 bug trong mục này **đã xác nhận**
+- Giới hạn thử sai **không phải bug** (IMP-05, đính chính của qa-reviewer)
+- `/ping` trả `201` là hợp đồng tài liệu (IMP-06).
+- Quyết định chi tiết: mục "Quyết định HITL #1".
+- Quy tắc tách bug: mục "Quy tắc biến thể và cấp số".
 
 ### Chung: cả 2 endpoint
 | ID | Endpoint | Mô tả | Bằng chứng | Mức | Viewpoint phải bắt | Trạng thái |
@@ -72,18 +90,29 @@ Người dùng trả lời "theo đề xuất hết": mọi đề xuất trong `
 
 ## Lưu ý cho bước sau (test-impl, script-gen)
 - **An toàn trên API công khai dùng chung**: chỉ sửa / xóa booking **do test tự tạo** (firstname `QA-RB101…`), xóa ngay trong test (kể cả khi test fail: dọn trong `afterEach` / `finally`). Không load test.
-- **Ngân sách đăng nhập thất bại** (HITL #1, Q12): **≤ 30 lần / lần chạy**, gọi **tuần tự** (không song song), nhóm test sai tài khoản **không** chạy lặp (`test:stability` dùng `-g` / `--grep-invert` loại nhóm này) và không retry. Viewpoint `in` cần khoảng **30 lần**: 27 lần qua bước kiểm tài khoản (TVP-004 → TVP-011, TVP-014 3 đại diện, TVP-016, TVP-036) + 3 lần bị lớp đọc body chặn (TVP-012, TVP-013).
+- **Ngân sách đăng nhập thất bại** (HITL #1, Q12):
+   - **≤ 30 lần / lần chạy**, gọi **tuần tự** (không song song), nhóm test sai tài khoản **không** chạy lặp (`test:stability` dùng `-g` / `--grep-invert` loại nhóm này) và không retry.
+   - Viewpoint `in` cần khoảng **30 lần**: 27 lần qua bước kiểm tài khoản (TVP-004 → TVP-011, TVP-014 3 đại diện, TVP-016, TVP-036) + 3 lần bị lớp đọc body chặn (TVP-012, TVP-013).
+
 - **Không gửi mật khẩu thật qua HTTP thường**: TVP-036 chỉ dùng tài khoản sai.
 - **Mật khẩu**: mật khẩu quản trị từ biến môi trường (mặc định: giá trị công khai trong tài liệu), không ghi trong TC / code. Không ghi token thật vào tài liệu, log, annotation (chỉ ghi độ dài / định dạng).
 - **Chiến lược reset của API** (đoạn dùng chung với RB-102, orchestrator chốt 2026-11-26, HITL #1 Q6):
   - **Không** dùng `retries` của Playwright cho spec của feature này.
   - **Không** lấy token trong `beforeAll`; mỗi test tự lấy token mới ngay trước khi dùng, khoảng "cấp token → dùng" chỉ vài giây.
-  - Khi một bước dùng token vừa cấp bị từ chối (hoặc booking vừa tự tạo bị `404`), test kiểm **đủ 3 dấu hiệu** của lần reset: (1) booking của chính test trả `404`; (2) một token **mới** dùng cho `PATCH /booking/999999999` **không bị `403`** (token mới hợp lệ, tức API không chặn) (không dựa vào mã `405` hiện tại: đó là BUG-52 của RB-102, sửa thành `404` thì dấu hiệu vẫn đúng; review RB-102 lượt 2 R1); (3) thời điểm lỗi nằm trong cửa sổ **x0:50 → x1:30 UTC** quanh lần reset ở phút x1.
+  - Khi một bước dùng token vừa cấp bị từ chối (hoặc booking vừa tự tạo bị `404`), test kiểm **đủ 3 dấu hiệu** của lần reset:
+    - (1) booking của chính test trả `404`
+    - (2) một token **mới** dùng cho `PATCH /booking/999999999` **không bị `403`** (token mới hợp lệ, tức API không chặn) (không dựa vào mã `405` hiện tại: đó là BUG-52 của RB-102, sửa thành `404` thì dấu hiệu vẫn đúng; review RB-102 lượt 2 R1)
+    - (3) thời điểm lỗi nằm trong cửa sổ **x0:50 → x1:30 UTC** quanh lần reset ở phút x1.
   - Đủ 3 dấu hiệu → làm lại phần chuẩn bị **một lần ngay trong test** (token mới + booking mới) và gắn annotation `env-reset`. Thiếu một dấu hiệu, hoặc gặp reset lần 2 trong cùng test → **fail** như lỗi thật. Executor báo số test có `env-reset` (không tính là "đạt sạch").
   - Bước dọn dẹp chấp nhận `403` / `404` (booking đã bị reset xóa), ghi annotation, không làm test fail vì bước dọn. Trước khi xóa, `GET` id và **chỉ xóa khi `firstname` là của test** (sau reset, id cũ có thể đã thuộc người khác), như RB-102.
   - Heroku trả `503` / ứng dụng đang ngủ (lần gọi đầu chậm, lỗi `H1x`) là **lỗi môi trường**, không phải bug.
 - **Mã từ chối khi token sai**: **`403`** (HITL #1, RB-102 Q4, một quyết định cho cả 2 feature); TVP-028 đọc expected từ dữ liệu dùng chung với RB-102, không viết số cứng trong test.
-- **AC-2 tách hai bước kiểm**: (1) body **không có** `token` (AC-2, hiện đạt), (2) mã `401` / `400` (BUG-37, dự kiến FAIL). Một TC dương tính cho (1) không được dùng `test.fail()` chung với (2); bài học L4, L15: kiểm từng bước riêng để biết bước nào fail. **Thứ tự kiểm bắt buộc** (review-test-impl D1, `test-data.md` TD-28 "Ghi chú cho script-gen"): gửi mọi biến thể → `expect.soft` (1) và các bước đang đạt của mọi biến thể → chặn cứng `expect(test.info().errors).toHaveLength(0)` → `test.fail()` → `expect.soft` (2). `test.fail()` đánh dấu cả test, nên thiếu bước chặn cứng thì lỗi (1) bị tính là "fail như mong đợi".
+- **AC-2 tách hai bước kiểm**:
+   - (1) body **không có** `token` (AC-2, hiện đạt), (2) mã `401` / `400` (BUG-37, dự kiến FAIL).
+   - Một TC dương tính cho (1) không được dùng `test.fail()` chung với (2); bài học L4, L15: kiểm từng bước riêng để biết bước nào fail.
+   - **Thứ tự kiểm bắt buộc** (review-test-impl D1, `test-data.md` TD-28 "Ghi chú cho script-gen"): gửi mọi biến thể → `expect.soft` (1) và các bước đang đạt của mọi biến thể → chặn cứng `expect(test.info().errors).toHaveLength(0)` → `test.fail()` → `expect.soft` (2).
+   - `test.fail()` đánh dấu cả test, nên thiếu bước chặn cứng thì lỗi (1) bị tính là "fail như mong đợi".
+
 - **Đối chứng** (bài học L15): TC sai tài khoản phải có bước đối chứng đăng nhập đúng trong cùng điều kiện (cùng header) trả `token`, để chứng minh `Bad credentials` là do dữ liệu sai chứ không do định dạng. TC dương tính AC-3 (TVP-023 → TVP-025) có đối chứng âm TVP-028 trên cùng booking, cùng method.
 - **Oracle token** (AC-1): chỉ assert "chuỗi không rỗng" và "đôi một khác nhau"; độ dài / bộ ký tự chỉ ghi annotation (review B5).
 - `Content-Type` phản hồi so theo **media type** (`application/json`), không so cả chuỗi `; charset=utf-8`.

@@ -9,7 +9,9 @@ Ticket mô phỏng cho màn hình đăng nhập Swag Labs (SauceDemo): user stor
 
 ## User story
 **Là** khách hàng của Swag Labs,
+
 **tôi muốn** đăng nhập bằng username và password,
+
 **để** xem danh sách sản phẩm và mua hàng.
 
 ## Acceptance Criteria

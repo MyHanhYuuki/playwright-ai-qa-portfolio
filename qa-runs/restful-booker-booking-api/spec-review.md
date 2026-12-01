@@ -43,26 +43,50 @@ HITL #1 (2026-11-26) đã trả lời: người duyệt chấp nhận **mọi đ
 
 ## Business Rules (rút ra từ requirement, knowledge-base và câu trả lời HITL #1, 2026-11-26)
 - BR-1 (AC-1): `POST /booking` hợp lệ trả 200, `Content-Type: application/json`, `bookingid` là số nguyên dương, `booking` giống **từng trường** đã gửi (7 giá trị lá: 6 trường cấp 1 trừ `bookingdates` + 2 trường con của `bookingdates`). Đọc lại bằng `GET /booking/:id` cũng giống từng trường.
-- BR-2 (AC-1, Q1 a, b, f; Q9 b): `firstname`, `lastname`, `totalprice`, `depositpaid`, `bookingdates.checkin`, `bookingdates.checkout` bắt buộc; `additionalneeds` tùy chọn, là **chuỗi** (khác chuỗi → 400, `null` = không có). Thiếu trường bắt buộc / `null` / sai cấu trúc → **400**, **không** tạo booking (BUG-41). Thiếu hoặc sai `Content-Type` → **415**; body không đọc được → **400** (BUG-58). Lỗi do client gửi sai **không bao giờ** được trả 5xx.
+- BR-2 (AC-1, Q1 a, b, f; Q9 b): `firstname`, `lastname`, `totalprice`, `depositpaid`, `bookingdates.checkin`, `bookingdates.checkout` bắt buộc; `additionalneeds` tùy chọn, là **chuỗi** (khác chuỗi → 400, `null` = không có).
+  - Thiếu trường bắt buộc / `null` / sai cấu trúc → **400**, **không** tạo booking (BUG-41).
+  - Thiếu hoặc sai `Content-Type` → **415**; body không đọc được → **400** (BUG-58).
+  - Lỗi do client gửi sai **không bao giờ** được trả 5xx.
 - BR-3 (Q2 a → e): `totalprice` là số, có thể có số lẻ (tối đa 2 chữ số), lưu **đúng giá trị đã gửi**; chuỗi / `null` / boolean → **400**; `0` hợp lệ, **âm → 400** (BUG-57); chưa có giới hạn trên. `depositpaid` JSON chỉ `true` / `false`, khác → **400**; body urlencoded `false` / `true` phải lưu đúng nghĩa (BUG-42, BUG-43).
 - BR-4 (Q3 a → d): ngày chỉ nhận `CCYY-MM-DD` là ngày có thật, năm 0001 → 9999; khác (kể cả có giờ / múi giờ) → **400**. Không bao giờ lưu giá trị không phải ngày (`0NaN-aN-aN`) hay ngày khác ngày đã gửi (BUG-44). `checkout` phải **sau** `checkin` ít nhất 1 đêm, trước hoặc bằng → **400** (BUG-56). Ngày quá khứ **được**.
-- BR-5 (knowledge-base; Q1 c, d, e): `firstname`, `lastname` rỗng / chỉ khoảng trắng coi như **thiếu** → **400** (quy tắc SD-103 Q4: cắt khoảng trắng **để kiểm**); `PATCH` không được đặt trường bắt buộc thành `null` / rỗng → 400 (BUG-55). Server **lưu nguyên văn**, không cắt khoảng trắng khi lưu (BUG-59). Độ dài coi như không giới hạn: test chuỗi rất dài (5000 ký tự), không làm BVA (quy tắc SD-101).
+- BR-5 (knowledge-base; Q1 c, d, e): `firstname`, `lastname` rỗng / chỉ khoảng trắng coi như **thiếu** → **400** (quy tắc SD-103 Q4: cắt khoảng trắng **để kiểm**); `PATCH` không được đặt trường bắt buộc thành `null` / rỗng → 400 (BUG-55).
+  - Server **lưu nguyên văn**, không cắt khoảng trắng khi lưu (BUG-59).
+  - Độ dài coi như không giới hạn: test chuỗi rất dài (5000 ký tự), không làm BVA (quy tắc SD-101).
 - BR-6 (AC-2, knowledge-base, Q5): id không tồn tại, đã xóa hoặc **sai định dạng** (không phải số nguyên dương thuần: `1.5`, `12abc`, `0012`) → **404** và không thao tác được, ở cả `GET`, `PUT`, `PATCH`, `DELETE` (BUG-52, BUG-54).
-- BR-7 (AC-3, Q7 a → f): lọc `checkin=D` trả booking có `checkin ≥ D`; lọc `checkout=D` trả booking có `checkout ≥ D` (BUG-46, BUG-47). Lọc tên khớp **chính xác**, **phân biệt hoa thường**, không khớp một phần, không cắt khoảng trắng; `firstname=` rỗng → `[]`; nhiều tham số là **"và"**. Giá trị lọc sai, lặp tham số, dạng object / mảng / toán tử → **400**, không 500, **không âm thầm bỏ qua bộ lọc** (BUG-48).
+- BR-7 (AC-3, Q7 a → f): lọc `checkin=D` trả booking có `checkin ≥ D`; lọc `checkout=D` trả booking có `checkout ≥ D` (BUG-46, BUG-47).
+  - Lọc tên khớp **chính xác**, **phân biệt hoa thường**, không khớp một phần, không cắt khoảng trắng; `firstname=` rỗng → `[]`; nhiều tham số là **"và"**.
+  - Giá trị lọc sai, lặp tham số, dạng object / mảng / toán tử → **400**, không 500, **không âm thầm bỏ qua bộ lọc** (BUG-48).
 - BR-8 (AC-4, Q8): `PUT` thay toàn bộ: trường tùy chọn không gửi thì **bị xóa** (BUG-53). Trường hệ thống (`bookingid`) trong body **bị bỏ qua** như `POST`, **không** được đổi id của booking (BUG-51).
 - BR-9 (AC-5): `PATCH` chỉ đổi trường được gửi, **kể cả trường con** của `bookingdates`: gửi `{"bookingdates":{"checkin":…}}` thì `checkout` giữ nguyên (BUG-45).
 - BR-10 (AC-6, quy tắc chung RB-101 / RB-102): `DELETE` thành công trả **201** (hợp đồng tài liệu: ví dụ `201` + "Default HTTP 201 response"), sau đó `GET` 404 và id không còn trong `GET /booking`. Đề xuất đổi sang 204: IMP-03.
-- BR-11 (AC-7, Q4): thiếu / sai thông tin xác thực → **403** và booking **giữ nguyên từng trường**, không bị xóa (quyết định chung, RB-101 theo; 401 là cải tiến IMP-02). Kiểu xác thực hợp lệ: `Cookie: token=<token>`, `Authorization: Basic <base64(tên đăng nhập:mật khẩu quản trị)>`. Mật khẩu quản trị lấy **từ biến môi trường** (mặc định: giá trị công khai trong tài liệu), không ghi cứng trong test. RB-102 sở hữu **toàn bộ ma trận quyền** (24 kiểu × `PUT` / `PATCH` / `DELETE`) và `Basic`; hạn token, token cũ thuộc RB-101.
-- BR-12 (AC-8, Q9): `Accept: application/json` / `application/xml` trả đúng định dạng **và** đúng header `Content-Type` tương ứng (BUG-50). `Accept` không hỗ trợ → **406**, không tạo / sửa (BUG-49). `GET /booking` chỉ trả JSON (đúng). `Content-Type: application/json` / `text/xml` / `application/x-www-form-urlencoded` (3 định dạng tài liệu công bố) đọc được body và lưu đúng từng trường; `application/xml` cho body là cải tiến IMP-11.
+- BR-11 (AC-7, Q4): thiếu / sai thông tin xác thực → **403** và booking **giữ nguyên từng trường**, không bị xóa (quyết định chung, RB-101 theo; 401 là cải tiến IMP-02).
+  - Kiểu xác thực hợp lệ: `Cookie: token=<token>`, `Authorization: Basic <base64(tên đăng nhập:mật khẩu quản trị)>`.
+  - Mật khẩu quản trị lấy **từ biến môi trường** (mặc định: giá trị công khai trong tài liệu), không ghi cứng trong test.
+  - RB-102 sở hữu **toàn bộ ma trận quyền** (24 kiểu × `PUT` / `PATCH` / `DELETE`) và `Basic`; hạn token, token cũ thuộc RB-101.
+- BR-12 (AC-8, Q9): `Accept: application/json` / `application/xml` trả đúng định dạng **và** đúng header `Content-Type` tương ứng (BUG-50).
+  - `Accept` không hỗ trợ → **406**, không tạo / sửa (BUG-49).
+  - `GET /booking` chỉ trả JSON (đúng).
+  - `Content-Type: application/json` / `text/xml` / `application/x-www-form-urlencoded` (3 định dạng tài liệu công bố) đọc được body và lưu đúng từng trường; `application/xml` cho body là cải tiến IMP-11.
 - BR-13 (knowledge-base, SD-103 HITL #2): thao tác tạo **không thành công** (trả mã lỗi) thì **không được để lại dữ liệu**. `POST` trả 418 mà vẫn tạo booking là bug (BUG-49).
 - BR-14 (knowledge-base): thao tác ghi dựa trên **dữ liệu hiện tại**; không có cơ chế chống ghi đè (`If-Match`) là cải tiến (IMP-06), không phải bug khi AC không nêu.
 - BR-15 (Q10): `POST` 2 lần cùng body tạo **2 booking** khác id là **đúng**; chống trùng là cải tiến IMP-07.
 - BR-16 (Q12): chiến lược dữ liệu chung RB-101 / RB-102 (mục Dependencies); Heroku 503 là lỗi môi trường; **kiểm chủ sở hữu cả 2 id ngay trước** mọi request có `bookingid` trong body.
 
-**Hành vi hiện tại đã được HITL #1 xác nhận là đúng**: không có quyền → 403 (Q4); lọc tên phân biệt hoa thường, khớp chính xác, nhiều điều kiện là "và" (Q7); `POST` 2 lần cùng body tạo 2 booking (Q10); `GET /booking` chỉ JSON (Q9 c); `DELETE` → 201 (quy tắc chung, BR-10). Hiện trạng **không** đúng (đã thành bug): id không tồn tại → 405 (BUG-52), cắt khoảng trắng khi lưu (BUG-59), `PUT` giữ `additionalneeds` cũ (BUG-53).
+**Hành vi hiện tại đã được HITL #1 xác nhận là đúng**:
+- Không có quyền → 403 (Q4)
+- Lọc tên phân biệt hoa thường, khớp chính xác, nhiều điều kiện là "và" (Q7)
+- `POST` 2 lần cùng body tạo 2 booking (Q10)
+- `GET /booking` chỉ JSON (Q9 c)
+- `DELETE` → 201 (quy tắc chung, BR-10).
+- Hiện trạng **không** đúng (đã thành bug): id không tồn tại → 405 (BUG-52), cắt khoảng trắng khi lưu (BUG-59), `PUT` giữ `additionalneeds` cũ (BUG-53).
 
 ## Quan sát thực tế (khám phá API ngày 2026-11-26, script Node dùng `fetch`, mỗi request độc lập, không cookie phiên)
-Quan sát lạ đã chạy lại **≥ 2 lần** (ghi "2/2"); ô nào chỉ 1 lần ghi rõ "1/1". Mọi booking dùng để thử có `firstname` bắt đầu bằng `QA-RB102`; chỉ sửa / xóa booking của mình; đã xóa hết khi xong (O-36). Lần khám phá đầu ~500 request; lần bổ sung sau review (O-37 → O-43, chạy lại ô 1/1) ~140 request với `firstname` cố định theo lần chạy, dọn bằng một truy vấn lọc. Token lấy bằng `POST /auth` với tài khoản quản trị (mật khẩu quản trị từ biến môi trường, mặc định: giá trị công khai trong tài liệu). Cột **Endpoint** dùng tên ở bảng trên.
+
+- Quan sát lạ đã chạy lại **≥ 2 lần** (ghi "2/2"); ô nào chỉ 1 lần ghi rõ "1/1".
+- Mọi booking dùng để thử có `firstname` bắt đầu bằng `QA-RB102`; chỉ sửa / xóa booking của mình; đã xóa hết khi xong (O-36).
+- Lần khám phá đầu ~500 request; lần bổ sung sau review (O-37 → O-43, chạy lại ô 1/1) ~140 request với `firstname` cố định theo lần chạy, dọn bằng một truy vấn lọc.
+- Token lấy bằng `POST /auth` với tài khoản quản trị (mật khẩu quản trị từ biến môi trường, mặc định: giá trị công khai trong tài liệu).
+- Cột **Endpoint** dùng tên ở bảng trên.
 
 | # | Endpoint | Thao tác | Kết quả quan sát | Ghi chú |
 |---|---|---|---|---|
@@ -186,12 +210,44 @@ Mã từ chối: **403 là đúng** (Q4, HITL #1; quyết định chung cho cả
 ## Dependencies
 - RB-101 (`restful-booker-auth-api`): `POST /auth` cấp token cho `PUT` / `PATCH` / `DELETE`. Hạn token, token cũ sau khi cấp token mới, thu hồi token thuộc RB-101 (RB-101 Q6, TVP-026).
 - Biến môi trường cho tên đăng nhập / mật khẩu quản trị (mặc định: giá trị công khai trong tài liệu), dùng cho token và `Authorization: Basic`. Không ghi cứng. `requirement/apidoc.txt` là bản sao nguyên văn tài liệu công khai, có thông tin đăng nhập demo công khai (ghi chú ở đầu `requirement.md`).
-- Máy chủ công khai dùng chung (Heroku): người khác tạo / sửa / xóa song song, **dữ liệu bị đặt lại định kỳ** (O-04), có thể ngủ / trả 503. **Chiến lược chung RB-101 / RB-102** (chi tiết ở `known-issues.md` "Lưu ý cho bước sau"): không dùng `retries` của Playwright; chỉ coi là bị đặt lại khi đủ 3 dấu hiệu (booking của chính test trả 404; token mới gọi `PATCH /booking/999999999` **không bị 403** (không dựa vào mã 405 hiện tại: đó là BUG-52, sửa thành 404 thì dấu hiệu vẫn đúng); thời điểm trong cửa sổ x0:50 → x1:30 quanh lần đặt lại ở phút x1, giờ UTC); khi đó làm lại bước chuẩn bị **một lần** trong test và ghi annotation `env-reset`, đặt lại lần 2 thì fail; không lấy token trong `beforeAll`; dọn dẹp chấp nhận 403 / 404; Heroku 503 / máy chủ ngủ là lỗi môi trường. `firstname` cố định theo lần chạy để một truy vấn lọc tìm được mọi booking sót (Q12).
+- Máy chủ công khai dùng chung (Heroku): người khác tạo / sửa / xóa song song, **dữ liệu bị đặt lại định kỳ** (O-04), có thể ngủ / trả 503.
+  - **Chiến lược chung RB-101 / RB-102** (chi tiết ở `known-issues.md` "Lưu ý cho bước sau"): không dùng `retries` của Playwright
+  - Chỉ coi là bị đặt lại khi đủ 3 dấu hiệu (booking của chính test trả 404; token mới gọi `PATCH /booking/999999999` **không bị 403** (không dựa vào mã 405 hiện tại: đó là BUG-52, sửa thành 404 thì dấu hiệu vẫn đúng); thời điểm trong cửa sổ x0:50 → x1:30 quanh lần đặt lại ở phút x1, giờ UTC)
+  - Khi đó làm lại bước chuẩn bị **một lần** trong test và ghi annotation `env-reset`, đặt lại lần 2 thì fail
+  - Không lấy token trong `beforeAll`
+  - Dọn dẹp chấp nhận 403 / 404
+  - Heroku 503 / máy chủ ngủ là lỗi môi trường.
+  - `firstname` cố định theo lần chạy để một truy vấn lọc tìm được mọi booking sót (Q12).
 - Playwright `APIRequestContext` (`request` fixture) cho test API; không cần trình duyệt.
 
 ## Phạm vi test
-- **Trong phạm vi**: AC-1 → AC-8 cho 6 endpoint; so **từng trường** (7 giá trị) khi tạo / đọc lại / sửa; thiếu từng trường; sai kiểu (cả `additionalneeds`); biên giá (0, âm, thập phân, rất lớn, 2^53 + 1, `0.005`) và ngày (`0001`, `9999`, `10000`, 31/04); ngày sai / không tồn tại / có múi giờ / `checkout` trước `checkin`; chuỗi rỗng, khoảng trắng, rất dài, tiếng Việt, HTML; trường thừa (kể cả `bookingid`); `PUT` thiếu trường vs `PATCH`, `PATCH` trường con; 3 định dạng body (JSON, XML, urlencoded); lọc tên (hoa thường, một phần, rỗng, kết hợp), lọc ngày (giá trị bằng, nhỏ hơn, lớn hơn; sai định dạng), tham số lọc dạng object / mảng / toán tử; `Accept` / `Content-Type` (JSON, XML, escape XML, không hỗ trợ, thiếu); phương thức không hỗ trợ; id không tồn tại / sai định dạng / đã xóa; ma trận 24 kiểu xác thực × 3 method và booking không đổi khi bị từ chối; xóa 2 lần, sửa sau khi xóa, `POST` 2 lần.
-- **Ngoài phạm vi** (ghi trong `viewpoint.csv` với `scope=out`): cấp / hết hạn / thu hồi token, token cũ (RB-101); hiệu năng, tải, kiểm thử xâm nhập chuyên sâu (ticket); giao diện web; `GET /ping` (RB-101); phân trang (IMP-04); khóa lạc quan `If-Match` (IMP-06); chủ sở hữu booking (ticket không có mô hình chủ sở hữu, TVP-063); `Accept: application/x-www-form-urlencoded` ngoài 2 định dạng của AC-8 (chỉ kiểm "không được tạo booking khi trả lỗi", BUG-49).
+- **Trong phạm vi**:
+   - AC-1 → AC-8 cho 6 endpoint
+   - So **từng trường** (7 giá trị) khi tạo / đọc lại / sửa
+   - Thiếu từng trường
+   - Sai kiểu (cả `additionalneeds`)
+   - Biên giá (0, âm, thập phân, rất lớn, 2^53 + 1, `0.005`) và ngày (`0001`, `9999`, `10000`, 31/04)
+   - Ngày sai / không tồn tại / có múi giờ / `checkout` trước `checkin`
+   - Chuỗi rỗng, khoảng trắng, rất dài, tiếng Việt, HTML
+   - Trường thừa (kể cả `bookingid`)
+   - `PUT` thiếu trường vs `PATCH`, `PATCH` trường con
+   - 3 định dạng body (JSON, XML, urlencoded)
+   - Lọc tên (hoa thường, một phần, rỗng, kết hợp), lọc ngày (giá trị bằng, nhỏ hơn, lớn hơn; sai định dạng), tham số lọc dạng object / mảng / toán tử
+   - `Accept` / `Content-Type` (JSON, XML, escape XML, không hỗ trợ, thiếu)
+   - Phương thức không hỗ trợ
+   - Id không tồn tại / sai định dạng / đã xóa
+   - Ma trận 24 kiểu xác thực × 3 method và booking không đổi khi bị từ chối
+   - Xóa 2 lần, sửa sau khi xóa, `POST` 2 lần.
+
+- **Ngoài phạm vi** (ghi trong `viewpoint.csv` với `scope=out`):
+   - Cấp / hết hạn / thu hồi token, token cũ (RB-101)
+   - Hiệu năng, tải, kiểm thử xâm nhập chuyên sâu (ticket)
+   - Giao diện web
+   - `GET /ping` (RB-101)
+   - Phân trang (IMP-04)
+   - Khóa lạc quan `If-Match` (IMP-06)
+   - Chủ sở hữu booking (ticket không có mô hình chủ sở hữu, TVP-063)
+   - `Accept: application/x-www-form-urlencoded` ngoài 2 định dạng của AC-8 (chỉ kiểm "không được tạo booking khi trả lỗi", BUG-49).
 
 ## Review checklist
 | Mục | Kết quả | Ghi chú |
@@ -205,4 +261,6 @@ Mã từ chối: **403 là đúng** (Q4, HITL #1; quyết định chung cho cả
 | Kiểm soát truy cập? | ✅ | 24 kiểu × 3 method (O-27, O-43): bị từ chối đều không đổi dữ liệu. 403 là đúng (Q4, chung với RB-101). Không có chủ sở hữu booking: `out` (TVP-063) |
 | Có câu hỏi blocking? | ✅ | 10 câu (7 blocking, 3 non-blocking), **cả 10 đã trả lời ở HITL #1** (2026-11-26, theo đề xuất) + 2 dòng tham chiếu (Q6 quy tắc chung 201, Q11 theo RB-101 Q6), xem [`q-and-a.md`](q-and-a.md). Điều đã có quy tắc trong knowledge-base không hỏi lại (id sai định dạng, chỉ khoảng trắng = trống, độ dài không giới hạn, tạo không thành công không để lại dữ liệu) |
 
-**Bug phát hiện sớm**: xem [`known-issues.md`](known-issues.md) (**BUG-41 → BUG-59**, số chính thức cấp ở HITL #1, và **BUG-60** phát hiện ở script-gen; bảng số tạm → số chính thức ở cuối `known-issues.md`). **Cải tiến**: [`improvements.md`](improvements.md) (IMP-01 → IMP-13).
+**Bug phát hiện sớm**:
+- Xem [`known-issues.md`](known-issues.md) (**BUG-41 → BUG-59**, số chính thức cấp ở HITL #1, và **BUG-60** phát hiện ở script-gen; bảng số tạm → số chính thức ở cuối `known-issues.md`).
+- **Cải tiến**: [`improvements.md`](improvements.md) (IMP-01 → IMP-13).

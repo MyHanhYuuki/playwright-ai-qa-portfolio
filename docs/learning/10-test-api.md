@@ -8,7 +8,13 @@ Bài này chạy trọn pipeline cho 2 nhóm endpoint của Restful Booker trên
 - **Review**: `reviews/` của từng feature
 
 ## Kết quả của bài
-Chạy **trọn pipeline** cho 2 nhóm endpoint của Restful Booker, mỗi nhóm một feature: RB-101 [`restful-booker-auth-api`](../../qa-runs/restful-booker-auth-api/) (`POST /auth` + `GET /ping`: 30 TC, 4 bug) và RB-102 [`restful-booker-booking-api`](../../qa-runs/restful-booker-booking-api/) (`/booking`: 69 TC, 20 bug). Kết quả: **99 TC**, **24 bug (BUG-37 → BUG-60)**. Xem [`defects.md` RB-101](../../qa-runs/restful-booker-auth-api/defects.md) · [`defects.md` RB-102](../../qa-runs/restful-booker-booking-api/defects.md) · RTM [RB-101](../../qa-runs/restful-booker-auth-api/rtm.md) · [RB-102](../../qa-runs/restful-booker-booking-api/rtm.md) · triage [RB-101](../../qa-runs/restful-booker-auth-api/triage.md) · [RB-102](../../qa-runs/restful-booker-booking-api/triage.md) · review: `reviews/` của từng feature.
+
+- Chạy **trọn pipeline** cho 2 nhóm endpoint của Restful Booker, mỗi nhóm một feature: RB-101 [`restful-booker-auth-api`](../../qa-runs/restful-booker-auth-api/) (`POST /auth` + `GET /ping`: 30 TC, 4 bug) và RB-102 [`restful-booker-booking-api`](../../qa-runs/restful-booker-booking-api/) (`/booking`: 69 TC, 20 bug).
+- Kết quả: **99 TC**, **24 bug (BUG-37 → BUG-60)**.
+- Xem [`defects.md` RB-101](../../qa-runs/restful-booker-auth-api/defects.md) · [`defects.md` RB-102](../../qa-runs/restful-booker-booking-api/defects.md)
+- RTM [RB-101](../../qa-runs/restful-booker-auth-api/rtm.md) · [RB-102](../../qa-runs/restful-booker-booking-api/rtm.md)
+- Triage [RB-101](../../qa-runs/restful-booker-auth-api/triage.md) · [RB-102](../../qa-runs/restful-booker-booking-api/triage.md)
+- Review: `reviews/` của từng feature.
 
 ## 🎯 Tại sao học
 - API là **tầng dưới** của mọi giao diện: web, app, đối tác đều gọi vào đó. Test API **nhanh** (không mở trình duyệt; 69 TC chạy 6,5 phút trên server công khai), **ổn định** (không có locator, không chờ render) và **bắt được thứ UI che mất**.
@@ -68,7 +74,11 @@ Thứ tự là cả nghệ thuật: nếu `test.fail()` đứng trước, một 
 
 ### 4. Oracle phải fail được: ví dụ body rỗng thật
 Bài học L15 gặp lại ở API, dạng khó thấy hơn:
-- Cần gửi request **body rỗng** (0 byte) để thử BUG-58 (`POST /booking` rỗng trả 500 thay vì 400). Script gửi `data: ''` kèm `Content-Type: application/json` thì Playwright đổi thành chuỗi JSON `""` (**2 byte**), server xử lý khác. Test xanh, kết luận "biến thể 4 đã hết lỗi" **sai** (review script-gen RB-102 A1). Sửa: `Buffer.alloc(0)` (0 byte). Công cụ khám phá thủ công cũng tự thêm `Accept: */*`, thư viện tự thêm `Content-Type`: muốn thử "không có header" phải viết request thô trên socket (BUG-58, BUG-60).
+- Cần gửi request **body rỗng** (0 byte) để thử BUG-58 (`POST /booking` rỗng trả 500 thay vì 400).
+  - Script gửi `data: ''` kèm `Content-Type: application/json` thì Playwright đổi thành chuỗi JSON `""` (**2 byte**), server xử lý khác.
+  - Test xanh, kết luận "biến thể 4 đã hết lỗi" **sai** (review script-gen RB-102 A1).
+  - Sửa: `Buffer.alloc(0)` (0 byte).
+  - Công cụ khám phá thủ công cũng tự thêm `Accept: */*`, thư viện tự thêm `Content-Type`: muốn thử "không có header" phải viết request thô trên socket (BUG-58, BUG-60).
 - `HEAD` "body rỗng 0 byte" **không thể sai** vì client không đọc body của HEAD: đổi thành "cùng mã, cùng header với GET" (RB-101 TC-026).
 - Dạng chung: **kiểm đúng cái đã gửi**. Trước khi tin kết quả, tự hỏi "request thật sự rời máy mình có đúng là thứ mình định thử không?". Evidence ghi đủ header và body đã gửi chính vì vậy.
 
@@ -76,11 +86,16 @@ Bài học L15 gặp lại ở API, dạng khó thấy hơn:
 Bug report cần bằng chứng không phụ thuộc vào chính bộ test (nếu client của bộ test sai thì bằng chứng cũng sai). `tests/repro/restful-booker-*.repro.ts`:
 - Không dùng client / spec của bộ test; request thô, quyền ghi bằng `Authorization: Basic` (bộ test dùng `Cookie`), không gọi `POST /auth` ở RB-102 nên không đụng ngân sách đăng nhập sai.
 - Chạy: `npm run repro -- <feature> -g BUG-41` → `evidence/bugs/<ticket>_<BUG>/manual/README.md` (bảng kết quả + mọi request).
-- **RB-102**: mỗi bug chạy **2 lần**, 20/20 bug tái hiện 2/2 lần, theo README hiện có 894 request (đợt A 466 + đợt B 428; tải thực tế đã gửi lớn hơn vì chạy lại, vd đợt A 822, ai-log #21), tạo và xóa 116 booking, sót 0. **RB-101**: 4 bug, **1/1** cho request đăng nhập sai (ngân sách không cho lặp), tổng 20 request, 8 lần đăng nhập sai; người duyệt chấp nhận 1/1 và đề nghị dùng các lần chạy tự động làm bằng chứng lặp.
+- **RB-102**:
+   - Mỗi bug chạy **2 lần**, 20/20 bug tái hiện 2/2 lần, theo README hiện có 894 request (đợt A 466 + đợt B 428; tải thực tế đã gửi lớn hơn vì chạy lại, vd đợt A 822, ai-log #21), tạo và xóa 116 booking, sót 0.
+- **RB-101**: 4 bug, **1/1** cho request đăng nhập sai (ngân sách không cho lặp), tổng 20 request, 8 lần đăng nhập sai; người duyệt chấp nhận 1/1 và đề nghị dùng các lần chạy tự động làm bằng chứng lặp.
 - Thử thêm **biến thể** (cùng thao tác ở method / định dạng khác, bài học L10): BUG-44 hóa ra có ở cả `PUT`, BUG-40 (HTTP thường, không HSTS) có ở cả `GET /booking`.
 
 ### 6. `check:docs`: máy kiểm trước, người soát sau
-Một lượt review của qa-reviewer tốn khoảng 150–350 nghìn token. Nhiều lỗi **đo được bằng máy**, không cần tốn người: `npm run check:docs` (`scripts/check-docs.mjs`) kiểm 8 thứ: CRLF, link tương đối trong `.md`, số cột CSV, TC id giữa CSV và spec, AC truy vết, BUG id đồng bộ giữa các file, trạng thái bug đọc được từ `defects.md`, thông tin riêng tư (đường dẫn máy, email, token). Cứ trước khi nộp review là chạy.
+
+- Một lượt review của qa-reviewer tốn khoảng 150–350 nghìn token.
+- Nhiều lỗi **đo được bằng máy**, không cần tốn người: `npm run check:docs` (`scripts/check-docs.mjs`) kiểm 8 thứ: CRLF, link tương đối trong `.md`, số cột CSV, TC id giữa CSV và spec, AC truy vết, BUG id đồng bộ giữa các file, trạng thái bug đọc được từ `defects.md`, thông tin riêng tư (đường dẫn máy, email, token).
+- Cứ trước khi nộp review là chạy.
 
 Ví dụ thật (review-defects RB-101 D1): `defects.md` lưu **CRLF**, RTM tách dòng theo `\n` nên mỗi dòng còn thừa `\r`, đọc được **0/4** trạng thái bug (RB-102 đọc 20/20). RTM không báo lỗi mà chỉ âm thầm ghi thiếu. Từ đó có kiểm tra số 7.
 

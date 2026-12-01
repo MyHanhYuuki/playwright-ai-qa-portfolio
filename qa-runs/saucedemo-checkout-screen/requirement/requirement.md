@@ -9,7 +9,9 @@ Ticket mô phỏng cho 3 màn hình thanh toán của Swag Labs (Thông tin, T�
 
 ## User story
 **Là** khách hàng đã đăng nhập Swag Labs và có sản phẩm trong giỏ,
+
 **tôi muốn** nhập thông tin giao hàng, xem lại đơn hàng và xác nhận mua,
+
 **để** hoàn tất việc mua hàng.
 
 ## Acceptance Criteria

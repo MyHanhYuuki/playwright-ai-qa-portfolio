@@ -1,6 +1,6 @@
 # Chuẩn phần mở đầu tài liệu
 
-Quy ước cho đoạn ngay sau `# Tiêu đề` của mọi file Markdown trong dự án: một câu mô tả, rồi vài dòng thông tin chính.
+Quy ước trình bày file Markdown trong dự án: phần mở đầu (mục 1 – 6: một câu mô tả, rồi vài dòng thông tin chính) và thân bài (mục 7: xuống dòng, danh sách, lùi lề, tô đậm).
 
 - **Áp dụng cho**: `qa-runs/<feature>/`, `docs/`, `docs/learning/`, `reviews/`
 - **File sinh tự động**: `rtm.md` (`scripts/build-rtm.mjs`) và `evidence/README.md` (`scripts/run-evidence.mjs`) in theo chuẩn này
@@ -98,3 +98,32 @@ Mức của qa-reviewer viết bằng chữ trong phần mở đầu: 🔴 = Cri
 ```
 
 Sau đó vào khung bài học của `CLAUDE.md` (🎯 · 🏭 · 👨‍🏫 · ⚠️ · ✅ · ❓). Danh sách việc dài (vd Bài 11 "làm 6 việc") chuyển thành mục `## Nội dung bài` ngay sau phần mở đầu. Bài 0, Bài 1 (không gắn chức năng): chỉ câu mô tả + 1 – 2 dòng (Áp dụng cho, Cách dùng).
+
+## 7. Trình bày thân bài
+
+Thân bài phải đọc lướt được: mỗi ý một dòng, có xuống dòng, lùi lề, tô đậm đúng chỗ. Chỉ sửa cách trình bày thì **không đổi chữ** nào.
+
+Quy tắc:
+
+1. **Một ý, một dòng.** Dòng văn xuôi không quá ~300 ký tự (2 – 3 câu). Dài hơn thì tách thành danh sách.
+2. **Từ 3 ý cùng loại trở lên thì dùng danh sách**, mỗi ý một dòng:
+   - bước làm theo thứ tự: `1.` `2.` `3.`;
+   - ý ngang hàng (kết quả từng bước, từng TC, từng biến thể): `-`.
+   - Không viết `1. … · 2. … · 3. …` hay `Bước 3: … Bước 4: …` liền trong một dòng. Dấu ` · ` chỉ để nối link hoặc mã ngắn (`[TC-004] · [TC-005]`).
+3. **Khối có nhãn cách nhau 1 dòng trống.** Hai dòng `**Nhãn**: …` liền nhau (hoặc ngay sau dòng cuối của danh sách) bị Markdown gộp thành **một đoạn**. Nhãn đứng riêng một dòng khi nội dung bên dưới là danh sách.
+4. **Ý con lùi lề** 2 – 3 dấu cách dưới ý cha. Không lồng quá 2 cấp.
+5. **Tô đậm có chọn lọc**: số liệu, mã lỗi, kết luận chính ("không gửi", **13/13**), 1 – 2 cụm mỗi ý. Không tô cả câu, không cắt cụm tô đậm qua 2 dòng.
+6. **Bảng**: ô không quá ~300 ký tự. Chi tiết dài đưa xuống dưới bảng thành danh sách, không dùng `<br>`.
+7. **Lệnh dài** (`curl`…): để trong khối ` ```bash `, hoặc là một ý riêng trong danh sách.
+
+Mẫu (bug report, trích BUG-41 [`defects.md`](../qa-runs/restful-booker-booking-api/defects.md#bug-41)):
+
+| Sai: một dòng, ba ý | Đúng: nhãn + danh sách |
+|---|---|
+| `**Thực tế**: bước 1 → 4: 13/13 request trả HTTP 500, … Bước 5: [] (…). Đối chứng PUT … trả 400 Bad Request.` | `**Thực tế**:` rồi 3 dòng `- Bước 1 → 4: …`, `- Bước 5: …`, `- Đối chứng PUT …` |
+
+Kiểm:
+
+- **Máy**: `npm run check:docs` kiểm tra 11 "Trình bày thân bài" (chỉ cảnh báo, không chặn CI) báo dòng văn xuôi > 400 ký tự, danh sách viết liền (≥ 3 bước / ý đánh số trong một dòng > 200 ký tự), khối `**Nhãn**` dính dòng trước. Phạm vi: `qa-runs/<feature>/` (trừ `reviews/`, `evidence/`, `rtm.md`), `docs/`, `README.md`, `CLAUDE.md`.
+- **Không đổi chữ**: so bản cũ với bản mới sau khi bỏ khoảng trắng, dấu đầu dòng, `**`, ` · `, dấu câu cuối ý: phải giống hệt. RTM sinh lại (`npm run rtm -- <feature>`) không đổi.
+- **Chưa áp dụng**: `reviews/` (biên bản theo ngày, giữ nguyên), `evidence/bugs/*/manual/README.md` (do `tests/repro/` sinh, đổi ở lần `npm run repro` sau), `.claude/`.
