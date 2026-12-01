@@ -1,27 +1,12 @@
 # Bug report: RB-102 Quản lý đặt phòng (restful-booker-booking-api)
 
-> **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-28 (BUG-55, BUG-59 chạy lại 2026-11-29) · **Trạng thái duyệt**: HITL #3 (2026-11-28, [`triage.md`](triage.md) mục "Kết quả HITL #3") chuyển **20 bug BUG-41 → BUG-60** sang bước bug report với mức đã chốt trong [`known-issues.md`](known-issues.md); BUG-60 xác nhận là bug, Medium ([`q-and-a.md`](q-and-a.md) Q13).
-> **Viết theo 2 đợt**: đợt A **BUG-41 → BUG-50**, đợt B **BUG-51 → BUG-60** (cùng ngày, cùng cách làm); report xếp theo nhóm endpoint như `known-issues.md`.
-> **Lần chạy**: [`run-20261128-052139`](run-results/run-20261128-052139.json) (69 TC, project `api`, 35 test bug fail đúng assertion của bug, nội dung lỗi trong `error_details`, phản hồi thật trong `annotations`; phân loại: [`triage.md`](triage.md)). **Evidence tự động** (`test:run` của feature API tự ghi): mỗi TC một README có bảng request / phản hồi (đã che token, mật khẩu), "Thời điểm" 2026-11-28T05:21:43Z → 05:28:04Z, cùng lần chạy trên. API không có ảnh / video: bằng chứng là **request + phản hồi**.
-> **Tái hiện độc lập** (HITL #3 quyết định 4, 2026-11-28; đợt A 12:15Z → 12:32Z, đợt B 12:46Z → 12:49Z): script riêng [`tests/repro/restful-booker-booking-api.repro.ts`](../../tests/repro/restful-booker-booking-api.repro.ts) (`npm run repro -- restful-booker-booking-api -g BUG-41`), **không** dùng client / spec của bộ test: request thô qua `APIRequestContext` mới cho mỗi lần chạy, quyền ghi bằng `Authorization: Basic` (bộ test dùng `Cookie: token`), không gọi `POST /auth`, dữ liệu riêng (`firstname` = `QA-RB102-REPRO-<mã>-<bug>r<lần>`). Mỗi bug chạy **2 lần**, bảng kết quả + mọi request trong `evidence/bugs/<ticket>_<BUG>/manual/README.md`. Riêng request **không có `Content-Type`** (BUG-58) / **không có `Accept`** (BUG-60): script viết tay request HTTP trên socket TLS (thư viện nào cũng tự thêm 2 header này), README ghi "gửi thô" kèm đủ mọi header đã gửi. Đợt A: 466 request (gồm dọn dẹp), tạo 64 booking, xóa 64, còn sót 0. Đợt B: 422 request (gồm dọn dẹp), tạo 52 booking, xóa 52, còn sót 0. **Chạy lại 2026-11-29**: BUG-55, BUG-59 tái hiện lại lúc 03:25Z → 03:26Z (lần 1 bắt đầu 03:25:41Z / 03:26:05Z) để README ghi đúng khoảng trắng đầu cuối (script giữ nguyên chuỗi khoảng trắng thay vì gộp thành một); kết quả **giống hệt** lần 2026-11-28 (cùng số biến thể lỗi, cùng giá trị đo), dọn dẹp **0 booking sót**. **Chạy lại 2026-11-29 04:07Z**: BUG-51, BUG-59 sau khi thêm kiểm chủ sở hữu trước mọi lần ghi (review-defects E1); README hiện là lần này (44 và 16 request mỗi lần). Theo README hiện có, đợt B là **428 request** (52 booking); tải thực tế đã gửi lớn hơn vì chạy lại. Các bước dưới đây viết bằng `curl` để làm **bằng tay**; script gửi đúng các request đó.
-> Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`). Không bug nào của RB-102 là biến thể của BUG-01 → BUG-36 (web SauceDemo, hệ thống khác). Một biến thể đi theo hướng ngược lại: `GET http://…/booking` trả dữ liệu qua HTTP thường là **biến thể của BUG-40** (RB-101, chỗ sửa hạ tầng; xem mục "Không đưa vào bug report" và `known-issues.md` phần đầu).
+Bug report các defect RB-102 đã duyệt ở HITL #3: bước tái hiện bằng `curl`, mong đợi / thực tế, bằng chứng.
 
-**Môi trường chung**: https://restful-booker.herokuapp.com (API luyện tập **công khai, dùng chung**, dữ liệu bị đặt lại khoảng 10 phút một lần ở phút x1 giờ UTC) · client: Playwright 1.65.1 `APIRequestContext`, Node 26.1.0, Windows 11 · 2026-11-28 (BUG-55, BUG-59: 2026-11-29). Tài khoản quản trị: biến môi trường `RB_ADMIN_USERNAME` / `RB_ADMIN_PASSWORD` (giá trị công khai của tài liệu API, mục Auth; không ghi ở đây).
-**Điều kiện trước chung**: máy chủ đã thức (lần gọi đầu có thể chậm / 503: lỗi môi trường); **bắt đầu sau x1:35 và làm xong trước x0:50 (UTC)** (x0:ss / x1:ss = phút tận cùng 0 / 1 của mỗi 10 phút, giây ss; dữ liệu bị đặt lại ở phút x1, cửa sổ rủi ro x0:50 → x1:30) để dữ liệu không bị đặt lại giữa chừng; mỗi lần tái hiện dùng một `firstname` riêng và **chỉ** sửa / xóa booking mình tạo (kiểm `firstname` bằng `GET` ngay trước khi sửa / xóa, quy tắc L17).
-**Chuẩn bị (bash + curl)**:
-```bash
-RB=https://restful-booker.herokuapp.com
-FN="QA-RB102-BUG-$(date -u +%H%M%S)"      # firstname riêng cho lần tái hiện
-AUTH="Authorization: Basic $(printf '%s:%s' "$RB_ADMIN_USERNAME" "$RB_ADMIN_PASSWORD" | base64)"
-# Cách khác (như bộ test): TOKEN từ POST /auth, rồi dùng -H "Cookie: token=$TOKEN"
-J=(-H "Content-Type: application/json" -H "Accept: application/json")
-body() { echo "{\"firstname\":\"$FN\",\"lastname\":\"$1\",\"totalprice\":150,\"depositpaid\":false,\"bookingdates\":{\"checkin\":\"2031-01-10\",\"checkout\":\"2031-01-12\"},\"additionalneeds\":\"Breakfast\"}"; }   # TD-03
-# Dọn dẹp mỗi id X đã tạo: GET thấy đúng firstname $FN rồi mới xóa
-#   curl -s $RB/booking/X -H "Accept: application/json"   →   curl -i -X DELETE $RB/booking/X -H "$AUTH"   (201 Created)
-```
-**Dữ liệu chung** ([`test-data.md`](test-data.md)): booking chuẩn TD-03 (`body`), giá trị lỗi TD-08 (`totalprice`), TD-09 (`depositpaid`), TD-15 (thiếu trường); `X`, `Y`… là id booking do chính người tái hiện tạo.
-**Tần suất**: mọi bug **100 %**: lần chạy chính thức (đọc `error_details`: mọi lỗi nằm đúng assertion của bug, Received khớp hiện trạng) và tái hiện độc lập **2/2 lần, kết quả giống nhau** (20/20 bug; số phần tử của danh sách chung đổi theo dữ liệu người khác nên không so).
-**Biến thể mới thấy khi tái hiện độc lập** (thử cùng thao tác ở endpoint / định dạng khác, bài học L10; đánh dấu 🆕, mỗi biến thể 2/2 lần): đợt A: BUG-44 ở `PUT`, BUG-49 ở `PUT` / `PATCH` (báo lỗi mà **vẫn ghi**), BUG-50 ở `PATCH`; đợt B: BUG-53 urlencoded, BUG-55 `PATCH additionalneeds` + `PUT lastname ""`, BUG-56 `PATCH`, BUG-57 `PUT` / `PATCH`, BUG-58 `PUT` (400) / `PATCH` (200 mà không ghi), BUG-59 `PUT`. Theo quyết định của orchestrator (2026-11-28) đã ghi vào `known-issues.md` là **biến thể của bug cũ** (giữ số, severity không đổi), TC ở Bài 11, như biến thể `PUT` / `PATCH` của BUG-60 (HITL #3 mục 2).
+- **Bug**: 20 Open (BUG-41 → BUG-60)
+- **Severity**: 6 High · 7 Medium · 7 Low (Priority đề xuất: 6 P1 · 7 P2 · 7 P3)
+- **Người báo**: MyHanhYuuki (QC) · 2026-11-28 (chạy lại BUG-55, BUG-59: 2026-11-29)
+- **Bằng chứng**: [`run-20261128-052139`](run-results/run-20261128-052139.json) · tái hiện độc lập 2/2 lần, 20/20 bug
+- **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
 
 ## Tổng hợp
 | Bug | Endpoint | Ticket | Test case | Tiêu đề | Severity | Priority (đề xuất) | Trạng thái |
@@ -49,6 +34,23 @@ body() { echo "{\"firstname\":\"$FN\",\"lastname\":\"$1\",\"totalprice\":150,\"d
 
 > **Severity** (mức nghiêm trọng): theo `known-issues.md`, người duyệt chốt ở HITL #1 và giữ nguyên ở HITL #3 (BUG-60: chốt ở HITL #3, Q13). **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện.
 > **Cách chọn priority** ở đây: P1 = dữ liệu booking bị **lưu sai / hỏng / mất âm thầm** (tiền, cọc, ngày, mất booking) trong khi client đúng hoặc gần đúng, hoặc chức năng chính trả kết quả sai gần hết; P2 = 5xx, bỏ sót ở biên, dữ liệu vô lý về nghiệp vụ được lưu, hoặc tạo / sửa dữ liệu mà báo lỗi khi client thiếu / sai header; P3 = header / mã lỗi sai mà dữ liệu không đổi, hoặc nhận giá trị sai chỉ khi client gửi sai (không hỏng dữ liệu khác).
+
+## Môi trường và chuẩn bị chung
+**Môi trường chung**: https://restful-booker.herokuapp.com (API luyện tập **công khai, dùng chung**, dữ liệu bị đặt lại khoảng 10 phút một lần ở phút x1 giờ UTC) · client: Playwright 1.65.1 `APIRequestContext`, Node 26.1.0, Windows 11 · 2026-11-28 (BUG-55, BUG-59: 2026-11-29). Tài khoản quản trị: biến môi trường `RB_ADMIN_USERNAME` / `RB_ADMIN_PASSWORD` (giá trị công khai của tài liệu API, mục Auth; không ghi ở đây).
+**Điều kiện trước chung**: máy chủ đã thức (lần gọi đầu có thể chậm / 503: lỗi môi trường); **bắt đầu sau x1:35 và làm xong trước x0:50 (UTC)** (x0:ss / x1:ss = phút tận cùng 0 / 1 của mỗi 10 phút, giây ss; dữ liệu bị đặt lại ở phút x1, cửa sổ rủi ro x0:50 → x1:30) để dữ liệu không bị đặt lại giữa chừng; mỗi lần tái hiện dùng một `firstname` riêng và **chỉ** sửa / xóa booking mình tạo (kiểm `firstname` bằng `GET` ngay trước khi sửa / xóa, quy tắc L17).
+**Chuẩn bị (bash + curl)**:
+```bash
+RB=https://restful-booker.herokuapp.com
+FN="QA-RB102-BUG-$(date -u +%H%M%S)"      # firstname riêng cho lần tái hiện
+AUTH="Authorization: Basic $(printf '%s:%s' "$RB_ADMIN_USERNAME" "$RB_ADMIN_PASSWORD" | base64)"
+# Cách khác (như bộ test): TOKEN từ POST /auth, rồi dùng -H "Cookie: token=$TOKEN"
+J=(-H "Content-Type: application/json" -H "Accept: application/json")
+body() { echo "{\"firstname\":\"$FN\",\"lastname\":\"$1\",\"totalprice\":150,\"depositpaid\":false,\"bookingdates\":{\"checkin\":\"2031-01-10\",\"checkout\":\"2031-01-12\"},\"additionalneeds\":\"Breakfast\"}"; }   # TD-03
+# Dọn dẹp mỗi id X đã tạo: GET thấy đúng firstname $FN rồi mới xóa
+#   curl -s $RB/booking/X -H "Accept: application/json"   →   curl -i -X DELETE $RB/booking/X -H "$AUTH"   (201 Created)
+```
+**Dữ liệu chung** ([`test-data.md`](test-data.md)): booking chuẩn TD-03 (`body`), giá trị lỗi TD-08 (`totalprice`), TD-09 (`depositpaid`), TD-15 (thiếu trường); `X`, `Y`… là id booking do chính người tái hiện tạo.
+**Tần suất**: mọi bug **100 %**: lần chạy chính thức (đọc `error_details`: mọi lỗi nằm đúng assertion của bug, Received khớp hiện trạng) và tái hiện độc lập **2/2 lần, kết quả giống nhau** (20/20 bug; số phần tử của danh sách chung đổi theo dữ liệu người khác nên không so).
 
 ---
 
@@ -786,7 +788,17 @@ Lần chạy chính thức: TC-048 (4 lỗi) `checkout giữ nguyên '2031-01-12
 ## Không đưa vào bug report
 | Mã / điểm | Lý do |
 |---|---|
-| `GET http://…/booking` trả dữ liệu qua HTTP thường (không chuyển hướng, không HSTS) | Không cấp số mới: là **biến thể của BUG-40** (RB-101, cùng chỗ sửa: hạ tầng / cấu hình máy chủ), phát hiện ở bước bug report RB-101 (2026-11-29, 2/2); ghi ở `known-issues.md` RB-101 và phần đầu `known-issues.md` RB-102, TC ở Bài 11 |
+| `GET http://…/booking` trả dữ liệu qua HTTP thường (không chuyển hướng, không HSTS) | Không cấp số mới: là **biến thể của BUG-40** (RB-101, cùng chỗ sửa: hạ tầng / cấu hình máy chủ), phát hiện ở bước bug report RB-101 (2026-11-29, 2/2); ghi ở `known-issues.md` RB-101 và mục "Quy tắc biến thể và cấp số" của `known-issues.md` RB-102, TC ở Bài 11 |
 | `DELETE` trả 201 | Hợp đồng tài liệu (quy tắc chung RB-101 / RB-102, Q6); tiêu đề "Success 200" là lỗi tài liệu IMP-10 |
 | `GET /booking` bỏ qua `Accept: application/xml` | Đúng (Q9 c): danh sách chỉ JSON; XML là cải tiến IMP-12 |
 | JSON hỏng / `null` ở `POST` trả 400 | Đúng (O-08); lỗi lớp đọc body khác (thiếu / sai `Content-Type`, body rỗng) là BUG-58 |
+
+## Phương pháp và bằng chứng
+- **Viết theo 2 đợt**: đợt A **BUG-41 → BUG-50**, đợt B **BUG-51 → BUG-60** (cùng ngày, cùng cách làm); report xếp theo nhóm endpoint như `known-issues.md`.
+- **Lần chạy**: [`run-20261128-052139`](run-results/run-20261128-052139.json) (69 TC, project `api`, 35 test bug fail đúng assertion của bug, nội dung lỗi trong `error_details`, phản hồi thật trong `annotations`; phân loại: [`triage.md`](triage.md)). **Evidence tự động** (`test:run` của feature API tự ghi): mỗi TC một README có bảng request / phản hồi (đã che token, mật khẩu), "Thời điểm" 2026-11-28T05:21:43Z → 05:28:04Z, cùng lần chạy trên. API không có ảnh / video: bằng chứng là **request + phản hồi**.
+- **Tái hiện độc lập** (HITL #3 quyết định 4, 2026-11-28; đợt A 12:15Z → 12:32Z, đợt B 12:46Z → 12:49Z): script riêng [`tests/repro/restful-booker-booking-api.repro.ts`](../../tests/repro/restful-booker-booking-api.repro.ts) (`npm run repro -- restful-booker-booking-api -g BUG-41`), **không** dùng client / spec của bộ test: request thô qua `APIRequestContext` mới cho mỗi lần chạy, quyền ghi bằng `Authorization: Basic` (bộ test dùng `Cookie: token`), không gọi `POST /auth`, dữ liệu riêng (`firstname` = `QA-RB102-REPRO-<mã>-<bug>r<lần>`). Mỗi bug chạy **2 lần**, bảng kết quả + mọi request trong `evidence/bugs/<ticket>_<BUG>/manual/README.md`. Riêng request **không có `Content-Type`** (BUG-58) / **không có `Accept`** (BUG-60): script viết tay request HTTP trên socket TLS (thư viện nào cũng tự thêm 2 header này), README ghi "gửi thô" kèm đủ mọi header đã gửi. Đợt A: 466 request (gồm dọn dẹp), tạo 64 booking, xóa 64, còn sót 0. Đợt B: 422 request (gồm dọn dẹp), tạo 52 booking, xóa 52, còn sót 0. **Chạy lại 2026-11-29**: BUG-55, BUG-59 tái hiện lại lúc 03:25Z → 03:26Z (lần 1 bắt đầu 03:25:41Z / 03:26:05Z) để README ghi đúng khoảng trắng đầu cuối (script giữ nguyên chuỗi khoảng trắng thay vì gộp thành một); kết quả **giống hệt** lần 2026-11-28 (cùng số biến thể lỗi, cùng giá trị đo), dọn dẹp **0 booking sót**. **Chạy lại 2026-11-29 04:07Z**: BUG-51, BUG-59 sau khi thêm kiểm chủ sở hữu trước mọi lần ghi (review-defects E1); README hiện là lần này (44 và 16 request mỗi lần). Theo README hiện có, đợt B là **428 request** (52 booking); tải thực tế đã gửi lớn hơn vì chạy lại. Các bước trong từng bug viết bằng `curl` để làm **bằng tay**; script gửi đúng các request đó.
+- **Biến thể mới thấy khi tái hiện độc lập** (thử cùng thao tác ở endpoint / định dạng khác, bài học L10; đánh dấu 🆕, mỗi biến thể 2/2 lần): đợt A: BUG-44 ở `PUT`, BUG-49 ở `PUT` / `PATCH` (báo lỗi mà **vẫn ghi**), BUG-50 ở `PATCH`; đợt B: BUG-53 urlencoded, BUG-55 `PATCH additionalneeds` + `PUT lastname ""`, BUG-56 `PATCH`, BUG-57 `PUT` / `PATCH`, BUG-58 `PUT` (400) / `PATCH` (200 mà không ghi), BUG-59 `PUT`. Theo quyết định của orchestrator (2026-11-28) đã ghi vào `known-issues.md` là **biến thể của bug cũ** (giữ số, severity không đổi), TC ở Bài 11, như biến thể `PUT` / `PATCH` của BUG-60 (HITL #3 mục 2).
+
+## Ghi chú
+- **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-28 (BUG-55, BUG-59 chạy lại 2026-11-29) · **Trạng thái duyệt**: HITL #3 (2026-11-28, [`triage.md`](triage.md) mục "Kết quả HITL #3") chuyển **20 bug BUG-41 → BUG-60** sang bước bug report với mức đã chốt trong [`known-issues.md`](known-issues.md); BUG-60 xác nhận là bug, Medium ([`q-and-a.md`](q-and-a.md) Q13).
+- Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`). Không bug nào của RB-102 là biến thể của BUG-01 → BUG-36 (web SauceDemo, hệ thống khác). Một biến thể đi theo hướng ngược lại: `GET http://…/booking` trả dữ liệu qua HTTP thường là **biến thể của BUG-40** (RB-101, chỗ sửa hạ tầng; xem mục "Không đưa vào bug report" và `known-issues.md` mục "Quy tắc biến thể và cấp số").

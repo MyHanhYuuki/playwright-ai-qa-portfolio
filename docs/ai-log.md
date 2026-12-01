@@ -1,9 +1,10 @@
 # Nhật ký dùng AI (AI usage log)
 
-> Ghi lại **AI đã làm gì, sai ở đâu, người kiểm soát thế nào**.
-> Mục đích: chứng minh AI được dùng có kiểm soát. Mọi kết quả AI đều được kiểm chứng trước khi chấp nhận.
+Nhật ký dùng AI: AI đã làm gì, sai ở đâu, người kiểm soát thế nào.
 
-**Công cụ:** Claude Code (AI trợ lý chính, kèm subagent) · Playwright MCP (AI điều khiển trình duyệt)
+- **Công cụ**: Claude Code (AI trợ lý chính, kèm subagent) · Playwright MCP (AI điều khiển trình duyệt)
+- **Số mục**: 23 (#1 → #23)
+- **Cách ghi**: mỗi mục một dòng ở "Tổng hợp" (việc, AI đóng góp, sai sót, kiểm soát của người); 22 mục có thêm phần "Chi tiết"
 
 ## Tổng hợp
 | # | Ngày | Việc | AI đóng góp | Sai sót / rủi ro phát hiện | Kiểm soát của người |
@@ -165,3 +166,6 @@
 - **Chuyện xảy ra**: lệnh `npm install` đầu tiên ghi khoảng phiên bản `^` nên npm lấy bản mới nhất (`eslint` 10.16.0, `typescript-eslint` 8.74.0), trái quy tắc "chỉ dùng bản phát hành ít nhất 2 tuần" (giảm rủi ro gói độc vừa phát hành). Hạ về bản đủ 2 tuần thì `npm audit` báo 7 lỗ hổng mức trung bình (minimatch, tấn công từ chối dịch vụ) đi qua `typescript-eslint` 8.72.2.
 - **Xử lý**: `eslint` 10.15.0 và `eslint-plugin-playwright` 2.12.2 giữ quy tắc 2 tuần; riêng `typescript-eslint` dùng 8.74.0 (phát hành 2026-11-23) vì bản này đã vá lỗ hổng, `npm audit` còn 0. Gói chỉ dùng khi phát triển (không chạy trong sản phẩm).
 - **Bài học**: quy tắc an toàn chuỗi cung ứng có thể xung đột nhau ("đủ cũ" và "đã vá"). Khi đó so rủi ro cụ thể, chọn một phía và **ghi lý do ngoại lệ**, không im lặng bỏ quy tắc.
+
+## Ghi chú
+- Mục đích: AI được dùng có kiểm soát. Mọi kết quả AI đều được kiểm chứng trước khi chấp nhận.

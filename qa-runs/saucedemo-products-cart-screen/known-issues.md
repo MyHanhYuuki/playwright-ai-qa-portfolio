@@ -1,11 +1,15 @@
 # Bug phát hiện sớm và lưu ý khi test: SD-102 Sản phẩm, chi tiết, giỏ hàng
 
-> Các bug và vấn đề **đã thấy trong lúc phân tích, trước khi chạy test**. Mỗi bug phải được test tương ứng bắt được (fail đúng chỗ). Bug nào không bắt được tức là test sai.
-> Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`).
-> **BUG-xx đánh số chung cả repo**: SD-101 đã dùng BUG-01 → BUG-04, nên ở đây là BUG-05 → BUG-21 (BUG-21 thêm sau review-defects).
-> HITL #1 (2026-11-24) đồng ý mọi đề xuất: các bug dưới đây đều giữ, tài khoản đặc biệt phải hoạt động như `standard_user` (Q1). Cột "Viewpoint / TC phải bắt": TC do test-impl điền.
+Bug và vấn đề SD-102 thấy khi phân tích, trước khi chạy test; mỗi bug phải có test bắt được (fail đúng chỗ).
+
+- **Bug**: 17 số (BUG-05 → BUG-21) + biến thể BUG-02 · BUG-17 chỉ ghi nhận
+- **Mức (dự kiến)**: 1 Critical · 7 High · 5 Medium · 4 Low · 1 hiệu năng
+- **Trạng thái**: HITL #1 (2026-11-24) đồng ý mọi đề xuất
+- **Bước sau**: [`defects.md`](defects.md)
+- **Nguồn**: [`spec-review.md`](spec-review.md) · [`q-and-a.md`](q-and-a.md)
 
 ## Bug đã biết (chia theo màn hình)
+Bug nào test không bắt được tức là test sai. Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`). HITL #1 (2026-11-24) đồng ý mọi đề xuất: các bug dưới đây đều giữ, tài khoản đặc biệt phải hoạt động như `standard_user` (Q1). Cột "Viewpoint / TC phải bắt": TC do test-impl điền. Cách đánh số: mục "Ghi chú".
 
 ### Chung: lỗi ở nhiều màn hình
 | ID | Màn hình | Mô tả | Bằng chứng | Mức (dự kiến) | Viewpoint / TC phải bắt | Trạng thái |
@@ -53,3 +57,6 @@ IMP-01 → IMP-08 trong [`improvements.md`](improvements.md).
 6. **Không chờ cứng**: chờ số trên giỏ, chờ nút đổi chữ, chờ URL **và phần tử riêng của trang đích**. `performance_glitch_user` sắp xếp ~5 giây: tăng timeout **riêng** bước đó (≥ 10 giây), không tăng `retries`.
 7. `error_user` bật hộp thoại khi sắp xếp. Playwright **tự đóng** hộp thoại nếu không bắt, test không treo, nhưng sẽ mất bằng chứng. Phải bắt hộp thoại (`page.on('dialog')`) để **kiểm nội dung** `Sorting is broken!…` (BUG-12).
 8. **Không kiểm vị trí bằng ảnh chụp từng pixel** (Q11). So tọa độ phần tử giữa 2 tài khoản, cho phép sai số nhỏ.
+
+## Ghi chú
+- **BUG-xx đánh số chung cả repo**: SD-101 đã dùng BUG-01 → BUG-04, nên ở đây là BUG-05 → BUG-21 (BUG-21 thêm sau review-defects).

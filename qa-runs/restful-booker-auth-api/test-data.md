@@ -1,12 +1,21 @@
 # Test Data Catalog: RB-101 Xác thực và kiểm tra hệ thống (restful-booker-auth-api)
 
-> Feature API, không có màn hình. Base URL: `https://restful-booker.herokuapp.com` (HTTPS). Riêng TC-030 gọi `http://restful-booker.herokuapp.com` (HTTP thường) và chỉ gửi tài khoản **sai** (TD-24).
-> **Mật khẩu quản trị không ghi trong test case, tài liệu, code**: đọc từ biến môi trường `RB_ADMIN_PASSWORD` (mặc định là giá trị công khai trong tài liệu API, xem `requirement/apidoc.txt`), giống `SAUCE_PASSWORD` của SauceDemo. Không ghi token thật, chuỗi `Basic`, URL có mật khẩu vào log, annotation, attachment hay tài liệu (chỉ ghi độ dài / định dạng).
-> Trong code: tài khoản thêm vào `tests/data/users.ts` (nhóm Restful Booker, **dùng chung với RB-102**), thông báo thêm vào `tests/data/messages.ts` (nhóm `MSG_RB_AUTH`), mã từ chối token sai (`403`) đọc từ dữ liệu dùng chung với RB-102 (TD-25), không viết số cứng.
-> Mọi request chạy **tuần tự** (`workers: 1` cho project API), **không** `retries` (chiến lược reset, TD-26).
-> `Content-Type` phản hồi so theo **media type** (`application/json`, `text/plain`), không so cả chuỗi `; charset=utf-8`.
-> test-impl kiểm lại trên API thật ngày 2026-11-26 (16 request, 1 lần đăng nhập sai, booking `QA-RB101-TI` đã xóa, GET sau xóa `404`): payload TD-18 → TD-20 được lưu và trả về đúng 7 giá trị (kể cả `depositpaid: false` boolean ở `PUT`); token bị đổi ký tự cuối và `abc123` bị từ chối `403` `Forbidden` (`PUT`, `PATCH`, `DELETE`), booking không đổi; Cookie nhiều giá trị `PATCH` `200`; `DELETE` `201` `Created`, `GET` sau đó `404` `Not Found`; dấu hiệu (b) của TD-26 hiện trả `405`; khoảng trắng **đầu mật khẩu** (chưa thử lúc phân tích) → `200` `{"reason":"Bad credentials"}` (BUG-37, như các biến thể khác); `HEAD /ping` `201` body rỗng; HTTPS không có `Strict-Transport-Security`; phản hồi token chỉ có trường `token`, không có `Cache-Control`.
+Danh mục dữ liệu test của RB-101: mỗi mã TD-xx mô tả dữ liệu, giá trị và các TC dùng nó.
 
+- **Mã dữ liệu**: TD-01 → TD-28 · thông báo nguyên văn MSG-01 → MSG-04
+- **Thông tin đăng nhập**: chỉ qua biến môi trường `RB_ADMIN_USERNAME`, `RB_ADMIN_PASSWORD`
+- **Expected**: theo quyết định HITL #1, không theo hiện trạng
+- **Kiểm trên API thật**: 1 lượt (2026-11-26, 16 request, 1 lần đăng nhập sai, đã dọn)
+- **Liên quan**: [`test-cases.csv`](test-cases.csv) · [`known-issues.md`](known-issues.md)
+
+## Quy ước
+- Feature API, không có màn hình. Base URL: `https://restful-booker.herokuapp.com` (HTTPS). Riêng TC-030 gọi `http://restful-booker.herokuapp.com` (HTTP thường) và chỉ gửi tài khoản **sai** (TD-24).
+- **Mật khẩu quản trị không ghi trong test case, tài liệu, code**: đọc từ biến môi trường `RB_ADMIN_PASSWORD` (mặc định là giá trị công khai trong tài liệu API, xem `requirement/apidoc.txt`), giống `SAUCE_PASSWORD` của SauceDemo. Không ghi token thật, chuỗi `Basic`, URL có mật khẩu vào log, annotation, attachment hay tài liệu (chỉ ghi độ dài / định dạng).
+- Trong code: tài khoản thêm vào `tests/data/users.ts` (nhóm Restful Booker, **dùng chung với RB-102**), thông báo thêm vào `tests/data/messages.ts` (nhóm `MSG_RB_AUTH`), mã từ chối token sai (`403`) đọc từ dữ liệu dùng chung với RB-102 (TD-25), không viết số cứng.
+- Mọi request chạy **tuần tự** (`workers: 1` cho project API), **không** `retries` (chiến lược reset, TD-26).
+- `Content-Type` phản hồi so theo **media type** (`application/json`, `text/plain`), không so cả chuỗi `; charset=utf-8`.
+
+## Danh mục dữ liệu
 | ID | Tên | Dữ liệu | Dùng cho |
 |---|---|---|---|
 | TD-01 | Tài khoản quản trị | Tên: biến môi trường `RB_ADMIN_USERNAME` (mặc định `admin`, giá trị công khai của tài liệu); mật khẩu: `RB_ADMIN_PASSWORD` (mặc định: giá trị công khai trong tài liệu, **không ghi ở đây**). Body JSON chuẩn: `{"username":"<TD-01 tên>","password":"<TD-01 mật khẩu>"}`, header `Content-Type: application/json` | Mọi TC trừ TC-025 → TC-028, TC-030 |
@@ -106,3 +115,6 @@ Lấy nguyên văn từ `known-issues.md` / `spec-review.md` (hiện hành, know
 | MSG-04 | `Not Found` (`text/plain`): body `404` của `GET /booking/:id` đã xóa |
 
 **Chỉ để đối chiếu hiện trạng, KHÔNG dùng làm expected**: `Bad Request` (`400` `text/plain`, BUG-38), `Payload Too Large` (`413` `text/plain`, BUG-38), `Method Not Allowed` (`405` của `PATCH /booking/999999999`, BUG-52 RB-102), `Not Found` của sai phương thức trên `/auth`, `/ping` (`404`, IMP-01). Body JSON của lỗi `400` / `413` / `415` chưa chốt nguyên văn (Q3 chỉ ví dụ `{"reason":"Bad Request"}`): test chỉ kiểm `Content-Type` JSON và body đọc được thành object JSON, nội dung ghi annotation.
+
+## Kiểm lại trên API thật
+- test-impl kiểm lại trên API thật ngày 2026-11-26 (16 request, 1 lần đăng nhập sai, booking `QA-RB101-TI` đã xóa, GET sau xóa `404`): payload TD-18 → TD-20 được lưu và trả về đúng 7 giá trị (kể cả `depositpaid: false` boolean ở `PUT`); token bị đổi ký tự cuối và `abc123` bị từ chối `403` `Forbidden` (`PUT`, `PATCH`, `DELETE`), booking không đổi; Cookie nhiều giá trị `PATCH` `200`; `DELETE` `201` `Created`, `GET` sau đó `404` `Not Found`; dấu hiệu (b) của TD-26 hiện trả `405`; khoảng trắng **đầu mật khẩu** (chưa thử lúc phân tích) → `200` `{"reason":"Bad credentials"}` (BUG-37, như các biến thể khác); `HEAD /ping` `201` body rỗng; HTTPS không có `Strict-Transport-Security`; phản hồi token chỉ có trường `token`, không có `Cache-Control`.

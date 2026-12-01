@@ -1,11 +1,12 @@
 # Triage Report: run-20261128-051405
 
-- **Feature**: RB-101 `restful-booker-auth-api` (POST /auth + GET /ping) · **Lần chạy**: CHÍNH THỨC (orchestrator bước 4)
-- **Lệnh**: `npm run test:run -- restful-booker-auth-api --include-full` (1 lần, gồm nhóm `@bad-login`; feature không có TC `@full`)
-- **Kết quả**: `run-results/run-20261128-051405.json` · scope `full` · project `api` · 1 worker · `retries: 0` · 71,4 giây
-- **Thời gian (UTC)**: 05:14:05 → 05:15:17. không đi qua cửa sổ reset nào (05:10:50 → 05:11:30 đã qua trước khi chạy, cửa sổ sau bắt đầu 05:20:50), **0 test có annotation `env-reset`**
-- **Tên lần chạy trong dữ liệu**: `QA-RB101-20261128-051406`
-- **Thống kê của teardown**: 8 booking trong sổ, dọn sót 0 · **141 request** (chưa tính teardown) + 1 request teardown · **đăng nhập thất bại 30** (= ngân sách TD-27; bộ đếm ngày UTC 20261128 = 30, không đặt `RB_BAD_LOGIN_RESET`)
+Phân loại kết quả lần chạy chính thức RB-101 (orchestrator bước 4), đầu vào cho HITL #3.
+
+- **Phạm vi**: RB-101 `restful-booker-auth-api` · 30 TC, gồm nhóm `@bad-login`
+- **Kết quả**: Passed 17 · Failed 13 (BUG-37 → BUG-40) · 0 flaky · 0 script-issue · 0 bug mới
+- **Môi trường**: 0 env-reset · 142 request (gồm teardown) · dọn sót 0 · 30 lần đăng nhập sai
+- **Quyết định**: HITL #3 (2026-11-28) chuyển bug sang [`defects.md`](defects.md)
+- **Nguồn**: [`run-20261128-051405.json`](run-results/run-20261128-051405.json)
 
 ## Summary
 | Status | Count |
@@ -19,6 +20,14 @@
 | skipped | 0 |
 
 Theo Playwright: 30 passed (gồm 13 `test.fail()` fail như dự kiến), 0 unexpected, 0 flaky. Theo TC: Passed 17 · Failed 13 (13 bug đã biết).
+
+## Thông tin lần chạy
+- **Feature**: RB-101 `restful-booker-auth-api` (POST /auth + GET /ping) · **Lần chạy**: CHÍNH THỨC (orchestrator bước 4)
+- **Lệnh**: `npm run test:run -- restful-booker-auth-api --include-full` (1 lần, gồm nhóm `@bad-login`; feature không có TC `@full`)
+- **Kết quả**: `run-results/run-20261128-051405.json` · scope `full` · project `api` · 1 worker · `retries: 0` · 71,4 giây
+- **Thời gian (UTC)**: 05:14:05 → 05:15:17. không đi qua cửa sổ reset nào (05:10:50 → 05:11:30 đã qua trước khi chạy, cửa sổ sau bắt đầu 05:20:50), **0 test có annotation `env-reset`**
+- **Tên lần chạy trong dữ liệu**: `QA-RB101-20261128-051406`
+- **Thống kê của teardown**: 8 booking trong sổ, dọn sót 0 · **141 request** (chưa tính teardown) + 1 request teardown · **đăng nhập thất bại 30** (= ngân sách TD-27; bộ đếm ngày UTC 20261128 = 30, không đặt `RB_BAD_LOGIN_RESET`)
 
 ## Bug đã biết: kiểm từng lỗi (L18)
 Đọc **mọi** `error_details`: 13/13 TC chỉ fail ở assertion của đúng bug, Received đúng hiện trạng đã ghi trong `known-issues.md`. Không có `Test timeout`, `ReferenceError`, lỗi cổng cứng `(a)–(d) phải đạt trước test.fail`, lỗi ngân sách hay EnvError. Phần đang đúng (không có `token`, body `{"reason":"Bad credentials"}`, JSON, không 5xx, đối chứng bước 0 có token) đều đạt trước `test.fail()`.

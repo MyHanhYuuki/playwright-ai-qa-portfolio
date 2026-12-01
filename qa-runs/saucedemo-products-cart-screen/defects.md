@@ -1,15 +1,12 @@
 # Bug report: SD-102 Danh sách sản phẩm, chi tiết, giỏ hàng
 
-> **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-25 · **Trạng thái duyệt**: HITL #3 (2026-11-25) duyệt 16 bug, giữ mức đề xuất, riêng BUG-06 nâng Medium; **BUG-21** phát hiện sau đó (review-defects A3), người duyệt chốt là bug Low, sau review cuối (phần mô tả bị mất) **nâng lên Medium**.
-> **Lần chạy**: [`run-20261125-150817`](run-results/run-20261125-150817.json) (nội dung lỗi trong `error_details`) · chạy lặp [`stability-20261125-1512`](run-results/stability-20261125-1512.json) · phân loại: [`triage.md`](triage.md).
-> **Evidence tự động** chụp ngay sau lần chạy trên, cùng code (`npm run test:evidence`). **Tái hiện độc lập** (2026-11-25): script riêng [`tests/repro/saucedemo-products-cart-screen.repro.ts`](../../tests/repro/saucedemo-products-cart-screen.repro.ts) (`npm run repro`), **không** dùng code test, mỗi tình huống phiên trình duyệt mới, chạy 2 lần; ảnh trong thư mục `manual/` của từng bug. Các bước dưới đây viết để làm **bằng tay**; script làm đúng các bước đó bằng locator riêng.
-> Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`).
-> **Tài khoản đặc biệt**: trên SauceDemo, `problem_user`, `error_user`, `visual_user` được làm lỗi **cố ý** để luyện test. Theo Q1, mọi tài khoản đăng nhập được phải hoạt động như `standard_user`, nên các lỗi này được báo như bug thật.
+Bug report các defect SD-102 đã duyệt ở HITL #3: bước tái hiện bằng tay, mong đợi / thực tế, bằng chứng.
 
-**Môi trường chung**: https://www.saucedemo.com · Chromium (Playwright 1.65.1, Desktop Chrome, 1280×720) · Windows 11 · 2026-11-25.
-**Điều kiện trước chung**: phiên trình duyệt mới (cửa sổ ẩn danh), giỏ trống. Mật khẩu hợp lệ in sẵn trên trang đăng nhập. Giỏ lưu ở `localStorage` và còn lại sau đăng xuất, nên **mỗi lần tái hiện phải mở phiên mới**.
-**Bước dùng DevTools Console**: F12 → tab Console. Nếu Chrome chặn dán lệnh, gõ `allow pasting` rồi Enter trước.
-**Tần suất**: mọi bug **100%**: lần chạy chính thức (đọc `error_details`: fail đúng assertion của bug) và tái hiện độc lập 2/2 lần. Chạy lặp ×2 chỉ ghi "đúng như mong đợi / không", dùng để chứng minh test không chập chờn, không dùng làm bằng chứng nội dung lỗi.
+- **Bug**: 17 Open (BUG-05 → BUG-16, BUG-18 → BUG-21, biến thể BUG-02)
+- **Severity**: 1 Critical · 7 High · 5 Medium · 4 Low (Priority đề xuất: 6 P1 · 6 P2 · 5 P3)
+- **Người báo**: MyHanhYuuki (QC) · 2026-11-25
+- **Bằng chứng**: [`run-20261125-150817`](run-results/run-20261125-150817.json) · tái hiện độc lập 2/2 lần
+- **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
 
 ## Tổng hợp
 | Bug | Màn hình | Ticket | Test case | Tiêu đề | Severity | Priority (đề xuất) | Trạng thái |
@@ -34,6 +31,12 @@
 
 > **Severity** (mức nghiêm trọng): QC đánh giá theo ảnh hưởng. **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện. Mỗi bug ghi lý do cho cả hai.
 > **Cách chọn priority** ở đây: P1 = chặn mua hàng, sai tiền, hoặc lỗ hổng bảo mật; P2 = chức năng sai nhưng vẫn mua được (có cách khác); P3 = giao diện, lỗi ngầm, hoặc phải thao tác bất thường (sửa URL, dữ liệu) mới gặp.
+
+## Môi trường và chuẩn bị chung
+**Môi trường chung**: https://www.saucedemo.com · Chromium (Playwright 1.65.1, Desktop Chrome, 1280×720) · Windows 11 · 2026-11-25.
+**Điều kiện trước chung**: phiên trình duyệt mới (cửa sổ ẩn danh), giỏ trống. Mật khẩu hợp lệ in sẵn trên trang đăng nhập. Giỏ lưu ở `localStorage` và còn lại sau đăng xuất, nên **mỗi lần tái hiện phải mở phiên mới**.
+**Bước dùng DevTools Console**: F12 → tab Console. Nếu Chrome chặn dán lệnh, gõ `allow pasting` rồi Enter trước.
+**Tần suất**: mọi bug **100%**: lần chạy chính thức (đọc `error_details`: fail đúng assertion của bug) và tái hiện độc lập 2/2 lần. Chạy lặp ×2 chỉ ghi "đúng như mong đợi / không", dùng để chứng minh test không chập chờn, không dùng làm bằng chứng nội dung lỗi.
 
 ---
 
@@ -428,3 +431,12 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | Mã | Lý do |
 |---|---|
 | BUG-17 | `performance_glitch_user` sắp xếp mất ~5 giây (TC-034 đo, `standard_user` ~18 ms). Theo Q10: chưa có AC về thời gian nên **chỉ ghi nhận**, không đánh fail. Báo kèm IMP-04 trong [`improvements.md`](improvements.md) |
+
+## Phương pháp và bằng chứng
+- **Lần chạy**: [`run-20261125-150817`](run-results/run-20261125-150817.json) (nội dung lỗi trong `error_details`) · chạy lặp [`stability-20261125-1512`](run-results/stability-20261125-1512.json) · phân loại: [`triage.md`](triage.md).
+- **Evidence tự động** chụp ngay sau lần chạy trên, cùng code (`npm run test:evidence`). **Tái hiện độc lập** (2026-11-25): script riêng [`tests/repro/saucedemo-products-cart-screen.repro.ts`](../../tests/repro/saucedemo-products-cart-screen.repro.ts) (`npm run repro`), **không** dùng code test, mỗi tình huống phiên trình duyệt mới, chạy 2 lần; ảnh trong thư mục `manual/` của từng bug. Các bước trong từng bug viết để làm **bằng tay**; script làm đúng các bước đó bằng locator riêng.
+
+## Ghi chú
+- **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-25 · **Trạng thái duyệt**: HITL #3 (2026-11-25) duyệt 16 bug, giữ mức đề xuất, riêng BUG-06 nâng Medium; **BUG-21** phát hiện sau đó (review-defects A3), người duyệt chốt là bug Low, sau review cuối (phần mô tả bị mất) **nâng lên Medium**.
+- Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`).
+- **Tài khoản đặc biệt**: trên SauceDemo, `problem_user`, `error_user`, `visual_user` được làm lỗi **cố ý** để luyện test. Theo Q1, mọi tài khoản đăng nhập được phải hoạt động như `standard_user`, nên các lỗi này được báo như bug thật.

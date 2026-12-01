@@ -1,11 +1,20 @@
 # Review: test-design, restful-booker-auth-api (RB-101)
 
-- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB) · **Kết luận**: ⚠️ **Cần sửa trước HITL #1**
+Biên bản review bước test-design của RB-101, trước HITL #1.
+
+- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB)
+- **Phạm vi**: requirement, `spec-review.md`, `viewpoint.csv`, `q-and-a.md`, `known-issues.md`, `improvements.md`
+- **Kết luận**: **Cần sửa trước HITL #1** · 0 Critical · 6 Major · 8 Minor
+- **Nguồn**: API thật (31 request, 5 lần đăng nhập thất bại) · `CLAUDE.md` · `knowledge-base/q-and-a-archive.md` · RB-102
+
+## Tóm tắt
+0 🔴 · 6 🟠 · 8 🟡. Phần khám phá API rất kỹ (3 bảng ma trận, an toàn trên API dùng chung, phát hiện chu kỳ reset). Vấn đề chính: **`POST /auth` nhận cả HTTP thường** (mật khẩu và token đi dạng rõ) chưa được ghi (A1); **BUG-A3 thực ra khớp tài liệu** (tài liệu có dòng `Default HTTP 201 response`) (A2); **BUG-A1 (b) nên cấp số riêng** theo chính quy tắc của dự án (B1); **quy tắc `retries` ở Q6 (d)** dễ che bug (B2); số lần đăng nhập sai đã thiết kế mâu thuẫn quy tắc "một chữ số" (C1); ranh giới RB-101 / RB-102 vừa trùng vừa hở (C2).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `requirement/requirement.md` (5 AC) + `requirement/apidoc.txt`; `spec-review.md` (O-01 → O-23, 3 bảng ma trận, BR-1 → BR-8); `viewpoint.csv` (35 dòng); `q-and-a.md` (Q1 → Q10); `known-issues.md` (BUG-A1 (a), (b), A2, A3, A4); `improvements.md` (IMP-01 → IMP-08).
 - **Nguồn đối chiếu**: `CLAUDE.md` (điểm 4: biến thể hay số mới; "không che bug"), `.claude/agents/qa-reviewer.md` (mục 3.8, L1–L16), `.claude/commands/qa-orchestrator.md` ("Soát đủ mà không tốn thừa"), `knowledge-base/q-and-a-archive.md`, RB-102 `qa-runs/restful-booker-booking-api/` (`requirement.md` AC-7, `spec-review.md` O-27 + ma trận 22 kiểu, `q-and-a.md` Q4 / Q11, `viewpoint.csv` TVP-034 / 035 / 037), mẫu SD-103 `qa-runs/saucedemo-checkout-screen/reviews/review-test-design.md`.
 - **Cách kiểm**: script Node `fetch` riêng đặt **ngoài repo** (thư mục tạm của hệ điều hành), không theo chuyển hướng, ghi mã / `Content-Type` / header bảo mật / body (token được che khi ghi log). Soát sâu theo rủi ro: BUG-A1 (a), A1 (b), A3, định dạng token, token cũ, token giả, chu kỳ reset, HTTP thường, CORS. **Không** kiểm lại BUG-A2 (ngoài trọng tâm, test-design có 2/2) và BUG-A4 (theo chỉ đạo, không dò thêm). Tổng **31 request**, **5 lần đăng nhập thất bại**, 1 booking tự tạo (firstname `QA-RB101-REV`): booking này bị chính **lần reset 12:11 UTC** của API xóa (GET sau đó `404`), nên không cần `DELETE`. Không sửa file nào của dự án ngoài file này.
 - **Tự đếm lại**: `viewpoint.csv` 35 dòng, đủ 8 cột, **29 `in` / 6 `out`** (TVP-019, 020, 021, 022, 029, 034, đều có lý do); trục data 18 · functional 10 · non-functional 5 · flow 2; priority của dòng `in`: high 11 · medium 9 · low 9. AC-1 → AC-5 đều có ≥ 1 viewpoint `in`. `q-and-a.md` 10 câu (6 blocking: Q1, Q2, Q3, Q4, Q6, Q7; 4 non-blocking: Q5, Q8, Q9, Q10), cả 10 `Open`. Quan sát O-01 → O-23 (23). Bug tạm: A1 (a), A1 (b) biến thể, A2, A3, A4. Cải tiến IMP-01 → IMP-08 (8). Khớp số test-design báo.
-- **Tóm tắt**: 0 🔴 · 6 🟠 · 8 🟡. Phần khám phá API rất kỹ (3 bảng ma trận, an toàn trên API dùng chung, phát hiện chu kỳ reset). Vấn đề chính: **`POST /auth` nhận cả HTTP thường** (mật khẩu và token đi dạng rõ) chưa được ghi (A1); **BUG-A3 thực ra khớp tài liệu** (tài liệu có dòng `Default HTTP 201 response`) (A2); **BUG-A1 (b) nên cấp số riêng** theo chính quy tắc của dự án (B1); **quy tắc `retries` ở Q6 (d)** dễ che bug (B2); số lần đăng nhập sai đã thiết kế mâu thuẫn quy tắc "một chữ số" (C1); ranh giới RB-101 / RB-102 vừa trùng vừa hở (C2).
 
 ## Kiểm chứng trên API thật (2026-11-26, 12:06 → 12:11 UTC)
 | Điểm | Kết quả | Cách kiểm |

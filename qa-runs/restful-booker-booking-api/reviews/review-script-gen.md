@@ -1,6 +1,13 @@
 # Review: bước script-gen, RB-102 Quản lý đặt phòng (restful-booker-booking-api)
 
-- **Ngày**: 2026-11-27 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ⚠️ **Cần sửa** (0 lỗi 🔴, 4 lỗi 🟠, 7 lỗi 🟡; 2 điểm ❓)
+Biên bản review bước script-gen của RB-102 (code test và hạ tầng API dùng chung).
+
+- **Ngày**: 2026-11-27 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: `tests/specs/restful-booker-booking-api.spec.ts` (69 test) + hạ tầng `tests/api/`, `tests/data/`
+- **Kết luận**: **Cần sửa** · 0 Critical · 4 Major · 7 Minor · 2 điểm nghi ngờ
+- **Nguồn**: `test-cases.csv` (69 TC), `test-data.md`, `known-issues.md` · API thật (khoảng 35 request)
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: thay đổi **chưa commit** trên nhánh `feat/bai10-restful-booker-api`.
   - Mới: `tests/specs/restful-booker-booking-api.spec.ts` (69 test).
   - Sửa (hạ tầng dùng chung với RB-101): `tests/api/rb-client.ts` (`createBookingVia`, `bookingIdOf`, kiểu `isOwner`), `tests/api/rb-run.ts` (`cleanupTracked` bỏ qua body không phải object), `tests/data/bugs.ts`, `messages.ts`, `restful-booker.ts`.

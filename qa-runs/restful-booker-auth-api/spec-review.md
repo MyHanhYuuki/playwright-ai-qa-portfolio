@@ -1,5 +1,13 @@
 # Spec Review: RB-101 Xác thực (Auth) và kiểm tra hệ thống (Ping) của Restful Booker API (restful-booker-auth-api)
 
+Phân tích yêu cầu RB-101: business rule, quan sát trên API thật, ma trận endpoint × lớp input và phạm vi test.
+
+- **Phạm vi**: 2 endpoint `POST /auth`, `GET /ping` · 5 AC ([`requirement.md`](requirement/requirement.md))
+- **Business rule**: BR-1 → BR-11 (chốt theo HITL #1, 2026-11-26)
+- **Quan sát**: O-01 → O-24 (khám phá API 2026-11-26)
+- **Viewpoint**: 31 trong phạm vi · 7 ngoài phạm vi ([`viewpoint.csv`](viewpoint.csv))
+- **Liên quan**: [`q-and-a.md`](q-and-a.md) · [`known-issues.md`](known-issues.md) · [`improvements.md`](improvements.md)
+
 ## Tóm tắt
 Hệ thống / nhân viên quản trị gửi tài khoản quản trị tới `POST /auth` để lấy **token**, rồi dùng token qua header `Cookie: token=<token>` cho các thao tác cần quyền của RB-102 (`PUT`, `PATCH`, `DELETE /booking/:id`). `GET /ping` cho biết API có đang hoạt động. Feature **API, không có màn hình**: cột `screen` của `viewpoint.csv` ghi **endpoint** (`POST /auth`, `GET /ping`, `Cả 2`).
 

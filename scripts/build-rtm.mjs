@@ -127,8 +127,10 @@ function build(dir, feature) {
   const md = [
     `# RTM: ${feature}`,
     '',
-    `> Ma trận truy vết **AC → viewpoint → test case → kết quả → bug**. Tạo tự động bởi \`npm run rtm\`, đừng sửa tay.`,
-    `> Nguồn: [requirement](requirement/requirement.md) · [viewpoint.csv](viewpoint.csv) · [test-cases.csv](test-cases.csv) · kết quả [${runFile}](run-results/${runFile})${manualFile ? ` + chạy tay [${manualFile}](run-results/${manualFile})` : ''} · [defects.md](defects.md)`,
+    `Ma trận truy vết AC → viewpoint → test case → kết quả → bug của \`${feature}\`, tạo tự động bằng \`npm run rtm\` (không sửa tay).`,
+    '',
+    `- **Lần chạy**: [${runFile}](run-results/${runFile})${manualFile ? ` + chạy tay [${manualFile}](run-results/${manualFile})` : ''}`,
+    `- **Nguồn**: [requirement](requirement/requirement.md) · [viewpoint.csv](viewpoint.csv) · [test-cases.csv](test-cases.csv) · [defects.md](defects.md)`,
     '',
     ...(warnings.length ? ['## ⚠️ Cảnh báo', ...warnings.map((w) => `- ${w}`), ''] : []),
     '## Tóm tắt',

@@ -1,5 +1,16 @@
 # Review: toàn bộ pipeline (review cuối Bài 10), restful-booker-booking-api
-- 2026-11-29 · Reviewer: qa-reviewer · Kết luận: ⚠️ **Cần sửa nhẹ** (0 🔴, 1 🟠, 9 🟡, 0 ❓). **Kết quả QA của RB-102 đúng và nhất quán xuyên suốt** (AC → TC → test → lần chạy chính thức → bug → defects → RTM). Điểm 🟠 duy nhất nằm ở tài liệu chung `docs/ai-log.md` (dòng bảng #19 bị cắt đôi): sửa xong thì Bài 10 lên PR được.
+
+Biên bản review cuối Bài 10 cho RB-102: nhất quán đầu cuối AC → TC → lần chạy → defects → RTM.
+
+- **Ngày**: 2026-11-29 · **Reviewer**: qa-reviewer
+- **Phạm vi**: phần chưa review + phần chung của Bài 10 (docs, README, số tổng)
+- **Kết luận**: **Cần sửa nhẹ** · 0 Critical · 1 Major · 9 Minor · 0 điểm nghi ngờ
+- **Nguồn**: tài liệu RB-102, run JSON, spec · `check:docs` 0 ERROR · không gửi request
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa nhẹ** (0 🔴, 1 🟠, 9 🟡, 0 ❓). **Kết quả QA của RB-102 đúng và nhất quán xuyên suốt** (AC → TC → test → lần chạy chính thức → bug → defects → RTM). Điểm 🟠 duy nhất nằm ở tài liệu chung `docs/ai-log.md` (dòng bảng #19 bị cắt đôi): sửa xong thì Bài 10 lên PR được.
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: phần chưa review + nhất quán đầu cuối cho cả Bài 10. File này giữ **phần chung** (docs, README, bài 10, số tổng); phần riêng RB-101 ở [`../../restful-booker-auth-api/reviews/review-final.md`](../../restful-booker-auth-api/reviews/review-final.md).
   - Mới: `rtm.md` + `rtm-report.html` (cả 2 feature); 3 quyết định HITL sau review-defects (TC-038 nhận `400` hoặc `200 []`; BUG-58 biến thể `PATCH` giữ Medium / P2; RB-101 tần suất 1/1); `docs/learning/10-test-api.md` (mới), `README.md`, `docs/ai-log.md` (#17 → #21), `docs/tong-quan-du-an.md` §7 / §12, `docs/thuat-ngu.md` (`git diff` + file mới).
 - **Nguồn đối chiếu**: `requirement.md`, `q-and-a.md` (Q7 f nguyên văn), `viewpoint.csv`, `test-cases.csv`, `tests/specs/restful-booker-*.spec.ts`, `run-results/*.json`, `triage.md`, `known-issues.md`, `defects.md`, 24 README `evidence/bugs/*/manual/`, `reviews/review-defects.md` (bảng "Xử lý sau review"), `CLAUDE.md` (khung bài học), `package.json`.
@@ -10,7 +21,7 @@
   - Phân tích tĩnh oracle mới của TC-038 (`spec:1176-1205`) với 4 kiểu phản hồi (hiện trạng, sửa bằng `400`, sửa bằng `200 []`, `500`).
   - Quét riêng tư (đường dẫn máy, tên máy, token, email) trên docs, README, RTM, defects, 24 README `manual/`, 2 file repro: sạch. Chỉ làm mới cache stat của git (`update-index --refresh`), không stage gì.
 
-**Đã kiểm chứng, đạt (không cần sửa)**
+## Đã kiểm chứng, đạt (không cần sửa)
 - **Số liệu tự đếm, khớp mọi nơi** (`rtm.md`, `rtm-report.html`, bài 10 §7, `tong-quan-du-an.md` §12, README):
   - TC: CSV 30 + 69 = **99**, run JSON 30 + 69, mọi TC `automatable`, `approved`. Priority RB-102: 31 high · 25 medium · 13 low.
   - Kết quả: RB-101 `run-20261128-051405` 17 `passed/expected` + 13 `failed/expected`; RB-102 `run-20261128-052139` 34 + 35. RTM 17/13 và 34/35, tổng 51 · 48. 0 flaky, 0 skip.

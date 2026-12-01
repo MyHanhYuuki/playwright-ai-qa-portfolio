@@ -1,9 +1,12 @@
 # Kế hoạch kiểm thử và họp khởi động (Test kickoff)
 
-> Phiên bản 1.0 · Ngày 2026-11-30 · Người duyệt: MyHanhYuuki (QA lead) · Trạng thái: bản nháp, chờ người duyệt.
-> Tài liệu này là **kế hoạch kiểm thử**: test cái gì, bằng cách nào, khi nào bắt đầu / dừng, ai quyết. Nó trả lời câu hỏi "đội test làm việc thế nào với từng hệ thống". Hồ sơ dự án (mục đích học, công cụ, tiến độ theo bài, số liệu) nằm ở [Tổng quan dự án](tong-quan-du-an.md).
-> **Thời điểm viết**: Bài 11, sau khi SauceDemo và Restful Booker đã test xong. Phần SauceDemo và Restful Booker **tổng hợp lại kế hoạch đã áp dụng** trong Bài 2 → 10 (không có buổi họp khởi động thật nào trước các phần này). Phần The Internet là **kế hoạch trước khi test**; phụ lục là biên bản mẫu cho buổi khởi động đầu tiên của nó.
-> Khung: ISO/IEC/IEEE 29119-3 (mẫu Test Plan), rút gọn. Thuật ngữ: [bảng thuật ngữ](thuat-ngu.md).
+Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đầu / dừng, ai quyết.
+
+- **Phiên bản**: 1.0 · 2026-11-30
+- **Người duyệt**: MyHanhYuuki (QA lead) · **Trạng thái**: bản nháp, chờ người duyệt
+- **Phạm vi**: SauceDemo, Restful Booker (đã test); The Internet (dự kiến)
+- **Khung**: ISO/IEC/IEEE 29119-3 (mẫu Test Plan), rút gọn
+- **Liên quan**: [bảng thuật ngữ](thuat-ngu.md) · [tổng quan dự án](tong-quan-du-an.md)
 
 ## 1. Bối cảnh và mục tiêu kiểm thử
 **Bối cảnh.** Hệ thống được test là web demo và API demo công khai, có bug cố ý. Không có đội phát triển hay Product Owner (PO) thật: requirement do QA lead viết thành ticket (SD-1xx, RB-1xx), câu hỏi làm rõ do QA lead trả lời. Công việc kiểm thử do pipeline AI agent thực hiện, người duyệt ở 3 điểm (HITL: human in the loop, tức người quyết định trước khi đi tiếp).
@@ -200,6 +203,10 @@ Quy tắc giao tiếp (chi tiết: [qa-orchestrator.md](../.claude/commands/qa-o
 | 3 | Có thêm Firefox / WebKit không (chi phí thời gian CI)? | MyHanhYuuki | Chưa đặt |
 | 4 | Thời gian PR thực tế sau Bài 11 có dưới 3 phút không? | Đã trả lời: có, 65 giây ở PR #4 | Đóng |
 | 5 | Có đưa báo cáo HTML lên GitHub Pages không (tùy chọn)? | MyHanhYuuki | Đóng: không làm (đồ án kết thúc 2026-11-30) |
+
+## Ghi chú
+- Tài liệu này là **kế hoạch kiểm thử**: test cái gì, bằng cách nào, khi nào bắt đầu / dừng, ai quyết. Nó trả lời câu hỏi "đội test làm việc thế nào với từng hệ thống". Hồ sơ dự án (mục đích học, công cụ, tiến độ theo bài, số liệu) nằm ở [Tổng quan dự án](tong-quan-du-an.md).
+- **Thời điểm viết**: Bài 11, sau khi SauceDemo và Restful Booker đã test xong. Phần SauceDemo và Restful Booker **tổng hợp lại kế hoạch đã áp dụng** trong Bài 2 → 10 (không có buổi họp khởi động thật nào trước các phần này). Phần The Internet là **kế hoạch trước khi test**; phụ lục là biên bản mẫu cho buổi khởi động đầu tiên của nó.
 
 ## Phụ lục: biên bản họp khởi động mẫu (dùng cho The Internet)
 **Thông tin buổi họp**: ngày (điền khi họp) · 30 phút · chủ trì và quyết định: MyHanhYuuki (QA lead) · ghi biên bản: orchestrator · soát kế hoạch: qa-reviewer.

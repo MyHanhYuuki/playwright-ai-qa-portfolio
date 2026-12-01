@@ -1,6 +1,16 @@
 # Review: defects, saucedemo-checkout-screen
 
-- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ⚠️ **Cần sửa nhẹ** (0 lỗi 🔴, 0 lỗi 🟠, 10 lỗi 🟡). Bug report đúng và đủ, sửa nhanh được; bài học số 9 có 3 chỗ sai sự thật / sai mẫu cần sửa trước khi commit.
+Biên bản review bước defects của SD-103: bug report, tái hiện độc lập, RTM và tài liệu bài học 9.
+
+- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: `defects.md` (21 bug), script tái hiện, `evidence/bugs/*/manual/`, `rtm.md`, bài 9
+- **Kết luận**: **Cần sửa nhẹ** · 0 Critical · 0 Major · 10 Minor · 0 điểm nghi ngờ
+- **Nguồn**: `run-20261126-143604.json`, tài liệu SD-103, ticket gốc SD-101 / SD-102 · không chạy lại test
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa nhẹ** (0 lỗi 🔴, 0 lỗi 🟠, 10 lỗi 🟡). Bug report đúng và đủ, sửa nhanh được; bài học số 9 có 3 chỗ sai sự thật / sai mẫu cần sửa trước khi commit.
+
+## Phạm vi và cách kiểm
 - **Phạm vi**:
   - Bug report: `defects.md` (21 bug), `tests/repro/saucedemo-checkout-screen.repro.ts`, `evidence/bugs/*/manual/` (21 README, 53 ảnh), `rtm.md`.
   - Phần bug-reporter sửa ở `known-issues.md`, `triage.md`.

@@ -1,9 +1,18 @@
 # Test Data Catalog: SD-102 Sản phẩm, chi tiết, giỏ hàng
 
-> Mật khẩu hợp lệ **không ghi trong test case**. Đọc từ biến môi trường `SAUCE_PASSWORD` (mặc định là mật khẩu demo công khai, xem `tests/data/users.ts`).
-> Dữ liệu chuẩn của sản phẩm nằm trong `tests/data/products.ts` (TD-06). Test so trang web với dữ liệu này, **không** so trang với chính nó.
-> **Giỏ lưu ở `localStorage` khóa `cart-contents`** và còn lại sau khi đăng xuất, kể cả khi đổi tài khoản (O-15, O-16). Mỗi TC bắt đầu từ **phiên trình duyệt mới (hoặc cửa sổ ẩn danh), giỏ trống**. **Không** dùng Reset App State để làm sạch giỏ (BUG-05: giao diện không cập nhật). Chạy tay nhiều TC liên tiếp trong cùng phiên sẽ ra kết quả sai.
+Danh mục dữ liệu test của SD-102: mỗi mã TD-xx mô tả dữ liệu, giá trị và các TC dùng nó.
 
+- **Mã dữ liệu**: TD-01 → TD-10 · thông báo nguyên văn MSG-01 → MSG-07
+- **Thông tin đăng nhập**: mật khẩu chỉ qua biến môi trường `SAUCE_PASSWORD`
+- **Dữ liệu chuẩn**: `tests/data/products.ts` (TD-06, lấy từ `standard_user`)
+- **Liên quan**: [`test-cases.csv`](test-cases.csv) · [`known-issues.md`](known-issues.md)
+
+## Quy ước
+- Mật khẩu hợp lệ **không ghi trong test case**. Đọc từ biến môi trường `SAUCE_PASSWORD` (mặc định là mật khẩu demo công khai, xem `tests/data/users.ts`).
+- Dữ liệu chuẩn của sản phẩm nằm trong `tests/data/products.ts` (TD-06). Test so trang web với dữ liệu này, **không** so trang với chính nó.
+- **Giỏ lưu ở `localStorage` khóa `cart-contents`** và còn lại sau khi đăng xuất, kể cả khi đổi tài khoản (O-15, O-16). Mỗi TC bắt đầu từ **phiên trình duyệt mới (hoặc cửa sổ ẩn danh), giỏ trống**. **Không** dùng Reset App State để làm sạch giỏ (BUG-05: giao diện không cập nhật). Chạy tay nhiều TC liên tiếp trong cùng phiên sẽ ra kết quả sai.
+
+## Danh mục dữ liệu
 | ID | Tên | Dữ liệu | Dùng cho |
 |---|---|---|---|
 | TD-01 | User chuẩn | `standard_user` + mật khẩu hợp lệ | Hầu hết TC; TC-035, TC-036, TC-040 làm mốc so sánh |

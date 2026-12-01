@@ -1,6 +1,16 @@
 # Review: bước executor, SD-102 Sản phẩm, chi tiết, giỏ hàng
 
-- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ⚠️ **Cần sửa** (2 lỗi 🔴, 4 lỗi 🟠, phần còn lại 🟡)
+Biên bản review bước executor của SD-102: lần chạy chính thức, phân loại và evidence.
+
+- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: `triage.md`, `run-20261125-105852.json`, `evidence/`
+- **Kết luận**: **Cần sửa** · 2 Critical · 5 Major · 12 Minor · 0 điểm nghi ngờ
+- **Nguồn**: run JSON, spec, Page Object, script chạy test · chạy lại 17 test bug + TC-034
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa** (2 lỗi 🔴, 4 lỗi 🟠, phần còn lại 🟡).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `triage.md`, `run-results/run-20261125-105852.json` (lần chạy chính thức), `evidence/` (README index, `all-cases/`, `bugs/`). Kiểm lại phần "Xử lý sau review" của `review-script-gen.md`.
 - **Nguồn đối chiếu**: `test-cases.csv`, `known-issues.md`, `test-data.md`, `q-and-a.md`, `requirement/requirement.md`, `tests/specs/saucedemo-products-cart-screen.spec.ts`, `tests/pages/*.ts`, `tests/utils/evidence.ts`, `scripts/run-tests.mjs`, `scripts/run-evidence.mjs`, `scripts/build-rtm.mjs`, `.claude/agents/script-gen.md`, `executor.md`, `CLAUDE.md`
 - **Cách kiểm**:

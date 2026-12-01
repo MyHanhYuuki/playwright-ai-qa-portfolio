@@ -1,8 +1,12 @@
 # Bug report: SD-101 Đăng nhập
 
-> Bug đã được người duyệt xác nhận ở **HITL #3** (2026-11-24), từ lần chạy [`run-20261124-150906`](run-results/run-20261124-150906.json). Chạy lại sau khi sửa TC-028 (kiểm tra cả 2 chiều): [`run-20261124-184137`](run-results/run-20261124-184137.json), kết quả không đổi · Phân loại: [`triage.md`](triage.md).
-> Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]`. Cách thay khi đã log: xem [cuối file](#khi-log-ticket-thật).
-> Ảnh evidence tự động lấy từ lần chụp evidence mới nhất (`npm run test:evidence`, 2026-11-24 17:23), cùng code test với lần chạy trên. Ảnh tái hiện bằng tay nằm trong thư mục `manual/` của từng bug.
+Bug report 2 defect của SD-101 đã duyệt ở HITL #3, mỗi bug có bước tái hiện, mong đợi / thực tế và bằng chứng.
+
+- **Bug**: 2 Open (BUG-01, BUG-02)
+- **Severity**: 1 High · 1 Low (Priority đề xuất: 1 P1 · 1 P3)
+- **Trạng thái**: xác nhận ở HITL #3 (2026-11-24)
+- **Bằng chứng**: [`run-20261124-150906`](run-results/run-20261124-150906.json) · chạy lại [`run-20261124-184137`](run-results/run-20261124-184137.json) · tái hiện bằng tay (`manual/`)
+- **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
 
 ## Tổng hợp
 | Bug | Ticket | Test case | Tiêu đề | Severity | Priority (đề xuất) | Trạng thái |
@@ -79,7 +83,12 @@ Người dùng dễ tưởng ô mình đã nhập đúng là bị sai.
 | BUG-03 | `performance_glitch_user` chậm ~5 giây là hành vi **cố ý** của web demo, chưa có AC về thời gian. Ghi nhận ở IMP-03 trong [`improvements.md`](improvements.md) |
 | BUG-04 | Thông báo cũ không tự mất: chỉ là quan sát, không có TC (Q8). Theo dõi trong [`known-issues.md`](known-issues.md) |
 
+## Phương pháp và bằng chứng
+- **Lần chạy**: bug được người duyệt xác nhận ở **HITL #3** (2026-11-24), từ lần chạy [`run-20261124-150906`](run-results/run-20261124-150906.json). Chạy lại sau khi sửa TC-028 (kiểm tra cả 2 chiều): [`run-20261124-184137`](run-results/run-20261124-184137.json), kết quả không đổi · Phân loại: [`triage.md`](triage.md).
+- **Ảnh evidence** tự động lấy từ lần chụp evidence mới nhất (`npm run test:evidence`, 2026-11-24 17:23), cùng code test với lần chạy trên. Ảnh tái hiện bằng tay nằm trong thư mục `manual/` của từng bug.
+
 ## Khi log ticket thật
+Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]`. Cách thay khi đã log:
 1. Thay `[id_bug_n]` bằng mã ticket trong `tests/data/bugs.ts` và trong file này.
 2. Đổi tên thư mục `evidence/bugs/[id_bug_n]_BUG-xx/` (dùng `git mv`), hoặc chạy lại `npm run test:evidence` rồi chuyển thư mục `manual/` sang.
 3. Sửa link trong `triage.md`, chạy lại `npm run rtm`.

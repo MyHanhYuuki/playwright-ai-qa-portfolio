@@ -1,6 +1,11 @@
 # Bài 9: Test luồng thanh toán (form, tiền, trạng thái đơn, file biên nhận)
 
-> Chạy **trọn pipeline** cho ticket SD-103 trên 3 màn hình thanh toán (Thông tin → Tổng quan → Hoàn tất). Kết quả: [`qa-runs/saucedemo-checkout-screen/`](../../qa-runs/saucedemo-checkout-screen/) · [`triage.md`](../../qa-runs/saucedemo-checkout-screen/triage.md) (53 TC, 21 bug) · [`defects.md`](../../qa-runs/saucedemo-checkout-screen/defects.md) · [`rtm.md`](../../qa-runs/saucedemo-checkout-screen/rtm.md) · review: [`reviews/`](../../qa-runs/saucedemo-checkout-screen/reviews/)
+Bài này chạy trọn pipeline cho ticket SD-103 trên 3 màn hình thanh toán (Thông tin → Tổng quan → Hoàn tất).
+
+- **Bước pipeline**: trọn pipeline (+ 3 HITL)
+- **Chức năng thực hành**: SD-103 `saucedemo-checkout-screen`
+- **Kết quả**: [`qa-runs/saucedemo-checkout-screen/`](../../qa-runs/saucedemo-checkout-screen/) · [`triage.md`](../../qa-runs/saucedemo-checkout-screen/triage.md) (53 TC, 21 bug) · [`defects.md`](../../qa-runs/saucedemo-checkout-screen/defects.md) · [`rtm.md`](../../qa-runs/saucedemo-checkout-screen/rtm.md)
+- **Review**: [`reviews/`](../../qa-runs/saucedemo-checkout-screen/reviews/)
 
 ## 🎯 Tại sao học
 - Thanh toán là luồng **mất tiền thật** khi sai: tính tiền sai, đặt được đơn rỗng, đặt trùng đơn. Đây là chỗ QC phải kỹ nhất.

@@ -1,5 +1,13 @@
 # Spec Review: SD-103 Thanh toán (Checkout) và hoàn tất đơn hàng (saucedemo-checkout-screen)
 
+Phân tích yêu cầu SD-103: AC, business rule, quan sát trên web thật, ma trận tài khoản × trang × thao tác, phạm vi test.
+
+- **Phạm vi**: 3 màn hình · 7 AC ([`requirement.md`](requirement/requirement.md))
+- **Business rule**: BR-1 → BR-14 (theo HITL #1, 2026-11-25)
+- **Quan sát**: O-01 → O-47 (khám phá web 2026-11-25, bổ sung sau)
+- **Viewpoint**: 47 trong phạm vi · 11 ngoài phạm vi ([`viewpoint.csv`](viewpoint.csv))
+- **Liên quan**: [`q-and-a.md`](q-and-a.md) · [`known-issues.md`](known-issues.md) · [`improvements.md`](improvements.md)
+
 ## Tóm tắt
 Người dùng đã đăng nhập, có sản phẩm trong giỏ, bấm "Checkout" ở trang giỏ, nhập First Name / Last Name / Zip (màn hình **Thông tin**), xem lại đơn và số tiền (màn hình **Tổng quan**), bấm "Finish" để đặt hàng (màn hình **Hoàn tất**) rồi quay về danh sách sản phẩm với giỏ trống.
 

@@ -1,13 +1,22 @@
-# Bài 11: ESLint, CI nhanh cho PR và hoàn thiện portfolio
+# Bài 11: ESLint, CI nhanh cho PR và hoàn thiện dự án
 
-> Bài này làm 6 việc: (1) thêm **ESLint** kiểm tĩnh code test, (2) **CI nhanh cho PR** (PR chạy smoke, `main` chạy đủ), (3) **Restful Booker cục bộ** bằng Docker trong CI, (4) viết lại **README** cho nhà tuyển dụng, (5) **rà soát `test.fail()`** theo bài học L18, (6) **chọn phiên bản gói** vừa "đủ cũ" vừa "đã vá lỗ hổng".
-> File kết quả: [`eslint.config.mjs`](../../eslint.config.mjs) · [workflow CI](../../.github/workflows/playwright.yml) · [README](../../README.md) · [báo cáo tổng kết](../test-summary-report.md) · [audit `test.fail()`](../audit-test-fail-l18.md) · [`scripts/run-tests.mjs`](../../scripts/run-tests.mjs) · [MCP trong dự án](../mcp.md).
+Bài này hoàn thiện dự án: kiểm tĩnh code test bằng ESLint, CI nhanh cho PR, README tổng kết và rà soát `test.fail()`.
+
+- **Bước pipeline**: sau pipeline (CI, tài liệu tổng kết)
+- **Chức năng thực hành**: cả repo (5 feature SauceDemo + Restful Booker)
+- **Kết quả**: [`eslint.config.mjs`](../../eslint.config.mjs) · [workflow CI](../../.github/workflows/playwright.yml) · [báo cáo tổng kết](../test-summary-report.md) · [audit `test.fail()`](../audit-test-fail-l18.md)
+- **Review**: [`reviews/`](../../reviews/) (gốc repo)
+
+## Nội dung bài
+Bài này làm 6 việc: (1) thêm **ESLint** kiểm tĩnh code test, (2) **CI nhanh cho PR** (PR chạy smoke, `main` chạy đủ), (3) **Restful Booker cục bộ** bằng Docker trong CI, (4) viết lại **README** thành trang tổng kết dự án, (5) **rà soát `test.fail()`** theo bài học L18, (6) **chọn phiên bản gói** vừa "đủ cũ" vừa "đã vá lỗ hổng".
+
+File kết quả: [`eslint.config.mjs`](../../eslint.config.mjs) · [workflow CI](../../.github/workflows/playwright.yml) · [README](../../README.md) · [báo cáo tổng kết](../test-summary-report.md) · [audit `test.fail()`](../audit-test-fail-l18.md) · [`scripts/run-tests.mjs`](../../scripts/run-tests.mjs) · [MCP trong dự án](../mcp.md).
 
 ## 🎯 Tại sao học
 - Code test do AI viết rất nhanh và "trông đúng". Nhưng lỗi kiểu quên `await`, chờ cứng, `test.only` bỏ quên **không làm test đỏ ngay**: chúng làm test **xanh giả** hoặc chập chờn. Máy bắt được loại lỗi này trong vài giây, trước khi tốn một lượt review (một lượt qa-reviewer khoảng 150–350 nghìn token, [Bài 10 §6](10-test-api.md)).
 - PR từng chạy **16 phút 9 giây** cho mỗi lần đẩy code (PR #1, [`tong-quan-du-an.md` §12](../tong-quan-du-an.md)). Phản hồi chậm thì người ta bắt đầu bỏ qua CI.
 - Server API công khai dùng chung không nên nhận tải theo mỗi PR (đó là máy của người khác, Bài 10).
-- Portfolio phải đọc được trong 60 giây, và mọi con số phải truy được về một file.
+- Tài liệu tổng kết phải gọn, và mọi con số phải truy được về một file.
 - Lời dặn 3 (Bài 0): hỏi sớm thì rẻ, phát hiện muộn thì đắt. Lint là bước **sớm nhất** có thể áp cho code test.
 
 ## 🏭 Ngoài thực tế
@@ -15,7 +24,7 @@
 - Đội thật thường bật bộ luật "recommended" rồi tắt dần luật ồn. Dự án này đi ngược: **chỉ bật luật gắn với lỗi đã thật sự gặp**. Ưu điểm: luật nào cũng giải thích được, ít tiếng ồn, người đọc cảnh báo còn tin cảnh báo. Đánh đổi: có thể bỏ sót loại lỗi mình chưa gặp, nên phải xem lại bộ luật mỗi khi có bài học mới.
 - Mô hình chạy test theo thời gian rất phổ biến: **PR chạy smoke** (nhanh, vài phút), **nhánh chính chạy đủ**, **lịch hằng tuần chạy phần nặng**. Đội lớn còn chia job song song (sharding); dự án này chưa cần.
 - Môi trường test riêng (container dựng trong CI) là cách hay dùng để test API mà không phụ thuộc server dùng chung: lần chạy lặp lại được, không làm phiền ai.
-- Nhà tuyển dụng đọc README rất nhanh. Họ tìm **người làm QA đã làm gì** (không phải AI làm gì), **cách nghĩ về rủi ro**, và **bằng chứng kiểm được**. Một con số nói quá là đủ để họ nghi cả README.
+- README là trang tổng kết của dự án: ghi rõ **người làm QA đã làm gì** (không phải AI làm gì), **cách nghĩ về rủi ro**, và **bằng chứng kiểm được**. Một con số nói quá làm mất tin cậy của cả README.
 
 ## 👨‍🏫 Làm mẫu → giải thích
 
@@ -148,15 +157,15 @@ docker logs restful-booker; exit 1
 - Vì vậy job `api-full` hằng tuần vẫn chạy trên **public** để theo dõi hệ thống thật.
 - **Bí mật**: chạy `local` thì workflow **không** truyền secrets (`inputs.rb_target != 'local' && secrets.RB_ADMIN_USERNAME || ''`), test dùng tài khoản mặc định của image. Mật khẩu thật không bao giờ đi tới một server không cần nó.
 
-### 4. README cho nhà tuyển dụng
+### 4. README: trang tổng kết dự án
 Nguồn: [`README.md`](../../README.md), [`reviews/review-readme-bai11.md`](../../reviews/review-readme-bai11.md).
-- **60 giây đọc được**: số liệu chính, vai trò, điểm nổi bật ở đầu; chi tiết để link.
+- **Ngắn ở đầu, chi tiết để link**: số liệu chính, vai trò, điểm nổi bật ở đầu.
 - **"My role"**: nói rõ người làm QA làm gì (trả lời câu hỏi yêu cầu, duyệt test case, chốt severity, quyết định ở 3 điểm HITL) và AI làm gì. Không nhận công của AI, cũng không giấu việc dùng AI.
 - **Không nói quá**: mọi số trong bảng "Results at a glance" đếm lại được từ `rtm.md`, `defects.md`, CSV, JSON kết quả chạy. Việc chưa xong ghi "not done / planned". Chưa có lần CI xác nhận thì không ghi "met".
 - README tiếng Anh, tài liệu khác tiếng Việt (`CLAUDE.md` ghi ngoại lệ này).
 
 Quá trình review README (dòng đầu file review): **0 nghiêm trọng · 5 cần sửa · 14 góp ý · 2 câu hỏi**. Ba phát hiện tiêu biểu, đáng học:
-- B1: câu mở đầu nói bộ test "produced by a pipeline of Claude Code AI agents", người đọc nhanh dễ kết luận "AI làm hết". Sửa bằng mục "My role".
+- B1: câu mở đầu nói bộ test "produced by a pipeline of Claude Code AI agents", dễ bị hiểu là "AI làm hết". Sửa bằng mục "My role".
 - B2: "0 flaky tests" là nói quá: project `api` chạy `retries: 0` nên Playwright **không bao giờ** đánh dấu flaky cho test API. Số 0 đó là "chưa đo", không phải "đo rồi, không có".
 - B6: cột "AC met" thấp (vì web demo cố tình có bug) mà không giải thích thì trông như bộ test hỏng. Sửa bằng chú thích "thấp có chủ đích".
 

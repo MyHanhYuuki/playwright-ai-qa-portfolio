@@ -1,20 +1,29 @@
-> Tiến độ: ✅ Hoàn tất (6/6)
-
 # Review: toàn bộ pipeline (review cuối), saucedemo-products-cart-screen
-- 2026-11-25 · Reviewer: qa-reviewer · Kết luận: ⚠️ Cần sửa (**đóng được sau khi sửa**: số liệu và truy vết khớp xuyên suốt, nhưng có **1 bug report sai bản chất + 1 test âm tính giả** (A1), và **2 điểm sẽ hỏng âm thầm khi dùng làm mẫu** cho Checkout (D1, D2))
 
-> **Phạm vi**: toàn bộ `qa-runs/saucedemo-products-cart-screen/` (requirement → RTM, run-results, evidence, 6 file review cũ và phần "Xử lý sau review" / "Trao đổi"), `tests/specs/saucedemo-products-cart-screen.spec.ts`, `tests/pages/*`, `tests/fixtures/index.ts`, `tests/data/*`, `tests/utils/evidence.ts`, `tests/repro/saucedemo-products-cart-screen.repro.ts`, `playwright.repro.config.ts`, `scripts/run-tests.mjs`, `run-evidence.mjs`, `build-rtm.mjs`, `lib/csv.mjs`, `.claude/agents/*.md`, `.claude/commands/qa-orchestrator.md`, `CLAUDE.md`, `README.md`, `docs/tong-quan-du-an.md` §7 §10 §12, `docs/ai-log.md`, `docs/learning/08-…`, `docs/ai-agent-workflow.md/.html`, `docs/thuat-ngu.md`, `knowledge-base/q-and-a-archive.md`.
-> **Nguồn đối chiếu**: `requirement.md` (AC-1 → AC-7), `q-and-a.md` (kèm Q2 bổ sung), run chính thức `run-20261125-140215.json` (`error_details`, `annotations`), `stability-20261125-1405.json`, mẫu `qa-runs/saucedemo-login-screen/reviews/review-final.md`.
-> **Cách kiểm**:
-> - Tự đếm lại mọi số liệu bằng script Node **ngoài repo** (dùng `scripts/lib/csv.mjs`): AC, O-xx, Q, IMP, TVP (in/out), TC, BUG ở câu đầu `notes`, tag trong spec ↔ CSV (AC, smoke, security, BUG, màn hình), số lỗi trong `error_details` từng test.
-> - **Tạo lại RTM ngoài repo** (copy requirement, CSV, run-results, defects sang thư mục tạm, chạy `build-rtm.mjs`): `rtm.md` và `rtm-report.html` **giống từng byte** bản trong repo.
-> - Kiểm 1 151 link trong 175 file `.md` / `.html` (qa-runs, docs, .claude, knowledge-base, README, CLAUDE.md): đều trỏ tới file có thật, anchor khớp (1 "lỗi" là chữ mẫu `(...)` trong `bug-reporter.md`).
-> - `npm run typecheck`: sạch. `--list`: spec 46 test, repro 13 test. Không chạy `test:run` / `test:evidence` / `rtm` / `repro` trong repo.
-> - **Web thật**, script Node ngoài repo (Chromium của repo, context mới mỗi tình huống, 1280×720), mỗi tình huống **2 lần**: 5 tài khoản × trang chi tiết id 0–5 (mô tả, ảnh), mở chi tiết bằng URL và bằng bấm tên; console / `pageerror` / request `backtrace` ở danh sách, chi tiết, giỏ của `error_user` và `standard_user`; mô tả trong giỏ của `error_user`. Đã đóng trình duyệt, script nằm ngoài repo.
-> - Mở 3 ảnh: `bugs/[id_bug_11]_BUG-11/manual/01`, `bugs/[id_bug_21]_BUG-21/manual/01`, `all-cases/TC-046/01`.
-> - Quét thông tin cá nhân (tên máy, đường dẫn máy, `AppData`, token `ghp_` / `github_pat_` / `sk-ant` / `gho_`, email) trên mọi file văn bản của repo (trừ `node_modules`, `.git`) và `grep -a` trên nhị phân trong `qa-runs/`, `docs/`. Đọc trạng thái CI (chỉ đọc) của 6 lần chạy gần nhất.
+Biên bản review cuối pipeline của SD-102: nhất quán đầu cuối và mức sẵn sàng làm mẫu cho Checkout.
 
-**Đã kiểm chứng, đạt (không cần sửa)**
+- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer
+- **Phạm vi**: toàn bộ feature, `tests/`, `scripts/`, `.claude/`, `docs/`
+- **Kết luận**: **Cần sửa** · 0 Critical · 3 Major · 21 Minor · 0 điểm nghi ngờ
+- **Xử lý**: hoàn tất (6/6)
+- **Nguồn**: `run-20261125-140215.json` · tự đếm lại số liệu · kiểm trên web thật
+
+## Tóm tắt
+Kết luận: ⚠️ Cần sửa (**đóng được sau khi sửa**: số liệu và truy vết khớp xuyên suốt, nhưng có **1 bug report sai bản chất + 1 test âm tính giả** (A1), và **2 điểm sẽ hỏng âm thầm khi dùng làm mẫu** cho Checkout (D1, D2)). Tiến độ xử lý: ✅ Hoàn tất (6/6).
+
+## Phạm vi và cách kiểm
+- **Phạm vi**: toàn bộ `qa-runs/saucedemo-products-cart-screen/` (requirement → RTM, run-results, evidence, 6 file review cũ và phần "Xử lý sau review" / "Trao đổi"), `tests/specs/saucedemo-products-cart-screen.spec.ts`, `tests/pages/*`, `tests/fixtures/index.ts`, `tests/data/*`, `tests/utils/evidence.ts`, `tests/repro/saucedemo-products-cart-screen.repro.ts`, `playwright.repro.config.ts`, `scripts/run-tests.mjs`, `run-evidence.mjs`, `build-rtm.mjs`, `lib/csv.mjs`, `.claude/agents/*.md`, `.claude/commands/qa-orchestrator.md`, `CLAUDE.md`, `README.md`, `docs/tong-quan-du-an.md` §7 §10 §12, `docs/ai-log.md`, `docs/learning/08-…`, `docs/ai-agent-workflow.md/.html`, `docs/thuat-ngu.md`, `knowledge-base/q-and-a-archive.md`.
+- **Nguồn đối chiếu**: `requirement.md` (AC-1 → AC-7), `q-and-a.md` (kèm Q2 bổ sung), run chính thức `run-20261125-140215.json` (`error_details`, `annotations`), `stability-20261125-1405.json`, mẫu `qa-runs/saucedemo-login-screen/reviews/review-final.md`.
+- **Cách kiểm**:
+  - Tự đếm lại mọi số liệu bằng script Node **ngoài repo** (dùng `scripts/lib/csv.mjs`): AC, O-xx, Q, IMP, TVP (in/out), TC, BUG ở câu đầu `notes`, tag trong spec ↔ CSV (AC, smoke, security, BUG, màn hình), số lỗi trong `error_details` từng test.
+  - **Tạo lại RTM ngoài repo** (copy requirement, CSV, run-results, defects sang thư mục tạm, chạy `build-rtm.mjs`): `rtm.md` và `rtm-report.html` **giống từng byte** bản trong repo.
+  - Kiểm 1 151 link trong 175 file `.md` / `.html` (qa-runs, docs, .claude, knowledge-base, README, CLAUDE.md): đều trỏ tới file có thật, anchor khớp (1 "lỗi" là chữ mẫu `(...)` trong `bug-reporter.md`).
+  - `npm run typecheck`: sạch. `--list`: spec 46 test, repro 13 test. Không chạy `test:run` / `test:evidence` / `rtm` / `repro` trong repo.
+  - **Web thật**, script Node ngoài repo (Chromium của repo, context mới mỗi tình huống, 1280×720), mỗi tình huống **2 lần**: 5 tài khoản × trang chi tiết id 0–5 (mô tả, ảnh), mở chi tiết bằng URL và bằng bấm tên; console / `pageerror` / request `backtrace` ở danh sách, chi tiết, giỏ của `error_user` và `standard_user`; mô tả trong giỏ của `error_user`. Đã đóng trình duyệt, script nằm ngoài repo.
+  - Mở 3 ảnh: `bugs/[id_bug_11]_BUG-11/manual/01`, `bugs/[id_bug_21]_BUG-21/manual/01`, `all-cases/TC-046/01`.
+  - Quét thông tin cá nhân (tên máy, đường dẫn máy, `AppData`, token `ghp_` / `github_pat_` / `sk-ant` / `gho_`, email) trên mọi file văn bản của repo (trừ `node_modules`, `.git`) và `grep -a` trên nhị phân trong `qa-runs/`, `docs/`. Đọc trạng thái CI (chỉ đọc) của 6 lần chạy gần nhất.
+
+## Đã kiểm chứng, đạt (không cần sửa)
 - **Số liệu khớp xuyên suốt** (tự đếm): 7 AC · 36 quan sát O-01 → O-36 · 14 câu hỏi (6 blocking, 8 non-blocking, Answered 14, Open 0) · 8 IMP · 45 viewpoint (36 `in`, 9 `out`), mọi viewpoint `in` có TC, không TC nào trỏ viewpoint `out` · 46 TC, cả 46 `approved` + `automatable` · 17 TC có BUG ở câu đầu `notes` = 17 `test.fail()` = 17 tag `@BUG-xx` trong spec (BUG-02, 05 → 16, 18 → 21) · spec 46 test · run `140215`: 46 test, `summary.passed` 46 (cách đếm Playwright), `expected_fail` 17 ⇒ **29 Passed / 17 Failed** theo TC, 86 361 ms · chạy lặp 92/92 `expected` · evidence 46 thư mục `all-cases` + 17 thư mục bug (mỗi thư mục có `TC-xxx/` và `manual/`) · `defects.md` 17 bug: 1 Critical, 7 High (2 bảo mật), 4 Medium, 5 Low; P1 6 · P2 5 · P3 6 · RTM 7/7 AC có TC, 0/7 đạt, 75 dòng chi tiết (= tổng TC của 7 AC), 17 bug mở. Khớp `triage.md`, `tong-quan-du-an.md` §12 dòng 113–118, `rtm.md`, `rtm-report.html`.
 - **Tag ↔ CSV 46/46**: `@AC-x` = `linked_ac`, `@smoke` 5 TC (001, 006, 015, 027, 038), `@security` 3 TC (040, 043, 045), `@BUG-xx` = câu đầu `notes`, tag màn hình `@list/@detail/@cart` = cột `screen` ("Cả 3" = cả 3 tag).
 - **Triage khớp `error_details`** từng bug: số lỗi bắt được (BUG-05: 3, 06: 11, 07: 8, 10: 24, 11: 36, 13: 24, 14: 7, 16: 13, 02: 6, 08: 6, 09: 6, 12: 9, 15: 1, 20: 8, 21: 6, 18: 1, 19: 2) và giá trị đo (186,02 / 28,98 px, `matrix(0.99863, 0.052336, …)`, 54 px, 412 px, Backpack `$72.98`, sắp xếp 5 026 → 5 037 ms). Không lỗi nào là hết giờ / lỗi code test. Thời lượng N2 (79 / 57 / 56 / 29 giây) khớp `duration_ms`.

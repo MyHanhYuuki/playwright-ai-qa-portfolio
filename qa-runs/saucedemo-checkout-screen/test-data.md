@@ -1,10 +1,19 @@
 # Test Data Catalog: SD-103 Thanh toán (saucedemo-checkout-screen)
 
-> Mật khẩu hợp lệ **không ghi trong test case**. Đọc từ biến môi trường `SAUCE_PASSWORD` (mặc định là mật khẩu demo công khai, xem `tests/data/users.ts`).
-> Giá chuẩn của sản phẩm nằm trong `tests/data/products.ts` (TD-06). Số tiền mong đợi **tính từ dữ liệu này theo cent nguyên** (Q2: `Tax = round(Item total × 8 %)`, `Total = Item total + Tax`), **không** đọc số trên trang để so với chính trang.
-> **Giỏ lưu ở `localStorage` khóa `cart-contents`** (mảng id theo **thứ tự thêm**; thứ tự này quyết định cả thứ tự dòng ở Tổng quan và kết quả cộng số thực của BUG-25). Giỏ còn lại sau khi đăng xuất, kể cả khi đổi tài khoản (BUG-07). Mỗi TC bắt đầu từ **phiên trình duyệt mới (hoặc cửa sổ ẩn danh), giỏ trống**. **Không** dùng Reset App State để làm sạch giỏ (BUG-05). Chạy tay nhiều TC liên tiếp trong cùng phiên sẽ ra kết quả sai. **Bản tự động** (TC-002, 016, 018, 024, 025, 026, 032): các biến thể cùng tài khoản dùng chung phiên, ghi đè toàn bộ `cart-contents` rồi tải lại trang, tương đương phiên mới (trạng thái ứng dụng chỉ gồm `cart-contents` + cookie phiên; các khóa `backtrace-*` khác là dữ liệu báo lỗi; đã kiểm ở review-script-gen C5).
-> Đặt giỏ bằng `cart-contents` = mở trang đã đăng nhập, chạy `localStorage.setItem('cart-contents', '[4,2]')` (DevTools → Console khi chạy tay) rồi mở `/cart.html`. Thông tin nhập ở trang Thông tin **không** lưu ở đâu trong trình duyệt (O-11).
+Danh mục dữ liệu test của SD-103: mỗi mã TD-xx mô tả dữ liệu, giá trị và các TC dùng nó.
 
+- **Mã dữ liệu**: TD-01 → TD-23 · thông báo nguyên văn MSG-01 → MSG-11
+- **Thông tin đăng nhập**: mật khẩu chỉ qua biến môi trường `SAUCE_PASSWORD`
+- **Số tiền mong đợi**: tính từ `tests/data/products.ts` theo cent nguyên, Tax 8 % (Q2)
+- **Liên quan**: [`test-cases.csv`](test-cases.csv) · [`known-issues.md`](known-issues.md)
+
+## Quy ước
+- Mật khẩu hợp lệ **không ghi trong test case**. Đọc từ biến môi trường `SAUCE_PASSWORD` (mặc định là mật khẩu demo công khai, xem `tests/data/users.ts`).
+- Giá chuẩn của sản phẩm nằm trong `tests/data/products.ts` (TD-06). Số tiền mong đợi **tính từ dữ liệu này theo cent nguyên** (Q2: `Tax = round(Item total × 8 %)`, `Total = Item total + Tax`), **không** đọc số trên trang để so với chính trang.
+- **Giỏ lưu ở `localStorage` khóa `cart-contents`** (mảng id theo **thứ tự thêm**; thứ tự này quyết định cả thứ tự dòng ở Tổng quan và kết quả cộng số thực của BUG-25). Giỏ còn lại sau khi đăng xuất, kể cả khi đổi tài khoản (BUG-07). Mỗi TC bắt đầu từ **phiên trình duyệt mới (hoặc cửa sổ ẩn danh), giỏ trống**. **Không** dùng Reset App State để làm sạch giỏ (BUG-05). Chạy tay nhiều TC liên tiếp trong cùng phiên sẽ ra kết quả sai. **Bản tự động** (TC-002, 016, 018, 024, 025, 026, 032): các biến thể cùng tài khoản dùng chung phiên, ghi đè toàn bộ `cart-contents` rồi tải lại trang, tương đương phiên mới (trạng thái ứng dụng chỉ gồm `cart-contents` + cookie phiên; các khóa `backtrace-*` khác là dữ liệu báo lỗi; đã kiểm ở review-script-gen C5).
+- Đặt giỏ bằng `cart-contents` = mở trang đã đăng nhập, chạy `localStorage.setItem('cart-contents', '[4,2]')` (DevTools → Console khi chạy tay) rồi mở `/cart.html`. Thông tin nhập ở trang Thông tin **không** lưu ở đâu trong trình duyệt (O-11).
+
+## Danh mục dữ liệu
 | ID | Tên | Dữ liệu | Dùng cho |
 |---|---|---|---|
 | TD-01 | `standard_user` | + mật khẩu hợp lệ | 40 TC: mọi TC trừ TC-013 → TC-015, TC-025, TC-026, TC-032, TC-033, TC-037, TC-038, TC-045 → TC-048. Mốc so sánh của TC-044, TC-049 |

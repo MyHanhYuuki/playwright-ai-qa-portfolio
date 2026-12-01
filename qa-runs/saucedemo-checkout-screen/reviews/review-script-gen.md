@@ -1,6 +1,16 @@
 # Review: bước script-gen, SD-103 Thanh toán (Checkout)
 
-- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ⚠️ **Cần sửa** (0 lỗi 🔴, 4 lỗi 🟠, 12 lỗi 🟡; 2 điểm ❓ cần kiểm thêm)
+Biên bản review bước script-gen của SD-103: spec, Page Object, dữ liệu, tiện ích PDF, kèm phần test case chưa review.
+
+- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: commit `900e6dd`: spec SD-103 (53 test), 3 Page Object, `tests/data/`, `tests/utils/pdf.ts`
+- **Kết luận**: **Cần sửa** · 0 Critical · 4 Major · 11 Minor · 2 điểm nghi ngờ (A2, D3)
+- **Nguồn**: `test-cases.csv` (53 TC `approved`), tài liệu SD-103 · chạy cả spec 1 lần
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa** (0 lỗi 🔴, 4 lỗi 🟠, 12 lỗi 🟡; 2 điểm ❓ cần kiểm thêm).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: commit `900e6dd` trên nhánh `feat/checkout-sd103`: `tests/specs/saucedemo-checkout-screen.spec.ts` (53 test), `tests/pages/CheckoutInfoPage.ts`, `CheckoutOverviewPage.ts`, `CheckoutCompletePage.ts`, `tests/data/checkout.ts`, `tests/utils/pdf.ts`, phần thêm vào `tests/data/bugs.ts`, `messages.ts`, `tests/fixtures/index.ts`, `tests/pages/CartPage.ts` (`git diff 4293c80 -- tests/`). Kèm kiểm lại phần test case chưa được review: áp dụng quyết định HITL #2 và BUG-36 / TC-052 / TVP-058.
 - **Nguồn đối chiếu**: `test-cases.csv` (53 TC `approved`), `viewpoint.csv`, `known-issues.md` (mục "Quyết định HITL #2", "Ghi chú cho script-gen", "Lưu ý cho bước viết code"), `test-data.md`, `q-and-a.md`, `spec-review.md`, `requirement/requirement.md`, `CLAUDE.md`, `.claude/agents/script-gen.md`; SD-102 `defects.md` (BUG-21), `tests/specs/saucedemo-products-cart-screen.spec.ts` (tiền lệ).
 - **Cách kiểm**:

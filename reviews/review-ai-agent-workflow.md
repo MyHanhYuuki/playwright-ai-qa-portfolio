@@ -1,6 +1,14 @@
 # Review: `docs/ai-agent-workflow.md` (+ `docs/ai-agent-workflow.html`), Bài 11 (cấp repo)
-- Ngày: 2026-11-30 · Reviewer: qa-reviewer · Nhánh: `feat/bai11-hoan-thien` · Kết luận: ⚠️ **Cần sửa** (0 🔴 · 7 🟠 · 15 🟡 · 1 ❓)
-- **Phạm vi**: `docs/ai-agent-workflow.md` (191 dòng) và bản tương tác `docs/ai-agent-workflow.html`. Hai góc nhìn: (1) độ chính xác so với luật thật của pipeline; (2) văn phong chuyên nghiệp cho người đọc ngoài (nhà tuyển dụng mở từ README "Highlights" và "QA process").
+
+Biên bản review cấp repo cho tài liệu quy trình AI agent (bản Markdown và bản HTML), Bài 11.
+
+- **Ngày**: 2026-11-30 · **Reviewer**: qa-reviewer · **Nhánh**: `feat/bai11-hoan-thien`
+- **Phạm vi**: `docs/ai-agent-workflow.md`, `docs/ai-agent-workflow.html`
+- **Kết luận**: **Cần sửa** · 0 Critical · 7 Major · 15 Minor · 1 điểm nghi ngờ
+- **Nguồn**: `.claude/commands/qa-orchestrator.md`, `.claude/agents/*.md`, `CLAUDE.md`, workflow CI · không gửi request
+
+## Phạm vi và cách kiểm
+- **Phạm vi**: `docs/ai-agent-workflow.md` (191 dòng) và bản tương tác `docs/ai-agent-workflow.html`. Hai góc nhìn: (1) độ chính xác so với luật thật của pipeline; (2) văn phong chuyên nghiệp.
 - **Nguồn đối chiếu**: `.claude/commands/qa-orchestrator.md`; `.claude/agents/*.md` (7 file, dòng `tools:` và quy trình); `CLAUDE.md`; `README.md` (sơ đồ QA process); `.github/workflows/playwright.yml`; `.mcp.json`; `qa-runs/*/reviews/` (5 feature); `docs/tong-quan-du-an.md` §7; tài liệu Playwright Test Agents (bản nguồn `docs/src/test-agents-js.md` trong repo microsoft/playwright).
 - **Cách kiểm** (không gửi request tới máy chủ đang test, không chạy test):
   - Đọc toàn bộ 2 file; so từng khẳng định với file luật tương ứng.
@@ -28,7 +36,7 @@
 | A2 | Mô tả CI đã cũ: "mỗi lần push tự chạy toàn bộ test" | dòng 68; workflow hiện có 3 job: `test` (PR: typecheck + lint + web `@smoke`; push `main` / chạy tay: toàn bộ web), `api-smoke` (PR, Docker cục bộ, chặn), `api-full` (hằng tuần + chạy tay) | 🟠 | Thay bằng 1 dòng đúng + link workflow; không lặp chi tiết (gốc ở README / tổng quan §4) |
 | A3 | Bản HTML lệch nhiều hơn bản md: ghi "**5** AI agent"; nút MCP ghi "Chỉ **3** agent được dùng: test-design, script-gen và healer" (thực tế 5: thêm qa-reviewer, bug-reporter theo dòng `tools:`); không có nút qa-reviewer; CI "tự chạy toàn bộ test mỗi lần push". README và tổng quan §6 đều link tới bản này | `.html` (văn bản đã bỏ thẻ) dòng 76, 91, 151; `.claude/agents/qa-reviewer.md`, `bug-reporter.md` dòng 4 | 🟠 | Xem E1: cập nhật cùng lúc với md hoặc ghi rõ "bản rút gọn, cập nhật ngày …"; tối thiểu sửa 3 câu sai |
 | A4 | Số agent không nhất quán: dòng 3 "6 AI agent", dòng 26 "5 AI AGENT" nhưng liệt kê 6 | dòng 3, 26–57 | 🟡 | "6 agent theo bước + 1 qa-reviewer + orchestrator" thống nhất mọi nơi (xem C4) |
-| A5 | Healer được trình bày như khâu đang chạy, nhưng **chưa chạy lần nào** trong 5 feature (0 `healing-log.md`; Bài 6 bỏ qua theo README). Người đọc ngoài dễ hiểu là đã có kết quả tự sửa test | `find qa-runs -name healing-log.md` = 0; README dòng 186, 192 | 🟠 | Thêm 1 câu ở mô tả healer và bảng phân vai: "Thiết kế sẵn; đến Bài 11 chưa có script-issue nên chưa chạy" |
+| A5 | Healer được trình bày như khâu đang chạy, nhưng **chưa chạy lần nào** trong 5 feature (0 `healing-log.md`; Bài 6 bỏ qua theo README). Dễ bị hiểu là đã có kết quả tự sửa test | `find qa-runs -name healing-log.md` = 0; README dòng 186, 192 | 🟠 | Thêm 1 câu ở mô tả healer và bảng phân vai: "Thiết kế sẵn; đến Bài 11 chưa có script-issue nên chưa chạy" |
 
 ## B. Thiếu sót
 | # | Vấn đề | Bằng chứng | Mức | Đề xuất |

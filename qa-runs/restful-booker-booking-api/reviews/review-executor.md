@@ -1,6 +1,16 @@
 # Review: bước executor, RB-102 Restful Booker booking (POST / GET / PUT / PATCH / DELETE `/booking`)
 
-- **Ngày**: 2026-11-28 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ⚠️ **Cần sửa** (0 lỗi 🔴, 1 lỗi 🟠, 5 lỗi 🟡, 0 ❓). Kết quả chạy và phân loại **đúng**; cần bổ sung tài liệu cho HITL #3 (B1) và sửa vài con số cũ. Không cần chạy lại test.
+Biên bản review bước executor của RB-102: lần chạy chính thức, phân loại và evidence.
+
+- **Ngày**: 2026-11-28 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: `run-20261128-052139.json`, `triage.md`, `evidence/` (104 README + mục lục)
+- **Kết luận**: **Cần sửa** · 0 Critical · 1 Major · 5 Minor · 0 điểm nghi ngờ
+- **Nguồn**: run JSON, spec, `known-issues.md` · không gửi request
+
+## Tóm tắt
+Kết quả chạy và phân loại **đúng**; cần bổ sung tài liệu cho HITL #3 (B1) và sửa vài con số cũ. Không cần chạy lại test.
+
+## Phạm vi và cách kiểm
 - **Phạm vi**:
   - `run-results/run-20261128-052139.json` (lần chạy chính thức, `--include-full`), `triage.md`, `evidence/` (104 README + mục lục).
   - Bảng "Ước lượng số request mỗi lần chạy" trong `test-data.md` (`git diff`, việc D1 của review script-gen giao cho executor; thay đổi tài liệu duy nhất của executor).

@@ -1,7 +1,11 @@
 # Bài 2: Phân tích yêu cầu (test-design) và HITL #1
 
-> Chức năng thực hành: **Đăng nhập SauceDemo** (ticket mô phỏng SD-101)
-> Kết quả: [`qa-runs/saucedemo-login-screen/`](../../qa-runs/saucedemo-login-screen/)
+Bài này phân tích yêu cầu bằng agent test-design rồi chốt câu hỏi ở HITL #1, trên chức năng Đăng nhập SauceDemo.
+
+- **Bước pipeline**: [1] test-design + HITL #1
+- **Chức năng thực hành**: SD-101 `saucedemo-login-screen` (Đăng nhập SauceDemo, ticket mô phỏng)
+- **Kết quả**: [`qa-runs/saucedemo-login-screen/`](../../qa-runs/saucedemo-login-screen/) · [`spec-review.md`](../../qa-runs/saucedemo-login-screen/spec-review.md) · [`q-and-a.md`](../../qa-runs/saucedemo-login-screen/q-and-a.md)
+- **Review**: [`review-test-design.md`](../../qa-runs/saucedemo-login-screen/reviews/review-test-design.md)
 
 ## 🧭 Chúng ta đang test cái gì?
 Cần phân biệt 2 thứ:

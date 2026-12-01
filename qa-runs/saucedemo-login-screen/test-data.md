@@ -1,7 +1,16 @@
 # Test Data Catalog: SD-101 Đăng nhập
 
-> Mật khẩu hợp lệ **không ghi trong test case**. Đọc từ biến môi trường `SAUCE_PASSWORD` (mặc định là mật khẩu demo công khai, xem `tests/data/users.ts`).
+Danh mục dữ liệu test của SD-101: mỗi mã TD-xx mô tả dữ liệu, giá trị và các TC dùng nó.
 
+- **Mã dữ liệu**: TD-01 → TD-08 · thông báo lỗi nguyên văn MSG-01 → MSG-05
+- **Thông tin đăng nhập**: mật khẩu chỉ qua biến môi trường `SAUCE_PASSWORD`
+- **Expected**: so khớp nguyên văn thông báo theo Q1 (HITL #1)
+- **Liên quan**: [`test-cases.csv`](test-cases.csv) · [`known-issues.md`](known-issues.md)
+
+## Quy ước
+- Mật khẩu hợp lệ **không ghi trong test case**. Đọc từ biến môi trường `SAUCE_PASSWORD` (mặc định là mật khẩu demo công khai, xem `tests/data/users.ts`).
+
+## Danh mục dữ liệu
 | ID | Tên | Dữ liệu | Dùng cho |
 |---|---|---|---|
 | TD-01 | User chuẩn | `standard_user` + mật khẩu hợp lệ | TC-003, 004, 010, 011, 022, 026→031 |

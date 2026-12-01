@@ -1,13 +1,16 @@
 # RB-101: Xác thực (Auth) và kiểm tra hệ thống (Ping) của Restful Booker API
 
-> Ticket mô phỏng. Restful Booker là API luyện tập công khai. Nguồn đặc tả: tài liệu chính thức https://restful-booker.herokuapp.com/apidoc/index.html, bản chữ lưu ở [`apidoc.txt`](apidoc.txt) (lấy ngày 2026-11-26; trang tải bằng JavaScript nên đọc bằng trình duyệt).
-> `apidoc.txt` chép **nguyên văn** tài liệu công khai, kể cả tài khoản demo công khai trong tài liệu. Code test **không** ghi mật khẩu: đọc từ biến môi trường (mặc định là giá trị công khai), giống SauceDemo.
-> Viết theo kiểu ticket ngoài thực tế: có user story, có AC, và còn vài chỗ chưa rõ.
+Ticket mô phỏng cho `/auth` và `/ping` của Restful Booker (API luyện tập công khai): user story, 5 AC và các điểm ticket chưa nói rõ.
 
-- **Base URL**: https://restful-booker.herokuapp.com
-- **Endpoint**: `POST /auth` (CreateToken), `GET /ping` (HealthCheck)
 - **Loại**: Feature (API, không có màn hình) · **Sprint**: 4 · **Priority**: High
-- **Phụ thuộc**: không. RB-102 (Booking) dùng token của RB-101 cho `PUT`, `PATCH`, `DELETE`.
+- **Base URL**: https://restful-booker.herokuapp.com
+- **Endpoint**: 2 endpoint `POST /auth`, `GET /ping` (mục "Endpoint")
+- **Phụ thuộc**: không; RB-102 dùng token của RB-101 cho `PUT`, `PATCH`, `DELETE`
+- **Nguồn đặc tả**: [`apidoc.txt`](apidoc.txt), lấy 2026-11-26 (lưu ý bảo mật ở mục "Ghi chú")
+
+## Endpoint
+- `POST /auth` (CreateToken)
+- `GET /ping` (HealthCheck)
 
 ## User story
 **Là** hệ thống / nhân viên quản trị gọi Restful Booker API,
@@ -35,3 +38,8 @@ Tài khoản quản trị mặc định ghi trong tài liệu công khai của A
 - Nghiệp vụ booking (RB-102). Ở đây chỉ kiểm token **cấp ra** và **dùng được**.
 - Hiệu năng, tải (load test), kiểm thử xâm nhập chuyên sâu.
 - Giao diện web của Restful Booker.
+
+## Ghi chú
+- **Lưu ý bảo mật**: `apidoc.txt` chép **nguyên văn** tài liệu công khai, kể cả tài khoản demo công khai trong tài liệu. Code test **không** ghi mật khẩu: đọc từ biến môi trường (mặc định là giá trị công khai), giống SauceDemo.
+- **Nguồn đặc tả**: tài liệu chính thức https://restful-booker.herokuapp.com/apidoc/index.html, bản chữ lưu ở [`apidoc.txt`](apidoc.txt) (lấy ngày 2026-11-26; trang tải bằng JavaScript nên đọc bằng trình duyệt).
+- Ticket mô phỏng, viết theo kiểu ticket ngoài thực tế: có user story, có AC, và còn vài chỗ chưa rõ. Restful Booker là API luyện tập công khai.

@@ -1,6 +1,16 @@
 # Review: bước executor, RB-101 Restful Booker auth (POST /auth + GET /ping)
 
-- **Ngày**: 2026-11-28 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ✅ **Đạt** (0 lỗi 🔴, 0 lỗi 🟠, 3 lỗi 🟡, 0 ❓). Sang HITL #3 được; các điểm 🟡 sửa gộp, không chặn.
+Biên bản review bước executor của RB-101: lần chạy chính thức, phân loại và evidence.
+
+- **Ngày**: 2026-11-28 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: `run-20261128-051405.json`, `triage.md`, `evidence/` (43 README + mục lục)
+- **Kết luận**: **Đạt** · 0 Critical · 0 Major · 3 Minor · 0 điểm nghi ngờ
+- **Nguồn**: run JSON, spec, `known-issues.md` · không gửi request
+
+## Tóm tắt
+Sang HITL #3 được; các điểm 🟡 sửa gộp, không chặn.
+
+## Phạm vi và cách kiểm
 - **Phạm vi**:
   - `run-results/run-20261128-051405.json` (lần chạy chính thức), `triage.md`, `evidence/` (43 README + mục lục).
   - `run-results/run-20261127-143546.json`: chỉ kiểm nó **không** phải lần chạy chính thức và không chứa dữ liệu stub (người dùng đã chốt giữ, `triage.md` mục Evidence).

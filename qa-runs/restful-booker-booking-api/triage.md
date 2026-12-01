@@ -1,11 +1,12 @@
 # Triage Report: run-20261128-052139
 
-- **Feature**: RB-102 `restful-booker-booking-api` (POST / GET / PUT / PATCH / DELETE `/booking`) · **Lần chạy**: CHÍNH THỨC (orchestrator bước 4)
-- **Lệnh**: `npm run test:run -- restful-booker-booking-api --include-full` (1 lần, gồm 2 TC `@full`: TC-013, TC-067)
-- **Kết quả**: `run-results/run-20261128-052139.json` · scope `full` · project `api` · 1 worker · `retries: 0` · 390,6 giây (6,5 phút)
-- **Thời gian (UTC)**: 05:21:39 → 05:28:11. Lần chạy được **hẹn giờ bắt đầu sau** cửa sổ reset 05:20:50 → 05:21:30 và xong trước cửa sổ sau (05:30:50), **0 test có annotation `env-reset`**
-- **Tên lần chạy trong dữ liệu**: `QA-RB102-261128052139-eq72`
-- **Thống kê của teardown**: 159 booking trong sổ, dọn sót 0 · **962 request** (chưa tính teardown) + 15 request teardown = **977** · **đăng nhập thất bại 0** (RB-102 không gửi đăng nhập sai có chủ ý; ngân sách ngày đã dùng hết ở RB-101 nhưng không bị chạm, không đặt `RB_BAD_LOGIN_RESET`)
+Phân loại kết quả lần chạy chính thức của RB-102 (orchestrator bước 4), làm đầu vào cho HITL #3.
+
+- **Phạm vi**: RB-102 `restful-booker-booking-api` · 69 TC, gồm 2 TC `@full`
+- **Kết quả**: Passed 34 · Failed 35 (bug đã biết BUG-41 → BUG-60) · 0 flaky · 0 script-issue · 0 bug mới
+- **Môi trường**: 0 env-reset · 977 request (gồm teardown) · dọn sót 0
+- **Quyết định**: HITL #3 (2026-11-28) chuyển 20 bug sang [`defects.md`](defects.md)
+- **Nguồn**: [`run-20261128-052139.json`](run-results/run-20261128-052139.json)
 
 ## Summary
 | Status | Count |
@@ -19,6 +20,14 @@
 | skipped | 0 |
 
 Theo Playwright: 69 passed (gồm 35 `test.fail()` fail như dự kiến), 0 unexpected, 0 flaky, teardown passed. Theo TC: Passed 34 · Failed 35 (35 bug đã biết, 20 mã BUG-41 → BUG-60).
+
+## Thông tin lần chạy
+- **Feature**: RB-102 `restful-booker-booking-api` (POST / GET / PUT / PATCH / DELETE `/booking`) · **Lần chạy**: CHÍNH THỨC (orchestrator bước 4)
+- **Lệnh**: `npm run test:run -- restful-booker-booking-api --include-full` (1 lần, gồm 2 TC `@full`: TC-013, TC-067)
+- **Kết quả**: `run-results/run-20261128-052139.json` · scope `full` · project `api` · 1 worker · `retries: 0` · 390,6 giây (6,5 phút)
+- **Thời gian (UTC)**: 05:21:39 → 05:28:11. Lần chạy được **hẹn giờ bắt đầu sau** cửa sổ reset 05:20:50 → 05:21:30 và xong trước cửa sổ sau (05:30:50), **0 test có annotation `env-reset`**
+- **Tên lần chạy trong dữ liệu**: `QA-RB102-261128052139-eq72`
+- **Thống kê của teardown**: 159 booking trong sổ, dọn sót 0 · **962 request** (chưa tính teardown) + 15 request teardown = **977** · **đăng nhập thất bại 0** (RB-102 không gửi đăng nhập sai có chủ ý; ngân sách ngày đã dùng hết ở RB-101 nhưng không bị chạm, không đặt `RB_BAD_LOGIN_RESET`)
 
 ## Bug đã biết: kiểm từng lỗi (L18)
 Đọc **mọi** `error_details` (263 lỗi của 35 TC): mỗi lỗi nằm ở assertion của đúng bug, Received khớp hiện trạng trong `known-issues.md`. Không có `Test timeout`, `TypeError` / `ReferenceError`, lỗi cổng cứng "phần đang đúng phải đạt trước test.fail", `ResetSuspect`, EnvError / 503 hay lỗi ngân sách. Script `run-tests.mjs` cũng không cảnh báo TC nào. Vì cổng cứng không bắn, mọi phần đang đúng (không 5xx khi đã đúng, không lộ lỗi nội bộ, 6 giá trị còn lại đúng, đối chứng) đều đạt trước `test.fail()`.

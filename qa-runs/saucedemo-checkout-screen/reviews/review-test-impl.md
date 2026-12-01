@@ -1,13 +1,24 @@
 # Review: test-impl, saucedemo-checkout-screen (SD-103)
 
-- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB) · **Kết luận**: ⚠️ **Cần sửa trước HITL #2** (1 🔴 sửa nhanh được, còn lại là bổ sung)
+Biên bản review bước test-impl của SD-103 (test case và dữ liệu test), trước HITL #2.
+
+- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB)
+- **Phạm vi**: `test-cases.csv` (53 TC, `draft`), `test-data.md`, phần đồng bộ HITL #1
+- **Kết luận**: **Cần sửa trước HITL #2** · 1 Critical · 5 Major · 13 Minor · 0 điểm nghi ngờ
+- **Nguồn**: requirement, Q1 → Q13, `review-test-design.md` · kiểm trên web thật
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa trước HITL #2** (1 🔴 sửa nhanh được, còn lại là bổ sung).
+
+1 🔴 · 5 🟠 · 13 🟡. Bộ TC kỹ, truy vết hai chiều đủ, số tiền đúng hết, HITL #1 áp dụng nhất quán. Vấn đề chính: **oracle "tô đỏ" của TC-003 / TC-004 sai lớp CSS**, TC-003 không bao giờ PASS được và TC-004 sẽ đỏ dù web đúng (A1); **O-45 thiếu dữ kiện**: bấm đúp `Continue` cũng sinh 2 mục lịch sử, nên đây là lỗi chống bấm 2 lần chung, không phải dấu hiệu tạo đơn (A2); **biến thể mới của BUG-35**: đăng xuất ở tab khác rồi Finish làm **mất giỏ** (A3); các kết quả mong đợi dạng "không hiện …" chưa có mốc chờ (B1); TC vào Tổng quan bằng URL chưa có chốt chặn khi BUG-26 được sửa (B2).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `test-cases.csv` (53 TC, 16 cột, cả 53 `draft`), `test-data.md` (TD-01 → TD-23, MSG-01 → MSG-11), phần đồng bộ HITL #1 trong `spec-review.md` (BR-1 → BR-13, O-44, O-45, ma trận), `known-issues.md`, `viewpoint.csv`, `improvements.md`, `q-and-a.md`, `knowledge-base/q-and-a-archive.md` (13 dòng mới).
 - **Nguồn đối chiếu**: `requirement/requirement.md` (7 AC), câu trả lời Q1 → Q13, `reviews/review-test-design.md` (kể cả "Trao đổi HITL #1"), `CLAUDE.md`, `.claude/agents/test-impl.md`, `.claude/agents/executor.md` (M1 → M7), `tests/data/products.ts`, `tests/data/messages.ts`, `tests/specs/saucedemo-products-cart-screen.spec.ts` (sai số bố cục SD-102), mẫu review SD-102.
 - **Cách kiểm**:
   - **Tự đếm lại** bằng script đọc CSV: 53 TC; `viewpoint.csv` 57 dòng, 46 `in` / 11 `out`; 46/46 viewpoint `in` có ≥ 1 TC, không TC nào trỏ vào viewpoint `out` hay viewpoint không tồn tại. AC: AC-1 11 TC · AC-2 11 · AC-3 17 · AC-4 19 · AC-5 23 · AC-6 6 · AC-7 3. Priority 24 high / 19 medium / 10 low. Feasibility 52 `automatable` / 1 `semi-auto`. Cột "Dùng cho" của mọi TD khớp cột `test_data_ref` (TD-01 = 40 TC, TD-17 = 37 TC đúng như ghi). `q-and-a.md` 13 câu `Answered` (6 blocking, 7 non-blocking). Archive thêm đúng 13 dòng, mỗi dòng ứng với 1 câu Q1 → Q13.
   - **Tính lại độc lập mọi số tiền** của `test-data.md` (cent nguyên, `tax = round(cent × 0.08)`; cộng số thực IEEE-754 theo thứ tự giỏ để so cột "hiện tại"): TD-07 → TD-15, TD-13 (6 dòng), 13 giỏ của TC-018, 6 giỏ + PDF của TC-026 (số gấp đôi `75.96 / 6.08 / 82.04`): **đúng hết**. Không tổ hợp nào rơi đúng nửa cent (0/63). Quét 63 tổ hợp × 2 thứ tự: 20 tổ hợp / 26 lượt sinh phần lẻ, khớp O-41; các giỏ TD-07 → TD-12, TD-15 không sinh phần lẻ (TC dương tính so chuỗi an toàn).
   - **Web thật** (script Playwright đặt ngoài repo, Chromium 1280×720, mỗi tình huống một context sạch, chờ phần tử riêng của trang đích): O-44 thêm ở tab 2 **2/2**, bỏ ở tab 2 **3/3**; O-45 bấm 1 lần / bấm đúp **3/3** (có đếm `history.pushState`); lớp CSS của ô khi báo lỗi **2/2** (+ trang đăng nhập 2/2); đăng xuất ở tab 2 rồi Finish ở tab 1 **2/2**; MSG-01 → MSG-08 nguyên văn (MSG-04 cả 3 đường dẫn, tên file PDF khớp regex, chữ PDF); `data-test` của MSG-06, MSG-07; `aria-label` trên 3 trang; `problem_user` / `error_user` ở Tổng quan mở thẳng URL; giỏ rỗng qua nút Checkout (`Item total: $0`); thời gian quét 126 giỏ.
-- **Tóm tắt**: 1 🔴 · 5 🟠 · 13 🟡. Bộ TC kỹ, truy vết hai chiều đủ, số tiền đúng hết, HITL #1 áp dụng nhất quán. Vấn đề chính: **oracle "tô đỏ" của TC-003 / TC-004 sai lớp CSS**, TC-003 không bao giờ PASS được và TC-004 sẽ đỏ dù web đúng (A1); **O-45 thiếu dữ kiện**: bấm đúp `Continue` cũng sinh 2 mục lịch sử, nên đây là lỗi chống bấm 2 lần chung, không phải dấu hiệu tạo đơn (A2); **biến thể mới của BUG-35**: đăng xuất ở tab khác rồi Finish làm **mất giỏ** (A3); các kết quả mong đợi dạng "không hiện …" chưa có mốc chờ (B1); TC vào Tổng quan bằng URL chưa có chốt chặn khi BUG-26 được sửa (B2).
 
 ## Checklist (mục 5: Test case)
 | Mục | Kết quả | Bằng chứng |

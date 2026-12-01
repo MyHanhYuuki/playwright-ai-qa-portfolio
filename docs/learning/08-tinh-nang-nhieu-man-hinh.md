@@ -1,6 +1,11 @@
 # Bài 8: Test một tính năng nhiều màn hình (danh sách, chi tiết, giỏ hàng)
 
-> Chạy **trọn pipeline** cho ticket SD-102 trên 3 màn hình. Kết quả: [`qa-runs/saucedemo-products-cart-screen/`](../../qa-runs/saucedemo-products-cart-screen/) · [`defects.md`](../../qa-runs/saucedemo-products-cart-screen/defects.md) (17 bug) · [`rtm.md`](../../qa-runs/saucedemo-products-cart-screen/rtm.md) · review: [`reviews/`](../../qa-runs/saucedemo-products-cart-screen/reviews/)
+Bài này chạy trọn pipeline cho ticket SD-102 trên 3 màn hình: danh sách sản phẩm, chi tiết, giỏ hàng.
+
+- **Bước pipeline**: trọn pipeline (+ 3 HITL)
+- **Chức năng thực hành**: SD-102 `saucedemo-products-cart-screen`
+- **Kết quả**: [`qa-runs/saucedemo-products-cart-screen/`](../../qa-runs/saucedemo-products-cart-screen/) · [`defects.md`](../../qa-runs/saucedemo-products-cart-screen/defects.md) (17 bug) · [`rtm.md`](../../qa-runs/saucedemo-products-cart-screen/rtm.md)
+- **Review**: [`reviews/`](../../qa-runs/saucedemo-products-cart-screen/reviews/)
 
 ## 🎯 Tại sao học
 - Tính năng thật hiếm khi nằm trên **một** màn hình. Giỏ hàng có mặt ở danh sách, chi tiết, trang giỏ; một lỗi ở chỗ này hay kéo theo chỗ khác.

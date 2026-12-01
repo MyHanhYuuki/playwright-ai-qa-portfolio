@@ -1,7 +1,12 @@
 # Đề xuất cải tiến: SD-102 Sản phẩm, chi tiết, giỏ hàng
 
-> Không phải bug theo AC hiện tại, nhưng nên cải thiện. Gửi PO xem xét đưa vào backlog.
+Đề xuất cải tiến cho SD-102: không phải bug theo AC hiện tại nhưng nên cải thiện; gửi PO xem xét đưa vào backlog.
 
+- **Số đề xuất**: 8 (IMP-01 → IMP-08) · mức ưu tiên đề xuất: 1 Medium · 7 Low
+- **Trạng thái**: chốt là cải tiến theo câu hỏi ở cột "Nguồn" (HITL #1, 2026-11-24)
+- **Liên quan**: [`q-and-a.md`](q-and-a.md) · [`spec-review.md`](spec-review.md) · [`known-issues.md`](known-issues.md)
+
+## Danh sách đề xuất
 | ID | Màn hình | Đề xuất | Bằng chứng | Mức ưu tiên đề xuất | Nguồn |
 |---|---|---|---|---|---|
 | IMP-01 | Danh sách | **Giữ kiểu sắp xếp** khi vào chi tiết rồi quay lại, hoặc khi tải lại trang | Hiện luôn về A → Z (O-04). Người dùng đang lọc theo giá phải chọn lại mỗi lần | Low | Q7 |

@@ -1,10 +1,25 @@
 # Bug report: RB-101 Xác thực và kiểm tra hệ thống (restful-booker-auth-api)
 
-> **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-29 · **Trạng thái duyệt**: HITL #3 (2026-11-28, [`triage.md`](triage.md) mục "Kết quả HITL #3") chuyển **4 bug BUG-37 → BUG-40** sang bước bug report với mức đã chốt ở HITL #1 trong [`known-issues.md`](known-issues.md) (không có bug mới).
-> **Lần chạy**: [`run-20261128-051405`](run-results/run-20261128-051405.json) (chính thức, 30 TC, project `api`, 13 test bug fail đúng assertion của bug, nội dung lỗi trong `error_details`, phản hồi thật trong `annotations`; phân loại: [`triage.md`](triage.md)). Lần chạy cũ [`run-20261127-143546`](run-results/run-20261127-143546.json) (code trước review script-gen, không phải lần chính thức) có **cùng** 13 lỗi trong `error_details` (cùng assertion, cùng Received), dùng làm lần lặp thứ 2. **Evidence tự động** (`test:run` của feature API tự ghi): mỗi TC một README có bảng request / phản hồi (đã che token, mật khẩu), "Thời điểm" 2026-11-28T05:14:07Z → 05:15:16Z, cùng lần chạy chính thức. API không có ảnh / video: bằng chứng là **request + phản hồi**.
-> **Tái hiện độc lập** (HITL #3 quyết định 4: ở ngày UTC kế tiếp, 8 lần đăng nhập sai; 2026-11-29 03:33:42Z → 03:34:01Z): script riêng [`tests/repro/restful-booker-auth-api.repro.ts`](../../tests/repro/restful-booker-auth-api.repro.ts) (`npm run repro -- restful-booker-auth-api -g BUG-37`; tên file theo feature như RB-102), **không** dùng client / spec của bộ test: mọi request **viết tay** trên socket (TLS cho https, TCP cho http), gửi đúng các dòng header ghi trong README, không theo chuyển hướng (bộ test dùng `APIRequestContext` + `node:https`); dữ liệu sai lấy từ `test-data.md`, biến thể chọn **khác** TC khi có thể. Bảng kết quả + mọi request trong `evidence/bugs/<ticket>_<BUG>/manual/README.md`. **20 request**, **8 lần đăng nhập thất bại** đúng kế hoạch (BUG-37 1, BUG-38 3, BUG-39 3, BUG-40 1); bộ đếm ngày UTC 20261129 (TD-27, dùng chung với bộ test) **0 → 8/30**, không đặt `RB_BAD_LOGIN_RESET`; script tự đếm và từ chối gửi khi ngày đủ 30 hoặc kế hoạch của bug không còn chỗ. Không tạo booking (L17). Các bước dưới đây viết bằng `curl` để làm **bằng tay**; script gửi đúng các request đó. **Lưu ý ngày 20261129**: bộ đếm ngày UTC này đã dùng 8/30 cho tái hiện, nên **không chạy `test:run` RB-101 có nhóm `@bad-login` trong ngày này** (nhóm cần đúng 30 lần, sẽ bị chặn ở lần thứ 23 và báo lỗi ngân sách, dễ đọc nhầm là script-issue); chạy tái hiện bug đăng nhập sai và `test:run` ở 2 ngày UTC khác nhau.
-> Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`). Không bug nào là biến thể của bug feature khác (BUG-01 → BUG-36 là web SauceDemo; BUG-41 → BUG-60 là endpoint `/booking`, chỗ sửa khác), xem `known-issues.md` phần đầu.
+Bug report các defect RB-101 đã duyệt ở HITL #3: bước tái hiện bằng `curl`, mong đợi / thực tế, bằng chứng.
 
+- **Bug**: 4 Open (BUG-37 → BUG-40) · không có bug mới
+- **Severity**: 2 Medium · 2 Low (Priority đề xuất: 2 P2 · 2 P3)
+- **Người báo**: MyHanhYuuki (QC) · 2026-11-29
+- **Bằng chứng**: [`run-20261128-051405`](run-results/run-20261128-051405.json) · tái hiện độc lập 4/4 bug (request đăng nhập sai 1/1, request khác 2/2)
+- **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
+
+## Tổng hợp
+| Bug | Endpoint | Ticket | Test case | Tiêu đề | Severity | Priority (đề xuất) | Trạng thái |
+|---|---|---|---|---|---|---|---|
+| [BUG-37](#bug-37) | `POST /auth` | `[id_bug_37]` | TC-004 → TC-011, TC-016 | Đăng nhập thất bại trả `200 OK` thay vì `401` / `400` | Medium | P2 | Open |
+| [BUG-38](#bug-38) | `POST /auth` | `[id_bug_38]` | TC-012, TC-013 | Phản hồi lỗi `400` / `413` là `text/plain`, không phải JSON | Low | P3 | Open |
+| [BUG-39](#bug-39) | `POST /auth` | `[id_bug_39]` | TC-014 | Tài khoản đúng gửi định dạng body không hỗ trợ bị báo `200 Bad credentials` thay vì `415` | Low | P3 | Open |
+| [BUG-40](#bug-40) | `GET /ping` + `POST /auth` (+ `GET /booking` 🆕) | `[id_bug_40]` | TC-030 | API phục vụ trên HTTP thường: không chuyển hướng sang HTTPS, không HSTS | Medium | P2 | Open |
+
+> **Severity** (mức nghiêm trọng): theo `known-issues.md`, người duyệt chốt ở HITL #1 và giữ nguyên ở HITL #3. **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện.
+> **Cách chọn priority** ở đây: P2 = client / công cụ giám sát hiểu **sai kết quả đăng nhập**, hoặc tài khoản / token có thể đi dạng rõ; P3 = mã đúng hoặc không cấp token, chỉ sai định dạng / thông báo, chỉ gặp khi client gửi sai định dạng.
+
+## Môi trường và chuẩn bị chung
 **Môi trường chung**: https://restful-booker.herokuapp.com (API luyện tập **công khai, dùng chung**; dữ liệu và token bị đặt lại khoảng 10 phút một lần ở phút x1 giờ UTC) · client tái hiện: Node 26.1.0 (`node:tls` / `node:net`, chạy bằng Playwright 1.65.1 test runner), Windows 11 · 2026-11-29. Tài khoản quản trị: biến môi trường `RB_ADMIN_USERNAME` / `RB_ADMIN_PASSWORD` (giá trị công khai của tài liệu API, mục Auth; không ghi ở đây).
 **Điều kiện trước chung**: máy chủ đã thức (lần gọi đầu có thể chậm / 503: lỗi môi trường). **Ngân sách đăng nhập thất bại** (TD-27): mỗi `POST /auth` không cấp token (kể cả `400` / `413` và lần gửi qua `http://`) tính vào ngân sách **30 lần mỗi ngày UTC** dùng chung với bộ test; tái hiện cả 4 bug tốn **8** lần, không lặp lại vô tội vạ. Không thử dò mật khẩu (chỉ dùng giá trị sai của `test-data.md`). **Không gửi mật khẩu thật qua `http://`**.
 **Chuẩn bị (bash + curl)**:
@@ -17,18 +32,6 @@ OK="{\"username\":\"$RB_ADMIN_USERNAME\",\"password\":\"$RB_ADMIN_PASSWORD\"}"  
 ```
 **Dữ liệu chung** ([`test-data.md`](test-data.md)): TD-01 tài khoản đúng; TD-02 mật khẩu sai `qa-rb101-wrong-pass`; TD-03 tên không tồn tại `qa-rb101-no-such-user`; TD-10 → TD-12 body lỗi / định dạng; TD-24 HTTP thường; TD-27 ngân sách.
 **Tần suất**: mọi bug **100 %**: 2 lần chạy tự động (`run-20261128-051405` chính thức và `run-20261127-143546`, đọc `error_details`: mọi lỗi nằm đúng assertion của bug, Received khớp hiện trạng) + tái hiện độc lập **1/1** cho mỗi request đăng nhập sai (ngân sách TD-27 không cho lặp lần 2; người giao việc chốt "chạy một lần"). **Đã chốt (người dùng, 2026-11-29, theo đề xuất)**: chấp nhận 1/1 cho request đăng nhập sai; bằng chứng lặp lại là các lần chạy tự động + lúc phân tích 2/2 (O-08, O-13, O-14, O-24). Request không tính ngân sách (BUG-40: `GET http://…`, HSTS) lặp **2 lần, kết quả giống nhau** ngay trong lần tái hiện.
-**Biến thể mới thấy khi tái hiện độc lập** (đánh dấu 🆕): BUG-40 ở `GET http://…/booking` (endpoint của RB-102, cùng cấu hình máy chủ, 2/2 lần). Đã ghi vào `known-issues.md` (RB-101 và RB-102) là **biến thể của BUG-40** (cùng chỗ sửa: hạ tầng), severity không đổi (mục "Câu hỏi mở").
-
-## Tổng hợp
-| Bug | Endpoint | Ticket | Test case | Tiêu đề | Severity | Priority (đề xuất) | Trạng thái |
-|---|---|---|---|---|---|---|---|
-| [BUG-37](#bug-37) | `POST /auth` | `[id_bug_37]` | TC-004 → TC-011, TC-016 | Đăng nhập thất bại trả `200 OK` thay vì `401` / `400` | Medium | P2 | Open |
-| [BUG-38](#bug-38) | `POST /auth` | `[id_bug_38]` | TC-012, TC-013 | Phản hồi lỗi `400` / `413` là `text/plain`, không phải JSON | Low | P3 | Open |
-| [BUG-39](#bug-39) | `POST /auth` | `[id_bug_39]` | TC-014 | Tài khoản đúng gửi định dạng body không hỗ trợ bị báo `200 Bad credentials` thay vì `415` | Low | P3 | Open |
-| [BUG-40](#bug-40) | `GET /ping` + `POST /auth` (+ `GET /booking` 🆕) | `[id_bug_40]` | TC-030 | API phục vụ trên HTTP thường: không chuyển hướng sang HTTPS, không HSTS | Medium | P2 | Open |
-
-> **Severity** (mức nghiêm trọng): theo `known-issues.md`, người duyệt chốt ở HITL #1 và giữ nguyên ở HITL #3. **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện.
-> **Cách chọn priority** ở đây: P2 = client / công cụ giám sát hiểu **sai kết quả đăng nhập**, hoặc tài khoản / token có thể đi dạng rõ; P3 = mã đúng hoặc không cấp token, chỉ sai định dạng / thông báo, chỉ gặp khi client gửi sai định dạng.
 
 ---
 
@@ -183,7 +186,7 @@ Lần chạy chính thức: TC-012 (2 lỗi) `(d) Content-Type application/json`
 |---|---|---|
 | 1 | Tần suất tái hiện độc lập của request đăng nhập sai chỉ **1/1** (ngân sách TD-27) | Chấp nhận: 2 lần chạy tự động có `error_details` + phân tích 2/2 đủ chứng minh "luôn xảy ra"; không gửi thêm đăng nhập sai |
 
-Đã quyết (orchestrator, 2026-11-29): (1) biến thể 🆕 `GET http://…/booking` của BUG-40 đã ghi vào `known-issues.md` RB-101 (dòng BUG-40) và RB-102 (phần đầu), severity Medium không đổi, TC ở Bài 11; (2) `triage.md` mục "Kết quả HITL #3" đã sửa tên script thành `tests/repro/restful-booker-auth-api.repro.ts`.
+Đã quyết (orchestrator, 2026-11-29): (1) biến thể 🆕 `GET http://…/booking` của BUG-40 đã ghi vào `known-issues.md` RB-101 (dòng BUG-40) và RB-102 (mục "Quy tắc biến thể và cấp số"), severity Medium không đổi, TC ở Bài 11; (2) `triage.md` mục "Kết quả HITL #3" đã sửa tên script thành `tests/repro/restful-booker-auth-api.repro.ts`.
 
 ## Không đưa vào bug report
 | Mã / điểm | Lý do |
@@ -195,3 +198,12 @@ Lần chạy chính thức: TC-012 (2 lỗi) `(d) Content-Type application/json`
 | `POST /auth` nhận URL-encoded | Đúng (Q4), ghi tài liệu IMP-06; dùng làm đối chứng của BUG-39 |
 | Tài khoản trên query string bị từ chối | Đúng (Q4); chỉ mã `200` là sai → biến thể của BUG-37 (TC-016) |
 | Token sai bị từ chối `403` | Hợp đồng chung RB-101 / RB-102 (RB-102 Q4); `401` là cải tiến |
+
+## Phương pháp và bằng chứng
+- **Lần chạy**: [`run-20261128-051405`](run-results/run-20261128-051405.json) (chính thức, 30 TC, project `api`, 13 test bug fail đúng assertion của bug, nội dung lỗi trong `error_details`, phản hồi thật trong `annotations`; phân loại: [`triage.md`](triage.md)). Lần chạy cũ [`run-20261127-143546`](run-results/run-20261127-143546.json) (code trước review script-gen, không phải lần chính thức) có **cùng** 13 lỗi trong `error_details` (cùng assertion, cùng Received), dùng làm lần lặp thứ 2. **Evidence tự động** (`test:run` của feature API tự ghi): mỗi TC một README có bảng request / phản hồi (đã che token, mật khẩu), "Thời điểm" 2026-11-28T05:14:07Z → 05:15:16Z, cùng lần chạy chính thức. API không có ảnh / video: bằng chứng là **request + phản hồi**.
+- **Tái hiện độc lập** (HITL #3 quyết định 4: ở ngày UTC kế tiếp, 8 lần đăng nhập sai; 2026-11-29 03:33:42Z → 03:34:01Z): script riêng [`tests/repro/restful-booker-auth-api.repro.ts`](../../tests/repro/restful-booker-auth-api.repro.ts) (`npm run repro -- restful-booker-auth-api -g BUG-37`; tên file theo feature như RB-102), **không** dùng client / spec của bộ test: mọi request **viết tay** trên socket (TLS cho https, TCP cho http), gửi đúng các dòng header ghi trong README, không theo chuyển hướng (bộ test dùng `APIRequestContext` + `node:https`); dữ liệu sai lấy từ `test-data.md`, biến thể chọn **khác** TC khi có thể. Bảng kết quả + mọi request trong `evidence/bugs/<ticket>_<BUG>/manual/README.md`. **20 request**, **8 lần đăng nhập thất bại** đúng kế hoạch (BUG-37 1, BUG-38 3, BUG-39 3, BUG-40 1); bộ đếm ngày UTC 20261129 (TD-27, dùng chung với bộ test) **0 → 8/30**, không đặt `RB_BAD_LOGIN_RESET`; script tự đếm và từ chối gửi khi ngày đủ 30 hoặc kế hoạch của bug không còn chỗ. Không tạo booking (L17). Các bước trong từng bug viết bằng `curl` để làm **bằng tay**; script gửi đúng các request đó. **Lưu ý ngày 20261129**: bộ đếm ngày UTC này đã dùng 8/30 cho tái hiện, nên **không chạy `test:run` RB-101 có nhóm `@bad-login` trong ngày này** (nhóm cần đúng 30 lần, sẽ bị chặn ở lần thứ 23 và báo lỗi ngân sách, dễ đọc nhầm là script-issue); chạy tái hiện bug đăng nhập sai và `test:run` ở 2 ngày UTC khác nhau.
+- **Biến thể mới thấy khi tái hiện độc lập** (đánh dấu 🆕): BUG-40 ở `GET http://…/booking` (endpoint của RB-102, cùng cấu hình máy chủ, 2/2 lần). Đã ghi vào `known-issues.md` (RB-101 và RB-102) là **biến thể của BUG-40** (cùng chỗ sửa: hạ tầng), severity không đổi (mục "Câu hỏi mở").
+
+## Ghi chú
+- **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-29 · **Trạng thái duyệt**: HITL #3 (2026-11-28, [`triage.md`](triage.md) mục "Kết quả HITL #3") chuyển **4 bug BUG-37 → BUG-40** sang bước bug report với mức đã chốt ở HITL #1 trong [`known-issues.md`](known-issues.md) (không có bug mới).
+- Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`). Không bug nào là biến thể của bug feature khác (BUG-01 → BUG-36 là web SauceDemo; BUG-41 → BUG-60 là endpoint `/booking`, chỗ sửa khác), xem `known-issues.md` mục "Quy tắc biến thể và cấp số".

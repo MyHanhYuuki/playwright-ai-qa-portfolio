@@ -129,7 +129,7 @@ var N=[
  desc:"Agent soát (vai QC Lead, ISTQB). Chạy sau mỗi bước, trước điểm HITL kế tiếp. Chỉ báo cáo, không sửa file.",
  inp:["Đầu ra của bước vừa xong","Mọi tài liệu của các bước trước, quy ước dự án"],
  out:["reviews/review-test-design.md, review-test-impl.md, review-script-gen.md, review-executor.md","reviews/review-defects.md (sau bước 6 + 7)","reviews/review-final.md (review cuối)"],
- rules:["Máy kiểm trước: npm run check:docs -- <feature> chạy trước mỗi lượt review","Code test: typecheck + lint 0 error, mỗi eslint-disable có lý do","Chạy lại để kiểm chỉ bằng npx playwright test -g, ghi ra thư mục nháp, không ghi vào qa-runs/","Còn phát hiện nghiêm trọng / lớn thì kiểm lại lượt 2 trước khi push"],
+ rules:["Máy kiểm trước: npm run check:docs -- <feature> chạy trước mỗi lượt review","Code test: typecheck + lint 0 error, mỗi eslint-disable có lý do","Mở đầu file theo chuẩn: 1 câu mô tả + 3–6 dòng thông tin chính (docs/chuan-mo-dau-tai-lieu.md)","Chạy lại để kiểm chỉ bằng npx playwright test -g, ghi ra thư mục nháp, không ghi vào qa-runs/","Còn phát hiện nghiêm trọng / lớn thì kiểm lại lượt 2 trước khi push"],
  rel:["a1","a2","a3","triage","rtm","final","mcp","orch"]},
 {id:"req",type:"artifact",x:200,y:10,w:320,h:44,t1:"requirement",t2:"hoặc khám phá web",title:"requirement",
  desc:"Đầu vào của một lần chạy: yêu cầu chức năng do người (QC tester) viết hoặc cung cấp.",

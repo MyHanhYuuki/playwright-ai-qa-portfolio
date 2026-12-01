@@ -1,12 +1,21 @@
-> Tiến độ: ✅ Hoàn tất
-
 # Review: toàn bộ pipeline (review cuối), saucedemo-login-screen
-- 2026-11-24 · Reviewer: qa-reviewer · Kết luận: ⚠️ Cần sửa (**kết quả màn Login đúng**, còn **4 điểm 🟠 phải sửa trước khi dùng làm mẫu** cho Cart → Checkout)
 
-> Phạm vi: toàn bộ `qa-runs/saucedemo-login-screen/`, `tests/`, `playwright.config.ts`, `package.json`, `scripts/*.mjs`, `.github/workflows/playwright.yml`, `.claude/agents/*.md`, `.claude/commands/qa-orchestrator.md`, `CLAUDE.md`, `README.md`, `docs/`.
-> Checklist đã dùng: test-design, test-impl, script-gen, executor, defects (qa-reviewer.md).
+Biên bản review cuối pipeline của SD-101: nhất quán đầu cuối và mức sẵn sàng làm mẫu cho màn hình khác.
 
-**Đã kiểm chứng, đạt (không cần sửa)**
+- **Ngày**: 2026-11-24 · **Reviewer**: qa-reviewer
+- **Phạm vi**: toàn bộ feature, `tests/`, `scripts/`, `.claude/`, `docs/`
+- **Kết luận**: **Cần sửa** · 0 Critical · 6 Major (4 điểm chặn) · 20 Minor · 0 điểm nghi ngờ
+- **Xử lý**: hoàn tất
+- **Nguồn**: checklist 5 bước của `qa-reviewer.md` · chạy lại test
+
+## Tóm tắt
+Kết luận: ⚠️ Cần sửa (**kết quả màn Login đúng**, còn **4 điểm 🟠 phải sửa trước khi dùng làm mẫu** cho Cart → Checkout). Tiến độ xử lý: ✅ Hoàn tất.
+
+## Phạm vi và cách kiểm
+- **Phạm vi**: toàn bộ `qa-runs/saucedemo-login-screen/`, `tests/`, `playwright.config.ts`, `package.json`, `scripts/*.mjs`, `.github/workflows/playwright.yml`, `.claude/agents/*.md`, `.claude/commands/qa-orchestrator.md`, `CLAUDE.md`, `README.md`, `docs/`.
+- **Checklist đã dùng**: test-design, test-impl, script-gen, executor, defects (qa-reviewer.md).
+
+## Đã kiểm chứng, đạt (không cần sửa)
 - **Số liệu khớp xuyên suốt**: 7 AC · 25 quan sát (O-01→O-25) · 14 câu Q&A (6 blocking, 8 non-blocking, Open 0) · 25 viewpoint (20 in, 5 out) · 33 TC (mọi viewpoint `in` có TC) · 33 test trong spec + 1 seed = 34 · run JSON 33 TC, 2 `expected_status: failed` (TC-028, TC-033) · triage 31/2 · RTM 31 Passed / 2 Failed, AC 7/7 có TC, 5/7 đạt, 36 dòng chi tiết (`rtm-report.html` cùng số) · `tong-quan-du-an.md` §12 dòng 106–108, 111 · README.
 - **Tag ↔ CSV**: `@smoke` đúng 5 TC (001, 003, 020, 023, 026). `@AC-x` khớp `linked_ac` cả 3 TC gắn 2 AC (TC-027, 029, 030). `@BUG-01`/`@BUG-02` + `test.fail()` ở spec:143, :252.
 - **Link**: 303 link tương đối trong 74 file `.md`/`.html` (qa-runs/, docs/, README, CLAUDE.md, .claude/, knowledge-base/) đều trỏ tới file có thật, anchor `defects.md#bug-0x-…` khớp heading.

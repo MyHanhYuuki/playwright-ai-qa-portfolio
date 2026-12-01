@@ -1,18 +1,15 @@
 # Bug phát hiện sớm và lưu ý khi test: RB-102 Quản lý đặt phòng (restful-booker-booking-api)
 
-> Các bug và vấn đề **đã thấy trong lúc phân tích, trước khi chạy test** (khám phá API ngày 2026-11-26, xem `spec-review.md`). Mỗi bug phải được test tương ứng bắt được (fail đúng chỗ). Bug nào không bắt được tức là test sai.
-> Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`).
-> **Số chính thức BUG-41 → BUG-59** (orchestrator cấp ở HITL #1, 2026-11-26; RB-101 dùng BUG-37 → BUG-40) và **BUG-60** (phát hiện ở script-gen, 2026-11-27; số trống tiếp theo **BUG-61**). Lúc phân tích dùng số tạm `BUG-B1` → `BUG-B19`: bảng "Số tạm → số chính thức (HITL #1)" ở cuối file. BUG-58, BUG-59 (số tạm `BUG-B18`, `BUG-B19`) thêm sau `reviews/review-test-design.md`.
-> **Quy tắc biến thể hay số mới** (`CLAUDE.md` điểm 4; dùng **cùng lập luận với RB-101**, quyết định của orchestrator 2026-11-26): **cùng chỗ sửa → biến thể** (giữ số); **khác chỗ sửa / khác điểm kiểm → số mới**, ghi "cùng kiểu với BUG-xx". Áp dụng ở đây:
-> - **Tách theo lớp**: lỗi ở **lớp đọc body / `Content-Type`** (chạy trước khi xử lý booking: thiếu / sai `Content-Type`, body không phải JSON) là **BUG-58**; lỗi ở **lớp kiểm trường** (thiếu trường bắt buộc, `null`, `{}`, `[]`, sai cấu trúc) là **BUG-41**. Hai lớp sửa ở hai chỗ khác nhau nên hai số (giống RB-101 tách lỗi lớp đọc body khỏi lỗi lớp kiểm trường).
-> - Biến thể trong cùng bug: BUG-42 gộp JSON `"false"`, urlencoded `depositpaid=false` và XML `<depositpaid>false</depositpaid>` (O-44, test-impl thêm 2026-11-26) (cùng chỗ ép kiểu `depositpaid`); BUG-48 gộp tham số lọc sai ngày, lặp tham số (500) và dạng object / toán tử (bị bỏ âm thầm) vì cùng chỗ kiểm tham số lọc; BUG-54 gộp 4 method vì cùng chỗ đọc id trên đường dẫn; BUG-52 gộp 3 method; BUG-49 gộp `text/plain` (418) và urlencoded (lỗi nội bộ) vì cùng bước định dạng phản hồi chạy **sau** khi đã lưu.
-> - Số mới: BUG-48 (tham số lọc, khác chỗ sửa với thân request: cùng kiểu với BUG-41); BUG-42, BUG-43, BUG-44 (3 trường khác nhau, 3 cách ép kiểu khác nhau); BUG-45 (lỗi **gộp dữ liệu** của `PATCH` với object con, không phải lỗi đọc ngày của BUG-44 dù cùng triệu chứng `0NaN-aN-aN`); BUG-46 và BUG-47 (cùng hàm lọc nhưng 2 điều kiện so sánh khác nhau, expected khác nhau, mức khác nhau; orchestrator có thể gộp nếu muốn); BUG-55 (nhận giá trị rỗng / sai kiểu: điểm kiểm khác với "trả 5xx" của BUG-41); BUG-59 (server sửa giá trị khi lưu: điểm kiểm khác BUG-55).
-> - Không có bug nào là biến thể của BUG-01 → BUG-36 (các feature trước là giao diện SauceDemo, khác hệ thống). Một biến thể 🆕 đi theo hướng ngược lại: `GET http://…/booking` trả dữ liệu qua HTTP thường là **biến thể của BUG-40** (RB-101, chỗ sửa hạ tầng; phát hiện ở bước bug report RB-101, 2026-11-29), không cấp số mới ở RB-102.
-> - `DELETE` trả 201 **không phải bug** (quy tắc chung RB-101 / RB-102: 201 là hợp đồng tài liệu; tiêu đề "Success 200" là lỗi tài liệu, IMP-10).
->
-> **HITL #1 (2026-11-26) đã trả lời**: người duyệt chấp nhận **mọi đề xuất** ("theo đề xuất hết"), nên cả 19 bug đều **Đã xác nhận (HITL #1)**; cột "Trạng thái" ghi expected đã chốt (mã trả về / hành vi đúng) và câu hỏi nguồn. Chi tiết: mục "Quyết định HITL #1" bên dưới. Cột "Viewpoint / TC phải bắt": TC do test-impl điền (2026-11-26, đã đối chiếu từng biến thể với bước của TC).
+Bug và vấn đề RB-102 thấy khi phân tích, trước khi chạy test; mỗi bug phải có test bắt được (fail đúng chỗ).
+
+- **Bug**: 20 (BUG-41 → BUG-60) · số trống tiếp theo **BUG-61**
+- **Mức**: 6 High · 7 Medium · 7 Low
+- **Xác nhận**: BUG-41 → BUG-59 ở HITL #1 (2026-11-26) · BUG-60 ở HITL #3 (2026-11-28)
+- **Bước sau**: thành defect sau HITL #3 ([`defects.md`](defects.md))
+- **Nguồn**: khám phá API 2026-11-26 ([`spec-review.md`](spec-review.md)) · [`q-and-a.md`](q-and-a.md)
 
 ## Bug đã biết (chia theo endpoint)
+Bug nào test không bắt được tức là test sai. Bug chỉ chính thức thành **defect** sau khi chạy test và duyệt ở HITL #3 (`defects.md`). HITL #1 (2026-11-26) chấp nhận **mọi đề xuất** ("theo đề xuất hết"), nên cả 19 bug BUG-41 → BUG-59 đều **Đã xác nhận (HITL #1)**; cột "Trạng thái" ghi expected đã chốt (mã trả về / hành vi đúng) và câu hỏi nguồn (chi tiết: mục "Quyết định HITL #1"). Cột "Viewpoint / TC phải bắt": TC do test-impl điền (2026-11-26, đã đối chiếu từng biến thể với bước của TC). Quy tắc tách bug: mục "Quy tắc biến thể và cấp số".
 
 ### Chung: dữ liệu booking (`POST /booking` + `PUT /booking/:id` + `PATCH /booking/:id`)
 | ID | Endpoint | Mô tả | Bằng chứng | Mức | Viewpoint / TC phải bắt | Trạng thái |
@@ -99,6 +96,16 @@ Người duyệt trả lời "theo đề xuất hết": **mọi đề xuất** t
    - **Thứ tự kiểm khi có `test.fail()`** (review-test-impl D1, bài học L18): tách thông báo chưa đủ, vì lỗi `expect.soft` ghi trước `test.fail()` vẫn bị tính là "fail như mong đợi". Mọi TC bug theo **TD-29** của `test-data.md` (cùng mẫu RB-101 TD-28): gửi mọi biến thể → `expect.soft` phần **đang đúng** (vd "không tạo booking" khi server trả 500, trường không gửi giữ nguyên) → chặn cứng `expect(test.info().errors).toHaveLength(0)` → `test.fail()` → `expect.soft` phần dự kiến FAIL. Không gọi `test.fail()` trong vòng lặp biến thể.
 7. **Không tải**: chạy tuần tự (`workers: 1` cho project API hoặc `test.describe.configure({ mode: 'serial' })` nếu cần), mỗi test vài request; cả bộ nên dưới ~300 request. Không chạy lặp `test:stability` nhiều lần trên máy chủ công khai.
 8. **Trường định danh trên hệ thống dùng chung** (review E3): `id`, `bookingid` trong body hay URL **chỉ** thử với đối tượng của mình, kiểm chủ sở hữu ngay trước request.
+
+## Quy tắc biến thể và cấp số
+**Cấp số**: **số chính thức BUG-41 → BUG-59** (orchestrator cấp ở HITL #1, 2026-11-26; RB-101 dùng BUG-37 → BUG-40) và **BUG-60** (phát hiện ở script-gen, 2026-11-27; số trống tiếp theo **BUG-61**). Lúc phân tích dùng số tạm `BUG-B1` → `BUG-B19`: bảng "Số tạm → số chính thức (HITL #1)" ngay dưới. BUG-58, BUG-59 (số tạm `BUG-B18`, `BUG-B19`) thêm sau `reviews/review-test-design.md`.
+
+**Quy tắc biến thể hay số mới** (`CLAUDE.md` điểm 4; dùng **cùng lập luận với RB-101**, quyết định của orchestrator 2026-11-26): **cùng chỗ sửa → biến thể** (giữ số); **khác chỗ sửa / khác điểm kiểm → số mới**, ghi "cùng kiểu với BUG-xx". Áp dụng ở đây:
+- **Tách theo lớp**: lỗi ở **lớp đọc body / `Content-Type`** (chạy trước khi xử lý booking: thiếu / sai `Content-Type`, body không phải JSON) là **BUG-58**; lỗi ở **lớp kiểm trường** (thiếu trường bắt buộc, `null`, `{}`, `[]`, sai cấu trúc) là **BUG-41**. Hai lớp sửa ở hai chỗ khác nhau nên hai số (giống RB-101 tách lỗi lớp đọc body khỏi lỗi lớp kiểm trường).
+- Biến thể trong cùng bug: BUG-42 gộp JSON `"false"`, urlencoded `depositpaid=false` và XML `<depositpaid>false</depositpaid>` (O-44, test-impl thêm 2026-11-26) (cùng chỗ ép kiểu `depositpaid`); BUG-48 gộp tham số lọc sai ngày, lặp tham số (500) và dạng object / toán tử (bị bỏ âm thầm) vì cùng chỗ kiểm tham số lọc; BUG-54 gộp 4 method vì cùng chỗ đọc id trên đường dẫn; BUG-52 gộp 3 method; BUG-49 gộp `text/plain` (418) và urlencoded (lỗi nội bộ) vì cùng bước định dạng phản hồi chạy **sau** khi đã lưu.
+- Số mới: BUG-48 (tham số lọc, khác chỗ sửa với thân request: cùng kiểu với BUG-41); BUG-42, BUG-43, BUG-44 (3 trường khác nhau, 3 cách ép kiểu khác nhau); BUG-45 (lỗi **gộp dữ liệu** của `PATCH` với object con, không phải lỗi đọc ngày của BUG-44 dù cùng triệu chứng `0NaN-aN-aN`); BUG-46 và BUG-47 (cùng hàm lọc nhưng 2 điều kiện so sánh khác nhau, expected khác nhau, mức khác nhau; orchestrator có thể gộp nếu muốn); BUG-55 (nhận giá trị rỗng / sai kiểu: điểm kiểm khác với "trả 5xx" của BUG-41); BUG-59 (server sửa giá trị khi lưu: điểm kiểm khác BUG-55).
+- Không có bug nào là biến thể của BUG-01 → BUG-36 (các feature trước là giao diện SauceDemo, khác hệ thống). Một biến thể 🆕 đi theo hướng ngược lại: `GET http://…/booking` trả dữ liệu qua HTTP thường là **biến thể của BUG-40** (RB-101, chỗ sửa hạ tầng; phát hiện ở bước bug report RB-101, 2026-11-29), không cấp số mới ở RB-102.
+- `DELETE` trả 201 **không phải bug** (quy tắc chung RB-101 / RB-102: 201 là hợp đồng tài liệu; tiêu đề "Success 200" là lỗi tài liệu, IMP-10).
 
 ## Số tạm → số chính thức (HITL #1)
 Orchestrator cấp ngày 2026-11-26, theo đúng thứ tự số tạm. Mọi file của feature đã đổi sang số chính thức; số tạm chỉ còn trong bảng này và trong lịch sử review (`reviews/review-test-design.md`).

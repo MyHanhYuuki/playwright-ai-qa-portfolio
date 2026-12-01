@@ -1,6 +1,16 @@
 # Review: bước executor, SD-103 Thanh toán (Checkout)
 
-- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ⚠️ **Cần sửa** (0 lỗi 🔴, 3 lỗi 🟠, 8 lỗi 🟡)
+Biên bản review bước executor của SD-103: lần chạy chính thức, chạy tay, phân loại và evidence.
+
+- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: `triage.md`, `run-20261126-135457.json`, chạy lặp, chạy tay, `evidence/`, `rtm.md`
+- **Kết luận**: **Cần sửa** · 0 Critical · 3 Major · 8 Minor · 0 điểm nghi ngờ
+- **Nguồn**: tài liệu SD-103, cấu hình CI · không chạy lại cả spec
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa** (0 lỗi 🔴, 3 lỗi 🟠, 8 lỗi 🟡).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**:
   - Đầu ra của executor: `triage.md`; `run-results/run-20261126-135457.json` (lần chạy chính thức), `stability-20261126-1401.json`, `manual-20261126-1416.json`; `evidence/` (README index, `all-cases/`, `bugs/`, `TC-035/manual/`); `rtm.md` (tạo trước khi có `defects.md`).
   - Các điểm giao executor ở review-script-gen: A2, D3.

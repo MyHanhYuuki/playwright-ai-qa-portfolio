@@ -1,8 +1,12 @@
 # Đề xuất cải tiến: SD-103 Thanh toán (saucedemo-checkout-screen)
 
-> Không phải bug theo AC hiện tại, nhưng nên cải thiện. Gửi PO xem xét đưa vào backlog.
-> HITL #1 (2026-11-25): Q1, Q6, Q8, Q10, Q11 đã chốt các điểm dưới đây **không phải bug**, giữ làm cải tiến (cột "Nguồn"). HITL #2 (2026-11-25): đề xuất "chặn bấm lặp" (IMP-11) chuyển thành BUG-36, xem ghi chú cuối bảng.
+Đề xuất cải tiến cho SD-103: không phải bug theo AC hiện tại nhưng nên cải thiện; gửi PO xem xét đưa vào backlog.
 
+- **Số đề xuất**: 11 (IMP-01 → IMP-10, IMP-12) · mức ưu tiên đề xuất: 2 Medium · 9 Low
+- **Trạng thái**: HITL #1 (2026-11-25) chốt là cải tiến · IMP-11 chuyển thành BUG-36 (HITL #2) · IMP-12 từ Q14 (HITL #3)
+- **Liên quan**: [`q-and-a.md`](q-and-a.md) · [`spec-review.md`](spec-review.md) · [`known-issues.md`](known-issues.md)
+
+## Danh sách đề xuất
 | ID | Màn hình | Đề xuất | Bằng chứng | Mức ưu tiên đề xuất | Nguồn |
 |---|---|---|---|---|---|
 | IMP-01 | Tổng quan | Hiện **thông tin giao hàng đã nhập** (họ tên, zip) ở phần Shipping Information để người mua kiểm tra trước khi bấm Finish. Q1 đã chốt: 2 dòng cố định `SauceCard #31337`, `Free Pony Express Delivery!` là expected hiện tại, **không** hiện tên / zip không phải bug; nếu PO nhận đề xuất này thì TVP-020 chuyển `in` | Hiện chỉ có chữ cố định `Free Pony Express Delivery!`; tên, zip chỉ xuất hiện trong file PDF sau khi đặt (O-13, O-27) | Medium | Q1 (A) |
@@ -18,3 +22,6 @@
 | IMP-12 | Hoàn tất (PDF) | Tên file biên nhận dùng **cùng giờ với `Order Date`** (giờ máy người dùng), hoặc ghi rõ múi giờ (`…_07-12-24Z.pdf` / `…_UTC.pdf`) | O-47: tên file luôn UTC, `Order Date` là giờ máy (4 múi giờ) | Thấp | executor 2026-11-26, review-executor A1; Q14 = cải tiến (HITL #3) |
 
 > **IMP-11 (chặn bấm lặp) đã chuyển thành BUG-36** theo quyết định người duyệt 2026-11-25: bấm lặp gây hiệu ứng người dùng thấy được (phải bấm Back 2 lần) là **bug**, không phải cải tiến. Expected "chặn bấm lặp" nằm trong BUG-36 (`known-issues.md`). Số cải tiến còn IMP-01 → IMP-10.
+
+## Ghi chú
+- HITL #1 (2026-11-25): Q1, Q6, Q8, Q10, Q11 đã chốt các điểm trong bảng **không phải bug**, giữ làm cải tiến (cột "Nguồn"). HITL #2 (2026-11-25): đề xuất "chặn bấm lặp" (IMP-11) chuyển thành BUG-36, xem ghi chú ngay dưới bảng.

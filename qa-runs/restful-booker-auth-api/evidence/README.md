@@ -1,8 +1,12 @@
 # Evidence: restful-booker-auth-api
 
-> Mục lục dựng lại bằng `npm run test:evidence -- restful-booker-auth-api --index-only` lúc 2026-11-28T06:02:02.915Z từ evidence có sẵn (không chạy test). Thời điểm chạy của từng test case ghi trong README của nó.
-> Feature API: mỗi test case có README liệt kê từng bước, request / response (method, đường dẫn, mã, header chính, trích body) và dòng **"Cần xem"**. Không có ảnh / video.
-> Token, cookie, Authorization, mật khẩu đã được che (`***`). Nhóm `@bad-login` lấy evidence từ lần chạy có nhóm này (mặc định không chạy lại ở đây, TD-27).
+Mục lục bằng chứng test của `restful-booker-auth-api` theo bug và theo test case; chi tiết nằm trong README của từng thư mục.
+
+- **Tạo bởi**: `npm run test:evidence -- restful-booker-auth-api --index-only` · 2026-12-01T06:24:10.201Z (dựng lại mục lục, không chạy test)
+- **Số liệu**: 30 test case · 4 thư mục bug
+- **Nội dung**: request / response từng bước và dòng "Cần xem"; token, mật khẩu che bằng `***`
+- **Nhóm `@bad-login`**: lấy từ lần chạy có nhóm này, mặc định không chạy lại (TD-27)
+- **Tái hiện độc lập**: thư mục `manual/` của từng bug (`npm run repro`)
 
 ## Bug (theo ticket)
 | Ticket_BUG | Endpoint của TC | Nội dung | Thư mục |
@@ -16,10 +20,14 @@
 | [id_bug_37]_BUG-37 | POST /auth | TC-010 | [bugs/[id_bug_37]_BUG-37/TC-010](<bugs/[id_bug_37]_BUG-37/TC-010/README.md>) |
 | [id_bug_37]_BUG-37 | POST /auth | TC-011 | [bugs/[id_bug_37]_BUG-37/TC-011](<bugs/[id_bug_37]_BUG-37/TC-011/README.md>) |
 | [id_bug_37]_BUG-37 | POST /auth | TC-016 | [bugs/[id_bug_37]_BUG-37/TC-016](<bugs/[id_bug_37]_BUG-37/TC-016/README.md>) |
+| [id_bug_37]_BUG-37 |  | Tái hiện độc lập | [bugs/[id_bug_37]_BUG-37/manual](<bugs/[id_bug_37]_BUG-37/manual/README.md>) |
 | [id_bug_38]_BUG-38 | POST /auth | TC-012 | [bugs/[id_bug_38]_BUG-38/TC-012](<bugs/[id_bug_38]_BUG-38/TC-012/README.md>) |
 | [id_bug_38]_BUG-38 | POST /auth | TC-013 | [bugs/[id_bug_38]_BUG-38/TC-013](<bugs/[id_bug_38]_BUG-38/TC-013/README.md>) |
+| [id_bug_38]_BUG-38 |  | Tái hiện độc lập | [bugs/[id_bug_38]_BUG-38/manual](<bugs/[id_bug_38]_BUG-38/manual/README.md>) |
 | [id_bug_39]_BUG-39 | POST /auth | TC-014 | [bugs/[id_bug_39]_BUG-39/TC-014](<bugs/[id_bug_39]_BUG-39/TC-014/README.md>) |
+| [id_bug_39]_BUG-39 |  | Tái hiện độc lập | [bugs/[id_bug_39]_BUG-39/manual](<bugs/[id_bug_39]_BUG-39/manual/README.md>) |
 | [id_bug_40]_BUG-40 | Cả 2 | TC-030 | [bugs/[id_bug_40]_BUG-40/TC-030](<bugs/[id_bug_40]_BUG-40/TC-030/README.md>) |
+| [id_bug_40]_BUG-40 |  | Tái hiện độc lập | [bugs/[id_bug_40]_BUG-40/manual](<bugs/[id_bug_40]_BUG-40/manual/README.md>) |
 
 ## Tất cả test case
 

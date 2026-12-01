@@ -1,6 +1,21 @@
 # Review: test-impl, restful-booker-auth-api (RB-101)
 
-- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB) · **Kết luận**: ⚠️ **Cần sửa trước HITL #2** (1 🔴 sửa trong ghi chú của 13 TC, còn lại là chỉnh nhỏ)
+Biên bản review bước test-impl của RB-101, trước HITL #2.
+
+- **Ngày**: 2026-11-26 · **Reviewer**: qa-reviewer (vai QC Lead, theo ISTQB)
+- **Phạm vi**: `test-cases.csv` (30 TC), `test-data.md`, phần đồng bộ HITL #1
+- **Kết luận**: **Cần sửa trước HITL #2** · 1 Critical · 2 Major · 6 Minor
+- **Nguồn**: requirement (5 AC), Q1 → Q12, `review-test-design.md`, RB-102 · không chạy API thật
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa trước HITL #2** (1 🔴 sửa trong ghi chú của 13 TC, còn lại là chỉnh nhỏ)
+
+1 🔴 · 2 🟠 · 6 🟡.
+- Điểm tốt: bộ TC truy vết đủ hai chiều, expected lấy từ quyết định HITL #1, có đối chứng L15 ở mọi TC sai tài khoản, chiến lược reset và dọn dẹp áp dụng đủ.
+- **Vấn đề chính**: cách đặt `test.fail()` cùng `expect.soft` như ghi chú mô tả **không** giữ được bước (a)–(d) màu đỏ. Lỗi thật như "cấp token khi đăng nhập sai" sẽ bị tính là "fail như mong đợi" (D1, bài học L4).
+- TC-009 coi `username ""` là "sai tài khoản" (`401`), lệch quy tắc "rỗng = thiếu" của knowledge-base và RB-102 (C1).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `test-cases.csv` (30 TC, 16 cột, cả 30 `draft`, cả 30 `automatable`), `test-data.md` (TD-01 → TD-27, MSG-01 → MSG-04). Phần đồng bộ HITL #1 trong `q-and-a.md`, `known-issues.md`, `viewpoint.csv`, `spec-review.md`, `improvements.md` (chưa ai soát).
 - **Nguồn đối chiếu**: `requirement/requirement.md` (5 AC), câu trả lời HITL #1 (Q1 → Q12), `reviews/review-test-design.md` (kể cả "Kiểm lại lượt 2"), `CLAUDE.md` (điểm 4, 5; "không che bug"), `knowledge-base/q-and-a-archive.md`, RB-102 `known-issues.md` (BUG-41 → BUG-59), `q-and-a.md` Q1 / Q4, `viewpoint.csv` TVP-035, mẫu SD-103 `reviews/review-test-impl.md`.
 - **Cách kiểm**:
@@ -13,10 +28,6 @@
   - **Đối chiếu bug RB-102** mà TD-18 → TD-20 tránh: BUG-42, 43, 44, 45, 49, 52, 53, 56, 59 đúng số và đúng nội dung trong `restful-booker-booking-api/known-issues.md`.
   - **Không chạy API thật**: không có điểm nào cần kiểm thêm trên sản phẩm (các phát hiện dưới đây là lỗi thiết kế test, kiểm bằng cách đọc).
   - `test-cases.csv` của RB-102 **chưa có** lúc review: chỉ đối chiếu được với `viewpoint.csv` / `spec-review.md` của RB-102.
-- **Tóm tắt**: 1 🔴 · 2 🟠 · 6 🟡.
-  - Điểm tốt: bộ TC truy vết đủ hai chiều, expected lấy từ quyết định HITL #1, có đối chứng L15 ở mọi TC sai tài khoản, chiến lược reset và dọn dẹp áp dụng đủ.
-  - **Vấn đề chính**: cách đặt `test.fail()` cùng `expect.soft` như ghi chú mô tả **không** giữ được bước (a)–(d) màu đỏ. Lỗi thật như "cấp token khi đăng nhập sai" sẽ bị tính là "fail như mong đợi" (D1, bài học L4).
-  - TC-009 coi `username ""` là "sai tài khoản" (`401`), lệch quy tắc "rỗng = thiếu" của knowledge-base và RB-102 (C1).
 
 ## Checklist (mục 5: Test case)
 | Mục | Kết quả | Bằng chứng |

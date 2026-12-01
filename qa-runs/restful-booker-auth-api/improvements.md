@@ -1,8 +1,13 @@
 # Đề xuất cải tiến: RB-101 Xác thực và kiểm tra hệ thống (restful-booker-auth-api)
 
-> Không phải bug theo AC hiện tại, nhưng nên cải thiện. Gửi PO xem xét đưa vào backlog.
-> Cột **Endpoint** thay cho cột "Màn hình" của feature giao diện. O-xx = quan sát trong [`spec-review.md`](spec-review.md), Qn = [`q-and-a.md`](q-and-a.md).
-> HITL #1 (2026-11-26) đã chốt các mục dưới đây **không phải bug** (cột "Nguồn"); riêng IMP-05 là cải tiến **Medium (rủi ro bảo mật)** vì không có yêu cầu giới hạn thử sai (Q5, đính chính của qa-reviewer). Sau `reviews/review-test-design.md`: IMP-02 tách phần HTTPS ra IMP-09 (E1), IMP-06 nhận phần "mã của `/ping`" từ BUG-A3 cũ (A2).
+Đề xuất cải tiến cho RB-101: không phải bug theo AC hiện tại nhưng nên cải thiện; gửi PO xem xét đưa vào backlog.
+
+- **Số đề xuất**: 9 (IMP-01 → IMP-08, IMP-10) · mức ưu tiên đề xuất: 2 Medium · 7 Low
+- **Trạng thái**: HITL #1 (2026-11-26) chốt là cải tiến, không phải bug
+- **Liên quan**: [`q-and-a.md`](q-and-a.md) · [`spec-review.md`](spec-review.md) · [`known-issues.md`](known-issues.md)
+
+## Danh sách đề xuất
+Cột **Endpoint** thay cho cột "Màn hình" của feature giao diện. O-xx = quan sát trong [`spec-review.md`](spec-review.md), Qn = [`q-and-a.md`](q-and-a.md).
 
 | ID | Endpoint | Đề xuất | Bằng chứng | Mức ưu tiên đề xuất | Nguồn |
 |---|---|---|---|---|---|
@@ -17,3 +22,9 @@
 | IMP-10 | POST /auth | **Tài liệu hóa định dạng body lỗi** của `POST /auth`: một cấu trúc JSON cố định cho mọi lỗi (`400`, `401`, `413`, `415`; vd `{"reason":"<mô tả>"}` như `Bad credentials` hiện hành), ghi rõ nội dung từng mã, và cam kết **không lộ stack trace / đường dẫn file** trong body. HITL #1 Q3 / Q4 chỉ chốt "phản hồi lỗi là JSON", nguyên văn chưa chốt: test chỉ kiểm `Content-Type` JSON, body đọc được thành object, không có `token`, không có stack trace (TC-012 → TC-014), nội dung ghi annotation | Hiện `400` `Bad Request`, `413` `Payload Too Large` là `text/plain` (O-14, O-15; BUG-38); không có tài liệu body lỗi (IMP-06 mục 2) | Low | review-test-impl (đề xuất HITL #2 mục 4) |
 
 > **IMP-09 (bắt buộc HTTPS) đã chuyển thành BUG-40** theo HITL #1 (Q11: API bắt buộc HTTPS). Số cải tiến còn IMP-01 → IMP-08 và IMP-10 (thêm sau `reviews/review-test-impl.md`; số IMP-09 không dùng lại để tránh nhầm với BUG-40).
+
+## Ghi chú
+- HITL #1 (2026-11-26) đã chốt các mục trên **không phải bug** (cột "Nguồn"); riêng IMP-05 là cải tiến **Medium (rủi ro bảo mật)** vì không có yêu cầu giới hạn thử sai (Q5, đính chính của qa-reviewer).
+
+## Lịch sử thay đổi
+- Sau `reviews/review-test-design.md`: IMP-02 tách phần HTTPS ra IMP-09 (E1), IMP-06 nhận phần "mã của `/ping`" từ BUG-A3 cũ (A2).

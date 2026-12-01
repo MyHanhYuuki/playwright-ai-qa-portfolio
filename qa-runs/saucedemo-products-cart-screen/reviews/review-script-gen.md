@@ -1,6 +1,16 @@
 # Review: bước script-gen, SD-102 Sản phẩm, chi tiết, giỏ hàng
 
-- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ⚠️ **Cần sửa** (2 lỗi 🔴, 4 lỗi 🟠, phần còn lại 🟡)
+Biên bản review bước script-gen của SD-102: spec, Page Object, fixture và dữ liệu test.
+
+- **Ngày**: 2026-11-25 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
+- **Phạm vi**: spec SD-102 (45 test), 4 Page Object, fixture, `tests/data/`
+- **Kết luận**: **Cần sửa** · 4 Critical (A2 / D2 và A3 / D1 cùng gốc) · 5 Major · 17 Minor · 0 điểm nghi ngờ
+- **Nguồn**: `test-cases.csv` (HITL #2), `run-20261125-002432.json` · đo trên web thật
+
+## Tóm tắt
+Kết luận: ⚠️ **Cần sửa** (2 lỗi 🔴, 4 lỗi 🟠, phần còn lại 🟡).
+
+## Phạm vi và cách kiểm
 - **Phạm vi**: `tests/specs/saucedemo-products-cart-screen.spec.ts` (45 test), `tests/pages/AppPage.ts`, `InventoryPage.ts`, `ProductDetailPage.ts`, `CartPage.ts`, `tests/fixtures/index.ts`, `tests/data/products.ts`, `bugs.ts`, `messages.ts`
 - **Nguồn đối chiếu**: `test-cases.csv` (đã duyệt ở HITL #2), `test-data.md`, `known-issues.md`, `run-results/run-20261125-002432.json`
 - **Cách kiểm**: đọc code từng test, so với từng TC; đối chiếu tag tự động (`--list --reporter=json` so với cột `linked_ac`, `tags`, `notes`, `screen` của CSV); chạy lại riêng TC-024 và TC-043; dùng script Playwright đo trên web thật (có và không có giả lập CPU chậm) cho các nghi vấn race condition.

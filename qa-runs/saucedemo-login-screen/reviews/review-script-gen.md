@@ -1,7 +1,10 @@
 # Review: bước script-gen, SD-101 Đăng nhập
 
-- **Ngày**: 2026-11-24 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB) · **Kết luận**: ✅ **Đạt**, có 3 lưu ý cho bước executor
+Biên bản review bước script-gen của SD-101: Page Object, fixture, dữ liệu và spec.
+
+- **Ngày**: 2026-11-24 · **Reviewer**: qa-reviewer (vai QC Lead, ISTQB)
 - **Phạm vi**: `tests/pages/LoginPage.ts`, `tests/pages/InventoryPage.ts`, `tests/fixtures/index.ts`, `tests/data/messages.ts`, `tests/specs/saucedemo-login-screen.spec.ts`
+- **Kết luận**: **Đạt**, có 3 lưu ý cho bước executor · 0 Critical · 1 Major · 2 Minor · 0 điểm nghi ngờ
 
 ## Checklist
 | Mục | Kết quả |

@@ -192,7 +192,7 @@ Step-by-step notes written while building this project with an AI agent:
 8. [Test một tính năng nhiều màn hình (danh sách, chi tiết, giỏ hàng)](docs/learning/08-tinh-nang-nhieu-man-hinh.md)
 9. [Test luồng thanh toán (form, tiền, trạng thái đơn, file biên nhận)](docs/learning/09-luong-thanh-toan.md)
 10. [Test API Restful Booker (máy chủ công khai dùng chung, bug đã biết, tái hiện độc lập)](docs/learning/10-test-api.md)
-11. [ESLint, CI nhanh cho PR và hoàn thiện portfolio](docs/learning/11-eslint-ci-va-hoan-thien.md)
+11. [ESLint, CI nhanh cho PR và hoàn thiện dự án](docs/learning/11-eslint-ci-va-hoan-thien.md)
 
 ## Progress / roadmap
 - [x] Lessons 1–10: project setup, AI agent pipeline, 3 SauceDemo features, 2 Restful Booker API features (lesson 6 healer: no broken test to heal)

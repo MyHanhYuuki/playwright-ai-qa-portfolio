@@ -1,13 +1,12 @@
 # Triage Report: run-20261126-143604
 
-- **Phạm vi**: toàn bộ `tests/specs/saucedemo-checkout-screen.spec.ts` (53 test, 3 màn hình) · 126 giây
-- **Môi trường**: Playwright 1.65.1 · Chromium (Desktop Chrome, 1280×720) · Node 26 · Windows 11 · https://www.saucedemo.com · 9 workers (trên CI là 1)
-- **Kết quả chi tiết**: [`run-results/run-20261126-143604.json`](run-results/run-20261126-143604.json) (`errors`, `error_details`, `annotations` từng test).
-- **Lịch sử, không dùng cho RTM**: `run-20261126-135457` (trước khi sửa theo review-executor B1, B2: khác TC-034 và cách ghi README evidence, cùng 53/53 đúng dự kiến), `run-20261126-143402` (chỉ TC-034, TC-048, bên sửa kiểm B1, B2).
-- **Kiểm tra độ ổn định**: [`run-results/stability-20261126-1401.json`](run-results/stability-20261126-1401.json): cả bộ × 2 lần, **106/106** đúng như mong đợi, không test chập chờn (chạy trên code trước B1; sau đó TC-034 chạy thêm 2 lần, đều pass).
-- **Kiểm tra lỗi bị che**: `test:run` không cảnh báo lỗi code test (dò toàn bộ nội dung lỗi: timeout, `ReferenceError`, `strict mode violation`, "Điều kiện trước"). Đọc lỗi của 22 test bug đã biết: mọi lỗi đều là assertion của bug.
-- **Chạy tay**: [`run-results/manual-20261126-1416.json`](run-results/manual-20261126-1416.json) (TC-035 bước 3), xem mục "Chạy tay".
-- **Evidence**: một lần chạy riêng (`npm run test:evidence`) ngay sau, cùng code: [`evidence/README.md`](evidence/README.md). Video chỉ cho 22 test có bug.
+Phân loại kết quả lần chạy của SD-103 (3 màn hình), làm đầu vào cho HITL #3.
+
+- **Phạm vi**: SD-103 `saucedemo-checkout-screen` · 53 TC (TC-035 thêm chạy tay)
+- **Kết quả**: Passed 31 · Failed 22 (21 bug đã biết) · 0 flaky · 0 script-issue · 1 phát hiện mới (Q14)
+- **Độ ổn định**: chạy lặp ×2, 106/106 đúng như mong đợi
+- **Quyết định**: HITL #3 (2026-11-26) duyệt 21 bug ([`defects.md`](defects.md))
+- **Nguồn**: [`run-20261126-143604.json`](run-results/run-20261126-143604.json)
 
 ## Summary
 | Status | Count | Ghi chú |
@@ -18,6 +17,16 @@
 | script-issue | 0 | |
 | real-bug | **22 TC / 21 bug**: 15 bug mới (BUG-22 → BUG-36) + 6 biến thể bug cũ (BUG-02, 05, 07, 11, 16, 19); BUG-24 có 2 TC. BUG-03 (biến thể) chỉ ghi nhận, không có TC fail. **1 phát hiện mới** chờ PO (N1 → Q14) | → HITL #3 |
 | Chạy tay | 1 (TC-035): Passed | |
+
+## Thông tin lần chạy
+- **Phạm vi**: toàn bộ `tests/specs/saucedemo-checkout-screen.spec.ts` (53 test, 3 màn hình) · 126 giây
+- **Môi trường**: Playwright 1.65.1 · Chromium (Desktop Chrome, 1280×720) · Node 26 · Windows 11 · https://www.saucedemo.com · 9 workers (trên CI là 1)
+- **Kết quả chi tiết**: [`run-results/run-20261126-143604.json`](run-results/run-20261126-143604.json) (`errors`, `error_details`, `annotations` từng test).
+- **Lịch sử, không dùng cho RTM**: `run-20261126-135457` (trước khi sửa theo review-executor B1, B2: khác TC-034 và cách ghi README evidence, cùng 53/53 đúng dự kiến), `run-20261126-143402` (chỉ TC-034, TC-048, bên sửa kiểm B1, B2).
+- **Kiểm tra độ ổn định**: [`run-results/stability-20261126-1401.json`](run-results/stability-20261126-1401.json): cả bộ × 2 lần, **106/106** đúng như mong đợi, không test chập chờn (chạy trên code trước B1; sau đó TC-034 chạy thêm 2 lần, đều pass).
+- **Kiểm tra lỗi bị che**: `test:run` không cảnh báo lỗi code test (dò toàn bộ nội dung lỗi: timeout, `ReferenceError`, `strict mode violation`, "Điều kiện trước"). Đọc lỗi của 22 test bug đã biết: mọi lỗi đều là assertion của bug.
+- **Chạy tay**: [`run-results/manual-20261126-1416.json`](run-results/manual-20261126-1416.json) (TC-035 bước 3), xem mục "Chạy tay".
+- **Evidence**: một lần chạy riêng (`npm run test:evidence`) ngay sau, cùng code: [`evidence/README.md`](evidence/README.md). Video chỉ cho 22 test có bug.
 
 ## Real Bugs (→ HITL #3: ✅ đã duyệt 2026-11-26)
 Người duyệt: duyệt cả 21 bug theo mức đề xuất, **BUG-29: High**; Q14 (N1) = cải tiến IMP-12; biết và đồng ý TC-048, TC-034 được sửa; CI chọn B. Chi tiết: `known-issues.md` "Quyết định HITL #3".

@@ -1,7 +1,9 @@
 # RTM: restful-booker-auth-api
 
-> Ma trận truy vết **AC → viewpoint → test case → kết quả → bug**. Tạo tự động bởi `npm run rtm`, đừng sửa tay.
-> Nguồn: [requirement](requirement/requirement.md) · [viewpoint.csv](viewpoint.csv) · [test-cases.csv](test-cases.csv) · kết quả [run-20261128-051405.json](run-results/run-20261128-051405.json) · [defects.md](defects.md)
+Ma trận truy vết AC → viewpoint → test case → kết quả → bug của `restful-booker-auth-api`, tạo tự động bằng `npm run rtm` (không sửa tay).
+
+- **Lần chạy**: [run-20261128-051405.json](run-results/run-20261128-051405.json)
+- **Nguồn**: [requirement](requirement/requirement.md) · [viewpoint.csv](viewpoint.csv) · [test-cases.csv](test-cases.csv) · [defects.md](defects.md)
 
 ## Tóm tắt
 | Chỉ số | Giá trị |
