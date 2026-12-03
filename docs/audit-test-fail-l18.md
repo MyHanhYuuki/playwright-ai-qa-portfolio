@@ -148,7 +148,10 @@ Còn lại 7 mục (2, 5–10): sửa cùng cách khi có dịp ([backlog sau đ
 10. **Hiệu chỉnh severity / priority: đã xong 2026-12-03** (chủ dự án duyệt quyết định B1, [ai-log #24](ai-log.md)).
     - BUG-29 High → **Critical** (priority giữ P1); BUG-35 giữ Medium, priority P2 → **P1**.
     - Priority chấm lại theo [tiêu chí P1 / P2 / P3](ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority): 10 report đổi; nay 13/64 khác cặp mặc định (trước: 3/64).
-11. **Severity theo hệ thống thật, chờ chủ dự án quyết**: BUG-02 (3 report ghi "với hệ thống thật là Critical") và BUG-40 (ghi "High nếu là hệ thống thật") đang giữ mức đã duyệt ở HITL #3. Nếu nâng thì cập nhật mọi bảng số (README, báo cáo tổng kết, tổng quan §12, `defects.md`).
+11. **Severity theo hệ thống thật: đã xong 2026-12-04** (QA quyết theo uỷ quyền của chủ dự án, [ai-log #24](ai-log.md)), cùng tiêu chí Critical với BUG-14 / BUG-29 ([kế hoạch kiểm thử §5.1](ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority)).
+    - BUG-02 High → **Critical** ở cả 3 report (SD-101 + 2 biến thể): một dòng cookie với tên tài khoản in sẵn là vào mọi trang và đặt được hàng, không cần mật khẩu, không có cách khác. Priority giữ P1.
+    - BUG-40 **giữ Medium** (priority giữ P3): HTTPS chạy đúng; khai thác cần nghe lén mạng **và** client lỡ dùng `http://`.
+    - Nay 64 report: 5 Critical · 18 High · 21 Medium · 20 Low; 57 bug riêng: 3 Critical · 16 High · 20 Medium · 18 Low. Đã cập nhật README, báo cáo tổng kết, tổng quan §12, kế hoạch kiểm thử §5.1 / §7, `defects.md`.
 
 ## 7. Cách sửa (theo mẫu spec RB)
 Mẫu gốc: [`restful-booker-auth-api.spec.ts`](../tests/specs/restful-booker-auth-api.spec.ts) (`hardGate()`, TC-004) và [`restful-booker-booking-api.spec.ts`](../tests/specs/restful-booker-booking-api.spec.ts) (`GATE`). Ở web khác API một điểm: phần đúng và phần bug **xen kẽ** theo bước giao diện, nên phải **thu trước, kiểm sau**:

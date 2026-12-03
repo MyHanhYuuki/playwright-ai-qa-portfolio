@@ -2,7 +2,7 @@
 
 Hồ sơ dự án: mục đích, công cụ, tiến độ theo bài và số liệu nổi bật.
 
-- **Cập nhật**: 2026-12-03
+- **Cập nhật**: 2026-12-04
 - **Phạm vi**: SauceDemo (3 feature web), Restful Booker (2 feature API); The Internet dự kiến
 - **Số liệu**: 5 feature · 231 TC · bug BUG-01 → BUG-60 (chi tiết mục 12)
 - **Liên quan**: [kế hoạch kiểm thử](ke-hoach-kiem-thu.md) · [hướng dẫn automation](huong-dan-automation.md) · [quy trình AI agent](ai-agent-workflow.md)
@@ -161,7 +161,7 @@ Công cụ cụ thể và cách áp dụng từng công cụ: xem §4.
 ## 10. Tiêu chí hoàn thành
 Tóm tắt, 2 nhóm:
 - **Hoàn tất kiểm thử (quy trình)**: 100 % AC có test case; mọi TC `automatable` có code và pass hoặc fail kèm bug đã duyệt; không còn test chập chờn chưa rõ nguyên nhân; CI xanh, PR chạy smoke dưới 3 phút (PR #4: 65 giây), bộ web đầy đủ trên `main` không quá 30 phút. Trạng thái: **đạt**.
-- **Sẵn sàng phát hành (chất lượng sản phẩm)**: không còn bug Critical / High mở khi chưa có quyết định chấp nhận rủi ro; mọi bug P1 có test bắt được; báo cáo tổng kết ghi khuyến nghị. Trạng thái: **không đạt** (2 Critical + 17 High đang mở).
+- **Sẵn sàng phát hành (chất lượng sản phẩm)**: không còn bug Critical / High mở khi chưa có quyết định chấp nhận rủi ro; mọi bug P1 có test bắt được; báo cáo tổng kết ghi khuyến nghị. Trạng thái: **không đạt** (3 Critical + 16 High đang mở).
 
 Bản đầy đủ (kèm tiêu chí bắt đầu, tạm dừng, chạy lại): [Kế hoạch kiểm thử §7](ke-hoach-kiem-thu.md#7-tiêu-chí-bắt-đầu-kết-thúc-tạm-dừng).
 
@@ -177,18 +177,18 @@ Tóm tắt: web demo đổi giao diện, AI sinh kết quả sai mà trông hợ
 | Đăng nhập: test case | 33 TC, phủ 20/20 viewpoint, 7/7 AC |
 | Đăng nhập: code test | 33 test (POM: 2 Page Object, 3 fixture gồm evidence), 5 test smoke (+1 seed = 6 khi chạy `test:smoke`) |
 | Đăng nhập: kết quả chạy | 31 Passed + 2 Failed (bug đã biết, fail đúng chỗ), 0 chập chờn (chạy lặp 66/66). Lần chạy mới nhất (RTM dùng) `run-20261125-192636`: 27,3 giây |
-| Đăng nhập: RTM | 7/7 AC có test case, 5/7 AC đạt, 2 bug đang mở (1 High bảo mật, 1 Low giao diện) |
+| Đăng nhập: RTM | 7/7 AC có test case, 5/7 AC đạt, 2 bug đang mở (1 Critical bảo mật, chốt lại từ High ngày 2026-12-04; 1 Low giao diện) |
 | Sản phẩm + giỏ: phân tích yêu cầu | 7 AC, 36 quan sát, ma trận 6 tài khoản × 3 trang, 45 viewpoint (36 trong phạm vi), 14 câu hỏi, 8 đề xuất cải tiến, 17 số bug (BUG-05 → BUG-21, trong đó BUG-17 chỉ ghi nhận) + 1 biến thể BUG-02, tức 17 bug report: khám phá ban đầu thấy phần lớn, các vòng review tìm thêm BUG-20, BUG-21 và nhiều biến thể (BUG-07 chiều ghi, xóa; BUG-11 ở trang giỏ; BUG-21 mất mô tả…) |
 | Sản phẩm + giỏ: test case | 46 TC (45 duyệt ở HITL #2 + TC-046 cho BUG-21), phủ 36/36 viewpoint trong phạm vi, 7/7 AC |
 | Sản phẩm + giỏ: code test | 46 test, 4 Page Object (AppPage dùng chung + 3 màn hình), tag theo màn hình `@list` / `@detail` / `@cart`; script tái hiện độc lập riêng (`npm run repro`) |
 | Sản phẩm + giỏ: kết quả chạy | 29 Passed + 17 Failed (bug đã biết, fail đúng chỗ), 0 chập chờn (chạy lặp 92/92). Lần chạy mới nhất (RTM dùng) `run-20261126-163230`: 83,8 giây |
-| Sản phẩm + giỏ: bug report | 17 bug report (16 số mới + biến thể BUG-02): 1 Critical (sai giá), 7 High (gồm 2 bảo mật), 5 Medium, 4 Low; BUG-17 chỉ ghi nhận (hiệu năng). Tái hiện độc lập 2/2 lần cho mọi bug |
+| Sản phẩm + giỏ: bug report | 17 bug report (16 số mới + biến thể BUG-02): 2 Critical (sai giá; biến thể BUG-02 vượt đăng nhập, chốt lại từ High ngày 2026-12-04), 6 High (gồm 1 bảo mật: giỏ của người trước), 5 Medium, 4 Low; BUG-17 chỉ ghi nhận (hiệu năng). Tái hiện độc lập 2/2 lần cho mọi bug |
 | Sản phẩm + giỏ: RTM | 7/7 AC có test case, 0/7 AC đạt (AC nào cũng có bug), 17 bug đang mở |
 | Thanh toán: phân tích yêu cầu | 7 AC, 47 quan sát, ma trận 5 tài khoản × 3 trang, 58 viewpoint (47 trong phạm vi), 14 câu hỏi, 11 đề xuất cải tiến, 15 bug mới (BUG-22 → BUG-36) + 6 biến thể bug cũ (BUG-02, 05, 07, 11, 16, 19) + biến thể BUG-03 chỉ ghi nhận (hiệu năng, chưa có AC) |
 | Thanh toán: test case | 53 TC, phủ 47/47 viewpoint trong phạm vi, 7/7 AC; 1 TC bán tự động (biên nhận PDF: bước đọc bằng mắt làm tay) |
 | Thanh toán: code test | 53 test, 3 Page Object mới, quét 120 giỏ (63 tổ hợp: 6 giỏ 1 sản phẩm + 57 giỏ nhiều sản phẩm × 2 thứ tự) cho số tiền; đọc chữ trong PDF; chạy theo múi giờ khác UTC; hàm đo bố cục dùng chung với SD-102 (`tests/utils/layout.ts`) |
 | Thanh toán: kết quả chạy | 31 Passed + 22 Failed (bug đã biết, fail đúng chỗ), 0 chập chờn (chạy lặp 106/106). Lần chạy `run-20261126-143604`: 126 giây (9 worker); cộng dồn 12,2 phút (CI 1 worker) → giới hạn job CI nâng lên 30 phút |
-| Thanh toán: bug report | 21 bug: 1 Critical (BUG-29 tính gấp đôi tiền, chốt lại từ High ngày 2026-12-03), 7 High (gồm 2 bảo mật / dữ liệu: cookie tự tạo, giỏ của người trước), 7 Medium, 6 Low. Tái hiện độc lập 2/2 lần cho mọi bug |
+| Thanh toán: bug report | 21 bug: 2 Critical (BUG-29 tính gấp đôi tiền, chốt lại từ High ngày 2026-12-03; biến thể BUG-02 cookie tự tạo đặt được hàng, chốt lại từ High ngày 2026-12-04), 6 High (gồm 1 bảo mật / dữ liệu: giỏ của người trước), 7 Medium, 6 Low. Tái hiện độc lập 2/2 lần cho mọi bug |
 | Thanh toán: RTM | 7/7 AC có test case, 0/7 AC đạt, 21 bug đang mở |
 | Thời gian CI sau Bài 9 | PR #1 (2026-11-26): 133 test đúng dự kiến, 0 chập chờn; chạy test 15,3 phút, cả job 16 phút 9 giây (1 worker, giới hạn 30 phút; ước lượng trước là ~21 phút). Rút ngắn: Bài 11 |
 | Thời gian CI sau Bài 11 | [PR #4](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169) (2026-11-30): cả lần chạy **65 giây** (trước: 16 phút 9 giây). Job `test` 1 phút 0 giây: typecheck + lint (0 error) + 16 test web `@smoke` (11,1 giây). Job `api-smoke` 36 giây: Restful Booker cục bộ sẵn sàng sau 4 giây, 11/11 test xanh, 0 request lên máy chủ công khai. Bộ web đầy đủ chạy khi gộp vào `main` |
@@ -196,7 +196,7 @@ Tóm tắt: web demo đổi giao diện, AI sinh kết quả sai mà trông hợ
 | API: code test | 30 + 69 test, mỗi feature một lần chạy kèm 1 teardown (project `api`: không mở trình duyệt, `retries: 0`, 1 worker); 4 file hạ tầng `tests/api` + `tests/fixtures/api.ts`; mẫu 5 bước cho bug đã biết (bài học L18); script tái hiện độc lập `tests/repro/restful-booker-*.repro.ts` |
 | API: kết quả chạy chính thức | RB-101 `run-20261128-051405`: 17 Passed + 13 Failed (bug đã biết, fail đúng chỗ), 71,4 giây, 141 request + 1 teardown, 30 lần đăng nhập sai (hết ngân sách TD-27). RB-102 `run-20261128-052139`: 34 Passed + 35 Failed (bug đã biết), 390,6 giây, 962 request + 15 teardown (ước lượng trước: ~864). Tổng 1119 request; 0 chập chờn, 0 `env-reset`, dọn sót 0 (sổ 8 + 159 booking) |
 | API: bug report | 24 bug: High 6, Medium 9, Low 9 (RB-101: 2 Medium + 2 Low, gồm BUG-37 đăng nhập sai trả 200 và BUG-40 phục vụ HTTP thường không HSTS; RB-102: 6 High gồm BUG-42 `depositpaid = false` lưu thành `true`, BUG-51 `bookingid` trong body làm mất booking gốc) |
-| Bug: severity và priority (5 feature) | 64 report: 2 Critical · 21 High · 21 Medium · 20 Low; 23 P1 · 23 P2 · 18 P3 (57 bug riêng: 2 / 17 / 20 / 18; 19 / 22 / 16). Chấm lại priority 2026-12-03 theo [tiêu chí](ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority): 10 report đổi, 13/64 khác cặp mặc định ([ai-log](ai-log.md) #24) |
+| Bug: severity và priority (5 feature) | 64 report: 5 Critical · 18 High · 21 Medium · 20 Low; 23 P1 · 23 P2 · 18 P3 (57 bug riêng: 3 / 16 / 20 / 18; 19 / 22 / 16). Chấm lại priority 2026-12-03 theo [tiêu chí](ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority): 10 report đổi, 13/64 khác cặp mặc định ([ai-log](ai-log.md) #24). 2026-12-04 (QA quyết theo uỷ quyền): BUG-02 High → Critical ở cả 3 report, BUG-40 giữ Medium |
 | API: tái hiện độc lập | RB-102: 20/20 bug tái hiện 2/2 lần, theo README hiện có 894 request (đợt A 466 + đợt B 428; tải thực tế lớn hơn vì chạy lại, ai-log #21), tạo và xóa 116 booking, sót 0. RB-101: 1/1 cho request đăng nhập sai (ngân sách), 20 request, 8 lần đăng nhập sai |
 | API: RTM | RB-101: 5/5 AC có TC, 1/5 AC đạt, 4 bug mở. RB-102: 8/8 AC có TC, 1/8 AC đạt, 20 bug mở |
 | API: review và kiểm tự động | 12 file review, 21 lượt (RB-101: 11, RB-102: 10); bài học mới L17 → L20 (dữ liệu dùng chung, `test.fail()` che phần đang đúng, chạy thử ghi đè evidence, CRLF + mong đợi hẹp hơn Q&A); `npm run check:docs` (8 kiểm tra lúc Bài 10, nay 11: mục 4) chạy trước mỗi lượt review |
