@@ -3,7 +3,7 @@
 Bug report 2 defect của SD-101 đã duyệt ở HITL #3, mỗi bug có bước tái hiện, mong đợi / thực tế và bằng chứng.
 
 - **Bug**: 2 Open (BUG-01, BUG-02)
-- **Severity**: 1 High · 1 Low (Priority đề xuất: 1 P1 · 1 P3)
+- **Severity**: 1 Critical · 1 Low (Priority đề xuất: 1 P1 · 1 P3)
 - **Trạng thái**: xác nhận ở HITL #3 (2026-11-24)
 - **Bằng chứng**: [`run-20261124-150906`](run-results/run-20261124-150906.json) · chạy lại [`run-20261124-184137`](run-results/run-20261124-184137.json) · tái hiện bằng tay (`manual/`)
 - **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
@@ -12,7 +12,7 @@ Bug report 2 defect của SD-101 đã duyệt ở HITL #3, mỗi bug có bước
 | Bug | Ticket | Test case | Tiêu đề | Severity | Priority (đề xuất) | Trạng thái |
 |---|---|---|---|---|---|---|
 | [BUG-01](#bug-01-login-báo-thiếu-một-ô-nhưng-cả-hai-ô-đều-bị-đánh-dấu-lỗi) | `[id_bug_1]` | TC-028 | Báo thiếu một ô nhưng cả hai ô đều bị đánh dấu lỗi | Low | P3 | Open |
-| [BUG-02](#bug-02-login-tự-tạo-cookie-là-vào-được-trang-bên-trong-không-cần-đăng-nhập) | `[id_bug_2]` | TC-033 | Tự tạo cookie là vào được trang bên trong, không cần đăng nhập | High | P1 | Open |
+| [BUG-02](#bug-02-login-tự-tạo-cookie-là-vào-được-trang-bên-trong-không-cần-đăng-nhập) | `[id_bug_2]` | TC-033 | Tự tạo cookie là vào được trang bên trong, không cần đăng nhập | Critical | P1 | Open |
 
 > **Severity** (mức nghiêm trọng) do QC đánh giá theo ảnh hưởng. **Priority** (mức ưu tiên sửa) do PO/PM chốt theo kế hoạch, ở đây QC chỉ đề xuất, chọn theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) (chấm lại 2026-12-03: không đổi).
 
@@ -52,7 +52,7 @@ Người dùng dễ tưởng ô mình đã nhập đúng là bị sai.
 | | |
 |---|---|
 | **Ticket** | `[id_bug_2]` |
-| **Severity / Priority** | **High**: vượt qua đăng nhập, vi phạm AC-6. Với hệ thống thật là **Critical**. **P1** (đề xuất): lỗi bảo mật, ai biết tên user là vào được mọi trang kể cả thanh toán, nên sửa trước release |
+| **Severity / Priority** | **Critical** (2026-12-04, HITL #3 duyệt High): vượt qua đăng nhập, vi phạm AC-6; không cần mật khẩu, chỉ một dòng cookie với tên tài khoản in sẵn trên trang đăng nhập, vào được mọi trang bên trong của mọi tài khoản, người dùng không có cách tự bảo vệ. **P1** (đề xuất): lỗi bảo mật, ai biết tên user là vào được mọi trang kể cả thanh toán, nên sửa trước release |
 | **Môi trường** | https://www.saucedemo.com · Chromium (Playwright 1.65.1, Desktop Chrome) · 2026-11-24 |
 | **Tần suất** | 100%: mọi lần chạy (run-20261124-150906, chạy lặp ×2, run-20261124-184137, các lần chụp evidence) và tái hiện bằng tay. Kết quả đã lưu: 2 lần chạy trong `run-results/` |
 | **Liên quan** | AC-6 · TVP-020 · TC-033 · Q12 · O-21 · tag `@security` |
@@ -103,3 +103,6 @@ Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]`. C
 
 ## Lịch sử thay đổi
 - 2026-12-03: chấm lại priority theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) (review QC lead, quyết định B1 của chủ dự án): BUG-01 giữ **P3** (giao diện), BUG-02 giữ **P1** (vượt đăng nhập); severity không đổi.
+- 2026-12-04: QA quyết theo uỷ quyền của chủ dự án ([backlog](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 11): BUG-02 severity High → **Critical**, priority giữ **P1**.
+  - Lý do: cùng tiêu chí với BUG-14 / BUG-29 (chấm như hệ thống thật): lỗi bảo mật cho vào chức năng cần bảo vệ mà không cần mật khẩu, công sức gần như bằng 0, áp dụng cho mọi tài khoản, không có cách khác.
+  - Áp dụng cho cả 3 report của BUG-02 (SD-101 và 2 biến thể ở SD-102, SD-103).

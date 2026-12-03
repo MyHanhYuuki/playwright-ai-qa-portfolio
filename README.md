@@ -8,7 +8,7 @@ Web and API test automation (**Playwright + TypeScript**) built with **Claude Co
 The work follows a standard QA process: requirement review → test design → scripting → execution and triage → bug reports →
 traceability. A human approves every gate (HITL) and a separate **qa-reviewer** agent audits every step.
 
-**5 features · 231 test cases · 57 distinct bugs found (2 Critical, 17 High) · 34/34 acceptance criteria traced to tests.**
+**5 features · 231 test cases · 57 distinct bugs found (3 Critical, 16 High) · 34/34 acceptance criteria traced to tests.**
 
 📄 **[Test summary report](docs/test-summary-report.md)** (one page) · 📋 [Project overview (Vietnamese)](docs/tong-quan-du-an.md) · [Test plan & kickoff (Vietnamese)](docs/ke-hoach-kiem-thu.md) · 🧠 [AI usage log](docs/ai-log.md)
 
@@ -19,6 +19,7 @@ traceability. A human approves every gate (HITL) and a separate **qa-reviewer** 
   - Q&A: **61 of 64** answered questions took the agent's proposal ("theo đề xuất", as proposed; an answer settled by a reviewer correction counts as a proposal); the other 3 (checkout Q10, Q11, Q13) were settled differently, e.g. Q13: the Overview must keep the cart order, where the agent had proposed no order rule ([checkout Q&A](qa-runs/saucedemo-checkout-screen/q-and-a.md)).
   - Against a reviewer proposal: double-click on Continue / Finish logged as [BUG-36](qa-runs/saucedemo-checkout-screen/known-issues.md) (Low, P3) where the qa-reviewer had proposed "not a bug".
   - After a QC-lead review (2026-12-03): [BUG-29](qa-runs/saucedemo-checkout-screen/defects.md#bug-29) raised to Critical (same level as BUG-14, wrong price), and priority re-rated against written [P1 / P2 / P3 criteria](docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority), separate from severity: 10 of 64 reports changed ([AI log #24](docs/ai-log.md)).
+  - Severity "on a real system" (2026-12-04, QA decision delegated by me): [BUG-02](qa-runs/saucedemo-login-screen/defects.md#bug-02-login-tự-tạo-cookie-là-vào-được-trang-bên-trong-không-cần-đăng-nhập) (cookie login bypass) raised to Critical in all 3 reports; [BUG-40](qa-runs/restful-booker-auth-api/defects.md#bug-40) (plain HTTP, no HSTS) kept at Medium, since HTTPS works and abuse needs a network attacker plus a client using `http://`.
   - Choices between options: CI time option B (keep 1 worker, raise the job timeout to 30 min), branch protection on `main`.
 - **Review**: I reviewed AI output and pushed back. The agents drafted analysis, test cases, code and reports; their mistakes, caught by the qa-reviewer agent or by me, are logged in the [AI log](docs/ai-log.md) (24 entries).
 
@@ -48,7 +49,7 @@ in-scope one has a test case. Unexpected failures: **0** in the latest official 
 | [Booking API](qa-runs/restful-booker-booking-api/rtm.md) | Restful Booker | 69 | 34 | 35 | [20](qa-runs/restful-booker-booking-api/defects.md) (6 / 7 / 7) | 8/8 | 1/8 | 56 |
 | **Total** | | **231** | **142** | **89** | **64** (23 / 21 / 20) | **34/34** | **7/34** | **190** |
 
-- High+ = High plus 2 Critical (BUG-14, BUG-29). 64 reports = 57 distinct bugs + 7 variants of earlier bugs re-reported in a later feature
+- High+ = High plus 5 Critical reports (BUG-14, BUG-29, and BUG-02 in login, products + cart, checkout). 64 reports = 57 distinct bugs + 7 variants of earlier bugs re-reported in a later feature
   (3 more observations, BUG-03, BUG-04, BUG-17, stay in `known-issues.md` only).
 - Stability: SauceDemo suites re-run twice (66/66, 92/92, 106/106), no flaky test ([overview §12](docs/tong-quan-du-an.md)).
   API suites run with `retries: 0` on purpose, so a flaky result would show as a failure (none in the official runs).
@@ -56,7 +57,7 @@ in-scope one has a test case. Unexpected failures: **0** in the latest official 
 
 **Notable bugs found**
 - [BUG-29](qa-runs/saucedemo-checkout-screen/defects.md#bug-29) (Critical): `problem_user` checkout doubles the item total; tax and total follow the wrong amount.
-- [BUG-02](qa-runs/saucedemo-checkout-screen/defects.md#bug-02) (High, security): a hand-made session cookie skips login and can place an order.
+- [BUG-02](qa-runs/saucedemo-checkout-screen/defects.md#bug-02) (Critical, security): a hand-made session cookie skips login and can place an order.
 - [BUG-51](qa-runs/restful-booker-booking-api/defects.md#bug-51) (High): `bookingid` in a `PUT` / `PATCH` body moves the booking; the original is lost.
 
 ## Tools & tech

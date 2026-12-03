@@ -3,7 +3,7 @@
 Bug report các defect SD-103 đã duyệt ở HITL #3: bước tái hiện bằng tay, mong đợi / thực tế, bằng chứng.
 
 - **Bug**: 21 Open: 15 mới (BUG-22 → BUG-36) + 6 biến thể
-- **Severity**: 1 Critical · 7 High · 7 Medium · 6 Low (Priority đề xuất: 10 P1 · 6 P2 · 5 P3)
+- **Severity**: 2 Critical · 6 High · 7 Medium · 6 Low (Priority đề xuất: 10 P1 · 6 P2 · 5 P3)
 - **Người báo**: MyHanhYuuki (QC) · 2026-11-26
 - **Bằng chứng**: [`run-20261126-143604`](run-results/run-20261126-143604.json) · tái hiện độc lập 2/2 lần
 - **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
@@ -12,7 +12,7 @@ Bug report các defect SD-103 đã duyệt ở HITL #3: bước tái hiện bằ
 | Bug | Màn hình | Ticket | Test case | Tiêu đề | Severity | Priority (đề xuất) | Trạng thái |
 |---|---|---|---|---|---|---|---|
 | [BUG-07](#bug-07) | Cả 3 | `[id_bug_7]` | TC-043 | (biến thể) Người đăng nhập sau đặt hàng bằng giỏ của người trước, làm trống giỏ đó | High | P1 | Open (gộp ticket BUG-07) |
-| [BUG-02](#bug-02) | Cả 3 | `[id_bug_2]` | TC-038 | (biến thể) Cookie tự tạo vào được cả 3 trang thanh toán và đặt được hàng | High | P1 | Open (gộp ticket BUG-02) |
+| [BUG-02](#bug-02) | Cả 3 | `[id_bug_2]` | TC-038 | (biến thể) Cookie tự tạo vào được cả 3 trang thanh toán và đặt được hàng | Critical | P1 | Open (gộp ticket BUG-02) |
 | [BUG-26](#bug-26) | Thông tin → Tổng quan | `[id_bug_26]` | TC-040 | Mở thẳng Tổng quan bỏ qua bước nhập thông tin, đặt hàng không có tên, zip | Medium | P2 | Open |
 | [BUG-35](#bug-35) | Tổng quan → Hoàn tất | `[id_bug_35]` | TC-051 | Finish tạo đơn theo Tổng quan đã cũ, không theo giỏ / phiên hiện tại | Medium | P1 | Open |
 | [BUG-05](#bug-05) | Thông tin + Tổng quan | `[id_bug_5]` | TC-027 | (biến thể) Reset App State ở Tổng quan xóa giỏ nhưng trang vẫn liệt kê sản phẩm, số tiền | Medium | P2 | Open (gộp ticket BUG-05) |
@@ -33,7 +33,7 @@ Bug report các defect SD-103 đã duyệt ở HITL #3: bước tái hiện bằ
 | [BUG-30](#bug-30) | Hoàn tất | `[id_bug_30]` | TC-032 | `problem_user`: Finish báo thành công nhưng giỏ không được làm trống | High | P1 | Open |
 | [BUG-27](#bug-27) | Hoàn tất | `[id_bug_27]` | TC-041 | Mở thẳng trang Hoàn tất khi chưa đặt hàng vẫn báo thành công | Low | P3 | Open |
 
-> **Severity** (mức nghiêm trọng): QC đánh giá theo ảnh hưởng, người duyệt chốt ở HITL #3 (BUG-29 chốt lại **Critical** ngày 2026-12-03). **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện. Mỗi bug ghi lý do cho cả hai.
+> **Severity** (mức nghiêm trọng): QC đánh giá theo ảnh hưởng, người duyệt chốt ở HITL #3 (BUG-29 chốt lại **Critical** ngày 2026-12-03, biến thể BUG-02 ngày 2026-12-04). **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện. Mỗi bug ghi lý do cho cả hai.
 > **Cách chọn priority**: theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) chung của dự án (chấm lại 2026-12-03, xem "Lịch sử thay đổi"). Priority không suy từ severity.
 > Biến thể bug cũ giữ priority của ticket gốc (SD-101, SD-102), trừ khi ghi rõ khác.
 
@@ -108,7 +108,7 @@ Bug report các defect SD-103 đã duyệt ở HITL #3: bước tái hiện bằ
 | | |
 |---|---|
 | **Ticket** | `[id_bug_2]` (**gộp vào ticket BUG-02** của SD-101, không tạo ticket mới) |
-| **Severity** | **High** như BUG-02 (với hệ thống thật là Critical: đặt hàng không cần đăng nhập) |
+| **Severity** | **Critical** như BUG-02 (2026-12-04, HITL #3 duyệt High): đặt được hàng dưới tên mọi tài khoản mà không cần mật khẩu |
 | **Priority** | **P1**: lỗ hổng bảo mật, vượt qua đăng nhập, nay **tạo được đơn** |
 | **Liên quan** | AC-7 · TVP-036 · TC-038 · O-23, O-43 · MSG-04 · SD-101 [`defects.md`](../saucedemo-login-screen/defects.md) BUG-02 · SD-102 TC-045 · tag `@security` |
 | **Tài khoản / dữ liệu** | Chưa đăng nhập; TD-22 cookie `session-username=<tên>` (5 tên), `cart-contents` = `[4]`; TD-23 3 đường dẫn |
@@ -901,6 +901,7 @@ Quét 120 giỏ (TD-16): **26 giỏ** sai định dạng, tức **20/63 tổ h�
 ## Ghi chú
 - **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-26 · **Trạng thái duyệt**: HITL #3 (2026-11-26) duyệt **21 bug** theo mức đề xuất trong [`triage.md`](triage.md): 15 bug mới (BUG-22 → BUG-36) + 6 biến thể bug cũ (BUG-02, BUG-05, BUG-07, BUG-11, BUG-16, BUG-19); **BUG-29 chốt High**. Q14 là cải tiến IMP-12, không phải bug. Biến thể BUG-03 chỉ ghi nhận (mục "Không đưa vào bug report").
   - 2026-12-03: BUG-29 chốt lại **Critical**, priority chấm lại (mục "Lịch sử thay đổi").
+  - 2026-12-04: biến thể BUG-02 chốt lại **Critical** (mục "Lịch sử thay đổi").
 - Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`). Biến thể của bug cũ **gộp vào ticket gốc** (SD-101, SD-102), không tạo ticket mới (tiền lệ SD-102 BUG-02).
 - **Tài khoản đặc biệt**: trên SauceDemo, `problem_user`, `error_user`, `visual_user` được làm lỗi **cố ý** để luyện test. Theo quy tắc chung (`knowledge-base/q-and-a-archive.md`), mọi tài khoản đăng nhập được phải hoạt động như `standard_user`, nên các lỗi này được báo như bug thật.
 
@@ -911,3 +912,6 @@ Quét 120 giỏ (TD-16): **26 giỏ** sai định dạng, tức **20/63 tổ h�
   - BUG-25 P2 → **P1**: tổng tiền hiển thị sai ở luồng chính của `standard_user`.
   - BUG-24 P3 → **P2**: đơn rỗng là dữ liệu đơn sai, không phải lỗi giao diện.
   - 17 bug report còn lại giữ priority; 3/21 khác cặp mặc định theo severity (BUG-35 và BUG-25 Medium / P1, BUG-24 Low / P2).
+- 2026-12-04: QA quyết theo uỷ quyền của chủ dự án ([backlog](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 11): biến thể BUG-02 severity High → **Critical** theo ticket gốc SD-101, priority giữ **P1**.
+  - Lý do: cùng tiêu chí với BUG-29 (chấm như hệ thống thật): không cần mật khẩu vẫn đặt được hàng dưới tên mọi tài khoản, công sức gần như bằng 0, không có cách khác.
+  - Nay 2 Critical · 6 High · 7 Medium · 6 Low; vẫn 3/21 khác cặp mặc định.

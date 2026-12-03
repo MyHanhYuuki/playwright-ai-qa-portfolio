@@ -3,7 +3,7 @@
 Bug report các defect SD-102 đã duyệt ở HITL #3: bước tái hiện bằng tay, mong đợi / thực tế, bằng chứng.
 
 - **Bug**: 17 Open (BUG-05 → BUG-16, BUG-18 → BUG-21, biến thể BUG-02)
-- **Severity**: 1 Critical · 7 High · 5 Medium · 4 Low (Priority đề xuất: 6 P1 · 5 P2 · 6 P3)
+- **Severity**: 2 Critical · 6 High · 5 Medium · 4 Low (Priority đề xuất: 6 P1 · 5 P2 · 6 P3)
 - **Người báo**: MyHanhYuuki (QC) · 2026-11-25
 - **Bằng chứng**: [`run-20261125-150817`](run-results/run-20261125-150817.json) · tái hiện độc lập 2/2 lần
 - **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
@@ -16,7 +16,7 @@ Bug report các defect SD-102 đã duyệt ở HITL #3: bước tái hiện bằ
 | [BUG-10](#bug-10) | Danh sách + Chi tiết | `[id_bug_10]` | TC-018 | `problem_user`: Add / Remove không có tác dụng với 3 + 3 sản phẩm | High | P1 | Open |
 | [BUG-13](#bug-13) | Danh sách + Chi tiết | `[id_bug_13]` | TC-019 | `error_user`: Add / Remove không có tác dụng, ném lỗi JavaScript | High | P1 | Open |
 | [BUG-11](#bug-11) | Danh sách + Giỏ → Chi tiết | `[id_bug_11]` | TC-024 | `problem_user`: bấm sản phẩm mở trang của sản phẩm id + 1 | High | P1 | Open |
-| [BUG-02](#bug-02) | Chi tiết + Giỏ | `[id_bug_2]` | TC-045 | (biến thể) Cookie tự tạo vào được trang giỏ và trang chi tiết | High | P1 | Open (gộp ticket BUG-02) |
+| [BUG-02](#bug-02) | Chi tiết + Giỏ | `[id_bug_2]` | TC-045 | (biến thể) Cookie tự tạo vào được trang giỏ và trang chi tiết | Critical | P1 | Open (gộp ticket BUG-02) |
 | [BUG-05](#bug-05) | Cả 3 | `[id_bug_5]` | TC-041 | Reset App State xóa giỏ nhưng giao diện không cập nhật | Medium | P2 | Open |
 | [BUG-06](#bug-06) | Chi tiết + Giỏ | `[id_bug_6]` | TC-025 | Giỏ không kiểm tra dữ liệu: thêm được sản phẩm không tồn tại, hiện dữ liệu trùng, số giỏ sai | Medium | P3 | Open |
 | [BUG-16](#bug-16) | Cả 3 | `[id_bug_16]` | TC-035 | `visual_user`: biểu tượng giỏ, menu lệch và bị xoay | Low | P3 | Open |
@@ -29,7 +29,7 @@ Bug report các defect SD-102 đã duyệt ở HITL #3: bước tái hiện bằ
 | [BUG-18](#bug-18) | Giỏ | `[id_bug_18]` | TC-036 | `visual_user`: nút Checkout bị đẩy lên vùng tiêu đề | Medium | P3 | Open |
 | [BUG-19](#bug-19) | Giỏ | `[id_bug_19]` | TC-030 | Giỏ trống vẫn sang được bước thanh toán | Low | P3 | Open |
 
-> **Severity** (mức nghiêm trọng): QC đánh giá theo ảnh hưởng. **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện. Mỗi bug ghi lý do cho cả hai.
+> **Severity** (mức nghiêm trọng): QC đánh giá theo ảnh hưởng (biến thể BUG-02 chốt lại **Critical** ngày 2026-12-04). **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện. Mỗi bug ghi lý do cho cả hai.
 > **Cách chọn priority**: theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) chung của dự án (chấm lại 2026-12-03, xem "Lịch sử thay đổi"). Priority không suy từ severity.
 
 ## Môi trường và chuẩn bị chung
@@ -217,7 +217,7 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 | | |
 |---|---|
 | **Ticket** | `[id_bug_2]` (**gộp vào ticket BUG-02** của SD-101, không tạo ticket mới) |
-| **Severity** | **High** như BUG-02 (với hệ thống thật là Critical) |
+| **Severity** | **Critical** như BUG-02 (2026-12-04, HITL #3 duyệt High): vào được giỏ và chi tiết của mọi tài khoản mà không cần mật khẩu |
 | **Priority** | **P1**: lỗ hổng bảo mật, vượt qua đăng nhập |
 | **Liên quan** | AC-5, AC-6 · TVP-037 · TC-045 · O-30 · SD-101 [`defects.md`](../saucedemo-login-screen/defects.md) BUG-02 · tag `@security` |
 
@@ -553,3 +553,6 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 - 2026-12-03: chấm lại priority theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) (review QC lead, quyết định B1 của chủ dự án). Severity không đổi.
   - BUG-18 P2 → **P3**: lỗi bố cục, nút Checkout vẫn bấm được.
   - 16 bug report còn lại giữ priority; 4/17 khác cặp mặc định theo severity (BUG-06 Medium / P3, BUG-09 và BUG-12 High / P2, BUG-18 Medium / P3).
+- 2026-12-04: QA quyết theo uỷ quyền của chủ dự án ([backlog](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 11): biến thể BUG-02 severity High → **Critical** theo ticket gốc SD-101, priority giữ **P1**.
+  - Lý do: cùng tiêu chí với BUG-14 (chấm như hệ thống thật): vượt đăng nhập không cần mật khẩu, công sức gần như bằng 0, mọi tài khoản, không có cách khác.
+  - Nay 2 Critical · 6 High · 5 Medium · 4 Low; vẫn 4/17 khác cặp mặc định.

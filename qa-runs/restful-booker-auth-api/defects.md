@@ -68,7 +68,7 @@ OK="{\"username\":\"$RB_ADMIN_USERNAME\",\"password\":\"$RB_ADMIN_PASSWORD\"}"  
 | | |
 |---|---|
 | **Ticket** | `[id_bug_40]` |
-| **Severity** | **Medium** (HITL #1; `known-issues.md` ghi High nếu là hệ thống thật): tài khoản quản trị gửi lên và token trả về có thể bị đọc / sửa trên đường truyền khi client lỡ dùng `http://`; không có HSTS nên client không được ép về HTTPS |
+| **Severity** | **Medium** (HITL #1; 2026-12-04 QA xét lại theo hệ thống thật, giữ Medium, không nâng High như `known-issues.md` từng ghi): chỉ khai thác được khi kẻ tấn công nghe lén được đường truyền **và** client lỡ dùng `http://`; client gọi đúng `https://` (base URL của tài liệu) không bị ảnh hưởng. Tài khoản quản trị gửi lên và token trả về có thể bị đọc / sửa trên đường truyền khi client lỡ dùng `http://`; không có HSTS nên client không được ép về HTTPS |
 | **Priority** | **P3** (2026-12-03, trước là P2): HTTPS đã chạy đúng, thiếu chuyển hướng và HSTS là gợi ý HTTP / HTTPS (vệ sinh API); client gọi `https://` không bị ảnh hưởng. Severity Medium giữ nguyên vì rủi ro lộ tài khoản khi client lỡ dùng `http://` |
 | **Liên quan** | AC-1, AC-4 · Q11 · TVP-036 · TC-030 · O-17, O-24 · RB-102 (endpoint `/booking` dùng chung cấu hình máy chủ) |
 | **Dữ liệu** | TD-24 (chỉ tài khoản sai qua HTTP), TD-01 (chỉ qua HTTPS) |
@@ -319,3 +319,6 @@ Không gian định dạng nhỏ (5 định dạng đã biết, L13): lần ch�
 - 2026-12-03: chấm lại priority theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) (review QC lead, quyết định B1 của chủ dự án). Severity không đổi.
   - BUG-40 P2 → **P3**: HTTPS chạy đúng, thiếu chuyển hướng / HSTS là vệ sinh API (tiêu chí P3 "gợi ý HTTP / HTTPS").
   - BUG-37 giữ **P2** (mã trạng thái sai mà client dựa vào), BUG-38 và BUG-39 giữ **P3** (chỉ gặp khi client gửi sai định dạng, không cấp token).
+- 2026-12-04: QA quyết theo uỷ quyền của chủ dự án ([backlog](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 11): BUG-40 **giữ Medium**, priority giữ **P3**; không nâng High.
+  - Lý do: cùng tiêu chí với BUG-02 / BUG-14 / BUG-29, chấm như hệ thống thật. Khai thác cần 2 điều kiện cùng lúc (nghe lén được mạng + client lỡ dùng `http://`), HTTPS chạy đúng và là cách khác sẵn có, nên không phải "vào được không cần mật khẩu, công sức gần như bằng 0".
+  - Thiếu chuyển hướng / HSTS thường được chấm thấp hơn lỗi vượt đăng nhập; Medium vẫn phản ánh rủi ro lộ tài khoản quản trị khi client cấu hình sai.

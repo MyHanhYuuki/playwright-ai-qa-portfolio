@@ -104,7 +104,10 @@ Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_fe
 ### 5.1 Quản lý bug: severity và priority
 Severity và priority chấm riêng, trả lời 2 câu hỏi khác nhau (áp dụng từ 2026-12-03 sau review QC lead, chủ dự án duyệt quyết định B1).
 
-- **Severity** (mức nghiêm trọng, QA chốt ở HITL #3): bug ảnh hưởng nặng tới đâu. Severity đã duyệt ở HITL #3 giữ nguyên; chỉ BUG-29 (sai tổng tiền) được nâng lên **Critical** để cùng mức với BUG-14 (sai giá). Các report có ghi "với hệ thống thật là Critical / High" (BUG-02, BUG-40) chưa đổi, chờ chủ dự án quyết ([backlog](audit-test-fail-l18.md#backlog-sau-đồ-án)).
+- **Severity** (mức nghiêm trọng, QA chốt ở HITL #3): bug ảnh hưởng nặng tới đâu. Severity đã duyệt ở HITL #3 giữ nguyên; chỉ chấm lại "như hệ thống thật" khi chủ dự án quyết (hoặc uỷ quyền cho QA quyết).
+  - **Critical**: sai tiền với mọi người dùng ở luồng chính, hoặc lỗi bảo mật cho vào chức năng / dữ liệu cần bảo vệ mà không cần mật khẩu, công sức gần như bằng 0, không có cách khác.
+  - 2026-12-03: BUG-29 (sai tổng tiền) nâng lên **Critical** để cùng mức với BUG-14 (sai giá).
+  - 2026-12-04 (QA quyết theo uỷ quyền của chủ dự án, [backlog](audit-test-fail-l18.md#backlog-sau-đồ-án) mục 11): BUG-02 (cookie tự tạo vượt đăng nhập, đặt được hàng) nâng lên **Critical** ở cả 3 report; BUG-40 (HTTP thường, không HSTS) **giữ Medium** vì HTTPS chạy đúng, khai thác cần nghe lén mạng và client lỡ dùng `http://`.
 - **Priority** (mức ưu tiên sửa, QA đề xuất, PO chốt): cần sửa gấp tới đâu. Chọn theo bảng dưới, không suy từ severity.
 
 | Priority | Khi nào | Ví dụ |
@@ -161,7 +164,7 @@ Cách dùng:
 - Mọi bug P1 đã biết có test bắt được (`test.fail()` + tag `@BUG-xx`), kể cả các biến thể đã tái hiện.
 - Báo cáo tổng kết ghi rõ khuyến nghị phát hành (phát hành / không phát hành, điều kiện kèm theo).
 - Trạng thái nhóm 2: **không đạt**, khuyến nghị **chưa sẵn sàng phát hành**.
-  - Còn 2 Critical + 17 High (bug riêng; 23 bug report Critical / High) đang Open, chưa có quyết định chấp nhận rủi ro.
+  - Còn 3 Critical + 16 High (bug riêng; 23 bug report Critical / High) đang Open, chưa có quyết định chấp nhận rủi ro.
   - Biến thể `PUT` / `PATCH` của 8 bug RB-102 đã tái hiện nhưng chưa có TC ([backlog](audit-test-fail-l18.md#backlog-sau-đồ-án)).
 
 **Tiêu chí tạm dừng (suspension)**
