@@ -25,14 +25,14 @@ Bảng tra nhanh các thuật ngữ dùng trong dự án, sắp xếp theo nhóm
 | **Smoke test** | Bộ test nhỏ kiểm tra hệ thống "còn sống", chạy trước tiên | `npm run test:smoke`; CI của PR chỉ chạy 16 test web `@smoke` (Bài 11) |
 | **Shift-left** | Đưa việc kiểm tra về **sớm** hơn trong quy trình (lúc phân tích, lúc viết code), vì lỗi tìm càng sớm càng rẻ | Spec review trước khi viết test; lint ngay khi viết code test |
 | **Regression test** | Chạy lại test cũ để chắc thay đổi mới không làm hỏng cái cũ | Toàn bộ suite chạy trên CI |
-| **Test Plan** | Kế hoạch kiểm thử: mục tiêu, phạm vi, cách làm, tiêu chí xong, rủi ro | `docs/tong-quan-du-an.md` |
-| **Exit criteria** | Tiêu chí hoàn thành: khi nào coi là test xong | Mục 10 trong tổng quan dự án |
+| **Test Plan** | Kế hoạch kiểm thử: mục tiêu, phạm vi, cách làm, tiêu chí xong, rủi ro | [`ke-hoach-kiem-thu.md`](ke-hoach-kiem-thu.md) |
+| **Exit criteria** | Tiêu chí kết thúc: khi nào coi là test xong (quy trình) và sản phẩm đủ điều kiện phát hành (chất lượng) | [Kế hoạch kiểm thử §7](ke-hoach-kiem-thu.md#7-tiêu-chí-bắt-đầu-kết-thúc-tạm-dừng): 2 nhóm, báo riêng trạng thái từng nhóm |
 | **RTM** (Requirement Traceability Matrix) | Ma trận truy vết: requirement → AC → TC → kết quả → bug | `rtm-report.html` |
 | **Q&A sheet** | Phiếu hỏi đáp: câu hỏi và câu trả lời nằm chung một file, có trạng thái Open/Answered | `qa-runs/saucedemo-login-screen/q-and-a.md` |
 | **Known issue (BUG-xx)** | Bug đã biết, thấy từ lúc phân tích (trước khi chạy test). Đánh số `BUG-01`, `BUG-02`… Test phải bắt được | `known-issues.md` |
 | **Peer review** (review chéo) | Người khác (hoặc agent khác) soát lại kết quả trước khi đi tiếp | Agent `qa-reviewer` |
 | **Scope in / out** | Trong / ngoài phạm vi test. Ghi cả mục ngoài phạm vi để biết là đã cân nhắc | Cột `scope` trong `viewpoint.csv` |
-| **Coverage** | Độ phủ: bao nhiêu % yêu cầu đã được test | % AC có ≥1 TC pass |
+| **Coverage** | Độ phủ: bao nhiêu % yêu cầu đã có test case. Khác với tỉ lệ đạt: độ phủ không cần TC pass | Dự án dùng 2 chỉ số: **AC covered** = AC có ≥ 1 TC (34/34); **AC met** = mọi TC của AC đều đạt (7/34) |
 
 ## Kỹ thuật thiết kế test case
 | Thuật ngữ | Nghĩa | Ví dụ |
@@ -75,7 +75,7 @@ Bảng tra nhanh các thuật ngữ dùng trong dự án, sắp xếp theo nhóm
 | **`test.fail()`** | Đánh dấu test của **bug đã biết**: test fail thì CI vẫn xanh, bug được sửa thì test báo để bỏ đánh dấu. Cẩn thận: mọi lỗi (kể cả lỗi code test) đều bị coi là "fail như dự kiến" | 17 test bug của SD-102 |
 | **`pageerror`** | Lỗi JavaScript **không được bắt** trên trang. Playwright nghe bằng `page.on('pageerror')`, khác với thông báo console (`page.on('console')`). DevTools hiện cả hai ở tab Console | BUG-13: `Failed to add item to the cart.` |
 | **`timezoneId`** (múi giờ giả lập) | Cho trình duyệt của test chạy ở một múi giờ chọn trước, bất kể máy đang ở đâu. Cần khi test ngày giờ: CI chạy UTC nên giờ địa phương và UTC trùng nhau, không phân biệt được | `test.use({ timezoneId: 'Asia/Ho_Chi_Minh' })` (SD-103 TC-034) |
-| **CPU throttling** (giả lập máy chậm) | Làm trình duyệt chạy chậm đi n lần để tái hiện lỗi chỉ lộ trên máy CI yếu (chờ thiếu, đọc trang cũ) | `npm run test:stability -- <feature> 10 --cpu 4` |
+| **CPU throttling** (giả lập máy chậm) | Làm trình duyệt chạy chậm đi n lần để tái hiện lỗi chỉ lộ trên máy CI yếu (chờ thiếu, đọc trang cũ) | `npm run test:stability -- <feature> --official 10 --cpu 4` |
 | **Static analysis** (kiểm tra tĩnh) | Kiểm code bằng cách **đọc**, không chạy. Nhanh (vài giây) nhưng chỉ thấy được mẫu code, không thấy hành vi | `npm run typecheck`, `npm run lint` |
 | **Lint / ESLint** | Lint: kiểm tra tĩnh theo một bộ **luật**, mỗi luật mô tả một mẫu code nguy hiểm. ESLint là công cụ lint thông dụng cho JavaScript / TypeScript | `eslint.config.mjs`: 13 luật, vd thiếu `await`, `waitForTimeout`, `test.only` ([Bài 11](learning/11-eslint-ci-va-hoan-thien.md)) |
 | **Typecheck** (kiểm kiểu) | Kiểm tra tĩnh về **kiểu dữ liệu**: biến có tồn tại, hàm gọi đúng tham số. Playwright chạy TypeScript mà không kiểm kiểu | `npm run typecheck` (= `tsc --noEmit`) |

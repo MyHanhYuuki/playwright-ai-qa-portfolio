@@ -1,5 +1,5 @@
 // Run the tests of ONE feature and save a summary for triage + RTM.
-// Usage: npm run test:run -- <feature> [-g "TC-001|TC-004"] [--triggered-by healer-round-1] [other playwright args]
+// Usage: npm run test:run -- <feature> --official [-g "TC-001|TC-004"] [--triggered-by healer-round-1] [other playwright args]
 // Project: a feature named *-api runs in the `api` project (no browser, + api-teardown sweep), others in `chromium`.
 // API features: test:run is THE run that includes the @bad-login group (once per session, RB-101 TD-27).
 //   The @full group (e.g. RB-102 TC-013, TC-067) is excluded unless --include-full is given or -g picks TCs (HITL #2 item 11).
@@ -12,7 +12,15 @@ import { createRequire } from 'node:module';
 const [feature, ...rest] = process.argv.slice(2);
 const spec = `tests/specs/${feature}.spec.ts`;
 if (!feature || !fs.existsSync(spec)) {
-  console.error(`Usage: npm run test:run -- <feature> [-g "TC-001|TC-004"]\nKhông thấy ${spec}`);
+  console.error(`Usage: npm run test:run -- <feature> --official [-g "TC-001|TC-004"]\nKhông thấy ${spec}`);
+  process.exit(2);
+}
+// L19 / review A2: only an official run (executor) may write into qa-runs/. A trial run once overwrote real,
+// uncommitted evidence. Official = --official flag or QA_OFFICIAL_RUN=1. Trial runs: npx playwright test <spec> -g …
+const officialAt = rest.indexOf('--official');
+if (officialAt >= 0) rest.splice(officialAt, 1);
+if (officialAt < 0 && process.env.QA_OFFICIAL_RUN !== '1') {
+  console.error(`⛔ test:run ghi vào qa-runs/${feature}/: chỉ dùng cho lần chạy CHÍNH THỨC, thêm --official.\n   Chạy thử: npx playwright test ${spec} -g "TC-xxx" --reporter=json > <thư mục nháp>/kq.json (không ghi qa-runs/).`);
   process.exit(2);
 }
 let triggeredBy = 'orchestrator';
@@ -30,11 +38,14 @@ if (!rest.some((a) => a === '--project' || a.startsWith('--project='))) rest.uns
 const fullAt = rest.indexOf('--include-full');
 const includeFull = fullAt >= 0;
 if (includeFull) rest.splice(fullAt, 1);
-const explicitGrep = rest.some((a) => a === '-g' || a === '--grep');
+// -g X, --grep X and --grep=X all pick TCs explicitly (review C4: --grep= was missed, so @full TCs were dropped)
+const isGrep = (a) => a === '-g' || a === '--grep' || a.startsWith('--grep=');
+const explicitGrep = rest.some(isGrep);
 if (isApi && !includeFull && !explicitGrep) rest.push('--grep-invert', '@full');
-const gIndex = rest.findIndex((a) => a === '-g' || a === '--grep');
+const gIndex = rest.findIndex(isGrep);
+const grepValue = gIndex < 0 ? '' : rest[gIndex].startsWith('--grep=') ? rest[gIndex].slice('--grep='.length) : rest[gIndex + 1];
 // 'full' only when nothing is filtered out; the default API run drops @full (RTM then warns: those TCs show "Not run", review N1)
-const scope = gIndex >= 0 ? `subset:${rest[gIndex + 1]}` : isApi && !includeFull ? 'default:không @full' : 'full';
+const scope = gIndex >= 0 ? `subset:${grepValue}` : isApi && !includeFull ? 'default:không @full' : 'full';
 
 const now = new Date();
 const p2 = (n) => String(n).padStart(2, '0');

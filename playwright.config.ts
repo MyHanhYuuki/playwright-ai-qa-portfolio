@@ -7,13 +7,16 @@ import { defineConfig, devices } from '@playwright/test';
 process.env.RB_RUN_AT ??= new Date().toISOString();
 process.env.RB_RUN_NONCE ??= Math.random().toString(36).slice(2, 6).padEnd(4, '0');
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
+/*
+ * Local .env (README: passwords go in .env or GitHub Secrets). Node's built-in loader, no dotenv dependency.
+ * No .env file → nothing to load (defaults in tests/data apply). Variables already set in the shell win.
  */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+try {
+  process.loadEnvFile();
+} catch (e) {
+  // only "no .env file" is expected; a malformed .env must fail loudly, not be ignored
+  if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+}
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -29,7 +32,8 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  // CI: failures listed in the job log and annotated on the PR (github), HTML kept as an artifact.
+  reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */

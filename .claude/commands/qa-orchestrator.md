@@ -128,8 +128,8 @@ Gọi `qa-reviewer` (script-gen).
 **Đổi quy ước giữa chừng** (vd thêm cột `screen`): liệt kê các file đã tạo bị ảnh hưởng, cập nhật chúng trước HITL tiếp theo.
 
 ## Bước 4: executor
-Gọi agent `executor` (phạm vi: cả feature, `npm run test:run -- <feature>`; feature `-api` thêm `--include-full` để gồm cả tag `@full`, review N1 RB-102). Đọc `triage.md` (mục mới nhất), lưu `last_run_id`.
-Không còn script-issue thì executor chụp evidence: `npm run test:evidence -- <feature>`.
+Gọi agent `executor` (phạm vi: cả feature, `npm run test:run -- <feature> --official`; feature `-api` thêm `--include-full` để gồm cả tag `@full`, review N1 RB-102). Đọc `triage.md` (mục mới nhất), lưu `last_run_id`.
+Không còn script-issue thì executor chụp evidence: `npm run test:evidence -- <feature> --official`.
 Gọi `qa-reviewer` (executor) để soát phân loại, nhất là đối chiếu với `known-issues.md`.
 - Có `script-issue` → **Vòng lặp healer**
 - Có `real-bug` → **HITL #3**
@@ -139,7 +139,7 @@ Gọi `qa-reviewer` (executor) để soát phân loại, nhất là đối chi�
 1. Với mỗi TC script-issue: nếu `heal_counters[tc] >= 2` thì đánh dấu `needs-manual-fix` và bỏ qua.
 2. Gọi agent `healer` với danh sách TC và số vòng. Tăng `heal_counters[tc]`.
 3. TC healer báo `reclassify: real-bug` → chuyển sang danh sách real-bug.
-4. Gọi `executor` chạy lại subset các TC đã sửa (`npm run test:run -- <feature> -g "TC-001|TC-004" --triggered-by healer-round-N`) → đọc lại `triage.md` → lặp lại.
+4. Gọi `executor` chạy lại subset các TC đã sửa (`npm run test:run -- <feature> --official -g "TC-001|TC-004" --triggered-by healer-round-N`) → đọc lại `triage.md` → lặp lại.
 
 ## ⏸ HITL #3: duyệt bug
 **Dừng pipeline**, đặt `hitl_pending = "HITL #3"`:
@@ -164,7 +164,7 @@ Gọi agent **`bug-reporter`** (`.claude/agents/bug-reporter.md`, chuẩn ISTQB 
 Đầu file có bảng tổng hợp: `| Bug | Ticket | TC | Tiêu đề | Severity | Priority | Trạng thái |`. Cuối file ghi các BUG-xx trong `known-issues.md` **không** đưa vào report, kèm lý do.
 Tự làm lại các bước tái hiện trên trình duyệt sạch trước khi ghi. Thử cả **biến thể** (chiều ngược lại, dữ liệu khác, trang khác). Tái hiện độc lập bằng script riêng `tests/repro/<feature>.repro.ts` (dùng `tests/repro/repro-kit.ts`, chạy `npm run repro -- <feature>`): ảnh + README (thao tác, kết quả, số lần lặp) vào `evidence/bugs/<ticket>_BUG-xx/manual/`. Tái hiện bằng tay thật thì ghi rõ "bằng tay".
 Có biến thể thì **mở rộng TC đang bắt bug** để kiểm tra mọi biến thể (`expect.soft`), không tạo TC mới, và chụp lại evidence cho mọi biến thể.
-Test của bug đã duyệt giữ nguyên trạng thái **fail**: `test.fail(true, 'BUG-xx: …')` + tag `@BUG-xx` để CI xanh nhưng vẫn theo dõi bug (test báo khi bug được sửa). Thêm `'BUG-xx': '[id_bug_n]'` vào `tests/data/bugs.ts`, ghi `BUG-xx` vào cột `notes` của TC (RTM đọc cột này), rồi chụp lại evidence: `npm run test:evidence -- <feature> -g "TC-xxx"`.
+Test của bug đã duyệt giữ nguyên trạng thái **fail**: `test.fail(true, 'BUG-xx: …')` + tag `@BUG-xx` để CI xanh nhưng vẫn theo dõi bug (test báo khi bug được sửa). Test có phần đang đúng: cổng L18 trước khi khai báo bug (web: `gateThenFail()` + nhãn `CORRECT` trong `tests/utils/known-bug.ts`; API: mẫu 5 bước có `GATE`), không gọi `test.fail()` ở dòng đầu. Thêm `'BUG-xx': '[id_bug_n]'` vào `tests/data/bugs.ts`, ghi `BUG-xx` vào cột `notes` của TC (RTM đọc cột này), rồi chụp lại evidence: `npm run test:evidence -- <feature> --official -g "TC-xxx"`.
 
 ## Bước 7: RTM → `npm run rtm` → `rtm.md` + `rtm-report.html`
 Ma trận: **AC → viewpoint → TC → kết quả lần chạy cuối → bug**.

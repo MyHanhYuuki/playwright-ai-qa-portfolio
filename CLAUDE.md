@@ -16,12 +16,12 @@ npm run test:smoke     # chỉ test @smoke của web
 npm run test:api       # chạy test API (project api, máy chủ công khai: chỉ chạy khi cần, kèm nhóm @bad-login, BỎ nhóm @full)
 npm run test:api:smoke # chỉ test @smoke của API
 npm run test:ui        # UI mode, chỉ project chromium (web). Lệnh trần `npx playwright test` chạy CẢ 2 project (chromium + api), tức gửi cả nhóm @bad-login lên máy chủ công khai: luôn thêm `--project=`
-npm run test:run -- <feature>       # chạy test 1 feature, lưu kết quả vào qa-runs/<feature>/run-results/ (tên file theo giờ UTC, cùng đồng hồ với tên lần chạy QA-RBxxx-… trong dữ liệu).
+npm run test:run -- <feature> --official  # lần chạy CHÍNH THỨC 1 feature (thiếu --official thì script từ chối; chạy thử: npx playwright test <spec> -g …), lưu kết quả vào qa-runs/<feature>/run-results/ (tên file theo giờ UTC, cùng đồng hồ với tên lần chạy QA-RBxxx-… trong dữ liệu).
                                     # Feature -api: tự ghi luôn evidence API (EVIDENCE=1) và dựng lại mục lục evidence
-npm run test:evidence -- <feature>  # chạy kèm evidence: ảnh khoanh đỏ + ghi chú + video → qa-runs/<feature>/evidence/
+npm run test:evidence -- <feature> --official  # chạy kèm evidence: ảnh khoanh đỏ + ghi chú + video → qa-runs/<feature>/evidence/
                                     # EVIDENCE_KEEP_VIDEOS=1: chỉ làm mới ảnh + README, giữ video cũ (tránh thêm video trùng vào git).
                                     # CHỈ dùng khi code của test không đổi; test đã sửa thì quay lại video của test đó
-npm run test:stability -- <feature> [N] [--cpu 4]  # chạy lặp N lần; --cpu 4: giả lập máy chậm 4 lần để tìm lỗi chờ thiếu
+npm run test:stability -- <feature> --official [N] [--cpu 4]  # chạy lặp N lần; --cpu 4: giả lập máy chậm 4 lần để tìm lỗi chờ thiếu
 npm run rtm -- <feature>            # tạo RTM (rtm.md + rtm-report.html) của feature
 npm run report         # mở báo cáo HTML
 npm run typecheck      # kiểm tra kiểu TypeScript (Playwright không tự kiểm)
@@ -100,7 +100,7 @@ Phần nào không có nội dung thì bỏ hẳn, không ghi "không có" (gi�
 ## Quy ước tài liệu
 - Tài liệu tiếng Việt. README và `docs/test-summary-report.md` tiếng Anh.
 - Mở đầu mọi file Markdown theo [`docs/chuan-mo-dau-tai-lieu.md`](docs/chuan-mo-dau-tai-lieu.md): sau `# Tiêu đề` là 1 câu mô tả + 3–6 dòng `- **Nhãn**: giá trị` (≤ ~80 từ), không `>`, không emoji; chi tiết đặt ở mục `##` riêng. Không viết câu về đối tượng đọc ("cho ai xem").
-- Thân bài theo [mục 7](docs/chuan-mo-dau-tai-lieu.md#7-trình-bày-thân-bài) của chuẩn đó (`npm run check:docs` kiểm tra 11 cảnh báo khi sai):
+- Thân bài theo [mục 7](docs/chuan-mo-dau-tai-lieu.md#7-trình-bày-thân-bài) của chuẩn đó (`npm run check:docs` có 11 kiểm tra; kiểm tra số 11 cảnh báo khi sai trình bày):
   - Mỗi ý một dòng (≤ ~300 ký tự). Từ 3 ý cùng loại thì dùng danh sách: `1.` cho bước, `-` cho ý ngang hàng; không viết `1. … · 2. …` hay `Bước 3: … Bước 4: …` liền một dòng.
   - Các khối `**Nhãn**:` cách nhau 1 dòng trống; ý con lùi lề; tô đậm chỉ số liệu / kết luận chính.
 - Đổi `.claude/commands/qa-orchestrator.md` hoặc `.claude/agents/*.md` thì cập nhật `docs/ai-agent-workflow.md` + `.html` **trong cùng commit** (md là nguồn chuẩn).

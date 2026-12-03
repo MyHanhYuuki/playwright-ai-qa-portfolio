@@ -1,5 +1,5 @@
 // Stability check of ONE feature: run its tests N times (no retries) and save a small summary.
-// Usage: npm run test:stability -- <feature> [N=2] [--cpu 4] [-g "TC-022|TC-043"]
+// Usage: npm run test:stability -- <feature> --official [N=2] [--cpu 4] [-g "TC-022|TC-043"]
 //   --cpu 4: slow the test page's CPU down 4x (Chromium) to reproduce races of a slow CI machine (fixture `page`, CPU_THROTTLE).
 // Output: qa-runs/<feature>/run-results/stability-YYYYMMDD-HHMM.json (only counts per TC: no machine paths).
 // API features (*-api): `api` project; the @bad-login group is EXCLUDED (--grep-invert @bad-login, RB-101 TD-27 /
@@ -15,7 +15,14 @@ import { createRequire } from 'node:module';
 const [feature, ...rest] = process.argv.slice(2);
 const spec = `tests/specs/${feature}.spec.ts`;
 if (!feature || !fs.existsSync(spec)) {
-  console.error(`Usage: npm run test:stability -- <feature> [N=2] [-g "TC-001|TC-004"]\nKhông thấy ${spec}`);
+  console.error(`Usage: npm run test:stability -- <feature> --official [N=2] [-g "TC-001|TC-004"]\nKhông thấy ${spec}`);
+  process.exit(2);
+}
+// L19 / review A2: writes qa-runs/<feature>/run-results/ → official runs only (--official or QA_OFFICIAL_RUN=1)
+const officialAt = rest.indexOf('--official');
+if (officialAt >= 0) rest.splice(officialAt, 1);
+if (officialAt < 0 && process.env.QA_OFFICIAL_RUN !== '1') {
+  console.error(`⛔ test:stability ghi vào qa-runs/${feature}/run-results/: chỉ dùng cho lần chạy CHÍNH THỨC, thêm --official.\n   Chạy thử: npx playwright test ${spec} --repeat-each=2 (không ghi qa-runs/).`);
   process.exit(2);
 }
 const n = /^\d+$/.test(rest[0] ?? '') ? Number(rest.shift()) : 2;
@@ -24,7 +31,7 @@ const includeBadLogin = rest.includes('--include-bad-login');
 if (includeBadLogin) rest.splice(rest.indexOf('--include-bad-login'), 1);
 const includeFull = rest.includes('--include-full');
 if (includeFull) rest.splice(rest.indexOf('--include-full'), 1);
-const explicitGrep = rest.some((a) => a === '-g' || a === '--grep');
+const explicitGrep = rest.some((a) => a === '-g' || a === '--grep' || a.startsWith('--grep=')); // --grep=X counts too (review C4)
 if (!rest.some((a) => a === '--project' || a.startsWith('--project='))) rest.unshift(`--project=${isApi ? 'api' : 'chromium'}`);
 if (isApi) {
   const skip = [!includeBadLogin && '@bad-login', !includeFull && !explicitGrep && '@full'].filter(Boolean);
@@ -65,7 +72,7 @@ const p2 = (x) => String(x).padStart(2, '0');
 const id = `stability-${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}`;
 const out = {
   id,
-  command: `npm run test:stability -- ${feature} ${n}${cpu ? ` --cpu ${cpu}` : ''}${rest.length ? ' ' + rest.join(' ') : ''}`,
+  command: `npm run test:stability -- ${feature} --official ${n}${cpu ? ` --cpu ${cpu}` : ''}${rest.length ? ' ' + rest.join(' ') : ''}`,
   cpu_throttle: cpu || 1,
   stats: { expected: j.stats.expected, unexpected: j.stats.unexpected, flaky: j.stats.flaky, skipped: j.stats.skipped, duration_ms: Math.round(j.stats.duration) },
   not_expected: Object.entries(perTest).filter(([, v]) => v.some((x) => x !== 'expected')).map(([tc_id, outcomes]) => ({ tc_id, outcomes })),

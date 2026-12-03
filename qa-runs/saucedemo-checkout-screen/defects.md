@@ -3,7 +3,7 @@
 Bug report các defect SD-103 đã duyệt ở HITL #3: bước tái hiện bằng tay, mong đợi / thực tế, bằng chứng.
 
 - **Bug**: 21 Open: 15 mới (BUG-22 → BUG-36) + 6 biến thể
-- **Severity**: 8 High · 7 Medium · 6 Low (Priority đề xuất: 8 P1 · 7 P2 · 6 P3)
+- **Severity**: 1 Critical · 7 High · 7 Medium · 6 Low (Priority đề xuất: 10 P1 · 6 P2 · 5 P3)
 - **Người báo**: MyHanhYuuki (QC) · 2026-11-26
 - **Bằng chứng**: [`run-20261126-143604`](run-results/run-20261126-143604.json) · tái hiện độc lập 2/2 lần
 - **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
@@ -14,9 +14,9 @@ Bug report các defect SD-103 đã duyệt ở HITL #3: bước tái hiện bằ
 | [BUG-07](#bug-07) | Cả 3 | `[id_bug_7]` | TC-043 | (biến thể) Người đăng nhập sau đặt hàng bằng giỏ của người trước, làm trống giỏ đó | High | P1 | Open (gộp ticket BUG-07) |
 | [BUG-02](#bug-02) | Cả 3 | `[id_bug_2]` | TC-038 | (biến thể) Cookie tự tạo vào được cả 3 trang thanh toán và đặt được hàng | High | P1 | Open (gộp ticket BUG-02) |
 | [BUG-26](#bug-26) | Thông tin → Tổng quan | `[id_bug_26]` | TC-040 | Mở thẳng Tổng quan bỏ qua bước nhập thông tin, đặt hàng không có tên, zip | Medium | P2 | Open |
-| [BUG-35](#bug-35) | Tổng quan → Hoàn tất | `[id_bug_35]` | TC-051 | Finish tạo đơn theo Tổng quan đã cũ, không theo giỏ / phiên hiện tại | Medium | P2 | Open |
+| [BUG-35](#bug-35) | Tổng quan → Hoàn tất | `[id_bug_35]` | TC-051 | Finish tạo đơn theo Tổng quan đã cũ, không theo giỏ / phiên hiện tại | Medium | P1 | Open |
 | [BUG-05](#bug-05) | Thông tin + Tổng quan | `[id_bug_5]` | TC-027 | (biến thể) Reset App State ở Tổng quan xóa giỏ nhưng trang vẫn liệt kê sản phẩm, số tiền | Medium | P2 | Open (gộp ticket BUG-05) |
-| [BUG-24](#bug-24) | Tổng quan → Hoàn tất | `[id_bug_24]` | TC-028, TC-029 | Đặt được đơn không có sản phẩm | Low | P3 | Open |
+| [BUG-24](#bug-24) | Tổng quan → Hoàn tất | `[id_bug_24]` | TC-028, TC-029 | Đặt được đơn không có sản phẩm | Low | P2 | Open |
 | [BUG-36](#bug-36) | Thông tin → Tổng quan; Tổng quan → Hoàn tất | `[id_bug_36]` | TC-052 | Bấm đúp Continue / Finish: phải bấm Back 2 lần mới về trang trước | Low | P3 | Open |
 | [BUG-16](#bug-16) | Cả 3 | `[id_bug_16]` | TC-044 | (biến thể) `visual_user`: biểu tượng giỏ lệch và xoay, menu xoay ở 3 trang thanh toán | Low | P3 | Open (gộp ticket BUG-16) |
 | [BUG-28](#bug-28) | Thông tin | `[id_bug_28]` | TC-013 | `problem_user`: gõ Last Name thì ký tự vào First Name, không đặt được hàng | High | P1 | Open |
@@ -26,15 +26,15 @@ Bug report các defect SD-103 đã duyệt ở HITL #3: bước tái hiện bằ
 | [BUG-32](#bug-32) | Thông tin | `[id_bug_32]` | TC-015 | `error_user`: bỏ qua kiểm tra Last Name | Medium | P2 | Open |
 | [BUG-22](#bug-22) | Thông tin | `[id_bug_22]` | TC-003 | Thiếu một ô thì cả 3 ô bị tô đỏ, kể cả ô đã nhập đúng | Low | P3 | Open |
 | [BUG-19](#bug-19) | Thông tin | `[id_bug_19]` | TC-042 | (biến thể) Giỏ trống mở thẳng URL vẫn vào trang Thông tin | Low | P3 | Open (gộp ticket BUG-19) |
-| [BUG-29](#bug-29) | Tổng quan | `[id_bug_29]` | TC-026 | `problem_user`: Item total gấp đôi, Tax và Total sai | High | P1 | Open |
+| [BUG-29](#bug-29) | Tổng quan | `[id_bug_29]` | TC-026 | `problem_user`: Item total gấp đôi, Tax và Total sai | Critical | P1 | Open |
 | [BUG-33](#bug-33) | Tổng quan | `[id_bug_33]` | TC-033 | `error_user`: bấm Finish không có tác dụng, lỗi JavaScript | High | P1 | Open |
 | [BUG-11](#bug-11) | Tổng quan | `[id_bug_11]` | TC-025 | (biến thể) `problem_user` bấm tên sản phẩm ở Tổng quan mở trang của sản phẩm id + 1 | High | P1 | Open (gộp ticket BUG-11) |
-| [BUG-25](#bug-25) | Tổng quan | `[id_bug_25]` | TC-020 | Item total không làm tròn, không định dạng 2 chữ số lẻ | Medium | P2 | Open |
+| [BUG-25](#bug-25) | Tổng quan | `[id_bug_25]` | TC-020 | Item total không làm tròn, không định dạng 2 chữ số lẻ | Medium | P1 | Open |
 | [BUG-30](#bug-30) | Hoàn tất | `[id_bug_30]` | TC-032 | `problem_user`: Finish báo thành công nhưng giỏ không được làm trống | High | P1 | Open |
 | [BUG-27](#bug-27) | Hoàn tất | `[id_bug_27]` | TC-041 | Mở thẳng trang Hoàn tất khi chưa đặt hàng vẫn báo thành công | Low | P3 | Open |
 
-> **Severity** (mức nghiêm trọng): QC đánh giá theo ảnh hưởng, người duyệt chốt ở HITL #3. **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện. Mỗi bug ghi lý do cho cả hai.
-> **Cách chọn priority** ở đây (như SD-102): P1 = chặn mua hàng, sai tiền, hoặc lỗ hổng bảo mật / dữ liệu; P2 = chức năng sai nhưng vẫn mua được (có cách khác), hoặc đơn thiếu / sai dữ liệu khi thao tác không thường gặp; P3 = giao diện, hoặc phải thao tác bất thường (sửa URL, Back, bấm đúp) mới gặp và không mất tiền.
+> **Severity** (mức nghiêm trọng): QC đánh giá theo ảnh hưởng, người duyệt chốt ở HITL #3 (BUG-29 chốt lại **Critical** ngày 2026-12-03). **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện. Mỗi bug ghi lý do cho cả hai.
+> **Cách chọn priority**: theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) chung của dự án (chấm lại 2026-12-03, xem "Lịch sử thay đổi"). Priority không suy từ severity.
 > Biến thể bug cũ giữ priority của ticket gốc (SD-101, SD-102), trừ khi ghi rõ khác.
 
 ## Môi trường và chuẩn bị chung
@@ -191,7 +191,7 @@ Bug report các defect SD-103 đã duyệt ở HITL #3: bước tái hiện bằ
 |---|---|
 | **Ticket** | `[id_bug_35]` |
 | **Severity** | **Medium**: đơn trùng có tiền, đơn sai sản phẩm, giỏ bị xóa mà không có đơn (khác BUG-24 là đơn rỗng) |
-| **Priority** | **P2**: đơn sai tiền nhưng chỉ gặp khi dùng 2 tab, Reset hoặc Back, không ở luồng chính. Với hệ thống thanh toán thật đề nghị PO cân nhắc P1 (khách bị thu tiền đơn thứ 2 / sản phẩm đã bỏ) |
+| **Priority** | **P1** (2026-12-03, chủ dự án chốt, trước là P2): sai tiền / sai đơn, khách bị thu tiền đơn thứ 2 hoặc sản phẩm đã bỏ; gặp khi dùng 2 tab, Reset hoặc Back |
 | **Liên quan** | AC-5 · Q12 (+ bổ sung HITL #2) · TVP-055 · TC-051 · O-40, O-25, O-43, O-44, O-46 · MSG-04, MSG-07, MSG-08 |
 | **Tài khoản / dữ liệu** | TD-01 `standard_user`; TD-07 giỏ `[4]`, TD-08 giỏ `[4,2]`; TD-17 bộ A. "Tab 2" = mở tab mới **cùng cửa sổ** (Ctrl+T, cùng phiên) |
 
@@ -265,7 +265,7 @@ Lần chạy chính thức (TC-027, 1 lỗi): `Tổng quan (BUG-05): không còn
 |---|---|
 | **Ticket** | `[id_bug_24]` |
 | **Severity** | **Low**: đơn rỗng không có tiền; thông báo thành công sai (quy tắc "danh sách rỗng vẫn bấm được bước tiếp") |
-| **Priority** | **P3**: không mất tiền; đường 1, 2 cần giỏ trống + BUG-19 hoặc sửa URL. Đường 3 (Back sau khi đặt) là thao tác thường gặp hơn, nên sửa cùng BUG-35 (cùng điểm kiểm "Finish theo giỏ hiện tại") |
+| **Priority** | **P2** (2026-12-03, trước là P3): đơn rỗng là dữ liệu đơn sai không liên quan tiền, không phải lỗi giao diện; đường 3 (Back sau khi đặt) là thao tác thường gặp. Nên sửa cùng BUG-35 (cùng điểm kiểm "Finish theo giỏ hiện tại") |
 | **Liên quan** | AC-5 · TVP-027, TVP-030 · TC-028, TC-029 · O-18, O-19, O-43 · MSG-07 · BUG-19 (điểm bắt đầu đường 1), BUG-35, BUG-30 · IMP-09 |
 | **Tài khoản / dữ liệu** | TD-01 `standard_user`; TD-14 giỏ rỗng; TD-08 giỏ `[4,2]` (đường 3); TD-17 bộ A |
 
@@ -634,7 +634,7 @@ Phần đúng (không phải bug): không có đơn thứ 2 quan sát được, 
 | | |
 |---|---|
 | **Ticket** | `[id_bug_29]` |
-| **Severity** | **High** (HITL #3 chốt cho web demo). Với hệ thống thật là **Critical** vì thu sai tiền (tiền lệ SD-102 BUG-14) |
+| **Severity** | **Critical** (2026-12-03, chủ dự án chốt, trước là High ở HITL #3): thu sai tiền, cùng mức với SD-102 BUG-14 (sai giá); bối cảnh web demo không hạ severity |
 | **Priority** | **P1**: sai tiền, mọi giỏ (63/63 tổ hợp, O-30), cả biên nhận |
 | **Liên quan** | AC-4 · Q2 · TVP-025 · TC-026 · O-30 · MSG-08 · BUG-25 (định dạng, cùng màn hình), BUG-28 |
 | **Tài khoản / dữ liệu** | TD-02 `problem_user`; TD-07 `[4]`, TD-11 `[2]`, TD-15 `[0]`, TD-08 `[4,2]`, TD-09 `[4,0,2]`, TD-10 `[4,0,1,5,2,3]` |
@@ -763,7 +763,7 @@ Phần đúng (không phải bug): không có đơn thứ 2 quan sát được, 
 |---|---|
 | **Ticket** | `[id_bug_25]` |
 | **Severity** | **Medium** (Q7): tài khoản chuẩn, giỏ thông thường, trường số tiền AC-4 liệt kê; Tổng quan và biên nhận lệch nhau |
-| **Priority** | **P2**: số tiền thực thu (Tax, Total) vẫn đúng, chỉ cách hiển thị Item total sai; nhưng người dùng nào cũng có thể gặp (20/63 tổ hợp), sửa rẻ (định dạng `$x.xx`) |
+| **Priority** | **P1** (2026-12-03, trước là P2): tổng tiền (Item total) hiển thị sai ngay ở luồng chính của `standard_user` (20/63 tổ hợp); Tax, Total thực thu vẫn đúng. Sửa rẻ (định dạng `$x.xx`) |
 | **Liên quan** | AC-4 · Q7 · TVP-021 · TC-020 · O-41, O-19, O-30, O-43 · MSG-06, MSG-08 · bài học L12 · BUG-29 (giá trị gấp đôi của `problem_user`) |
 | **Tài khoản / dữ liệu** | TD-01 `standard_user` (+ TD-02 → TD-05 ở test tự động); TD-13 giỏ gây lỗi số thực, TD-14 giỏ rỗng, TD-16 quét 120 giỏ; TD-17 bộ A |
 
@@ -900,5 +900,14 @@ Quét 120 giỏ (TD-16): **26 giỏ** sai định dạng, tức **20/63 tổ h�
 
 ## Ghi chú
 - **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-26 · **Trạng thái duyệt**: HITL #3 (2026-11-26) duyệt **21 bug** theo mức đề xuất trong [`triage.md`](triage.md): 15 bug mới (BUG-22 → BUG-36) + 6 biến thể bug cũ (BUG-02, BUG-05, BUG-07, BUG-11, BUG-16, BUG-19); **BUG-29 chốt High**. Q14 là cải tiến IMP-12, không phải bug. Biến thể BUG-03 chỉ ghi nhận (mục "Không đưa vào bug report").
+  - 2026-12-03: BUG-29 chốt lại **Critical**, priority chấm lại (mục "Lịch sử thay đổi").
 - Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`). Biến thể của bug cũ **gộp vào ticket gốc** (SD-101, SD-102), không tạo ticket mới (tiền lệ SD-102 BUG-02).
 - **Tài khoản đặc biệt**: trên SauceDemo, `problem_user`, `error_user`, `visual_user` được làm lỗi **cố ý** để luyện test. Theo quy tắc chung (`knowledge-base/q-and-a-archive.md`), mọi tài khoản đăng nhập được phải hoạt động như `standard_user`, nên các lỗi này được báo như bug thật.
+
+## Lịch sử thay đổi
+- 2026-12-03: chấm lại priority theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) (review QC lead, quyết định B1 của chủ dự án); BUG-29 High → **Critical**.
+  - BUG-29 severity High → **Critical**: thu sai tiền, cùng mức với BUG-14 sai giá (priority giữ P1).
+  - BUG-35 P2 → **P1** (chủ dự án chốt): đơn trùng có tiền, đơn có sản phẩm đã bỏ là sai tiền.
+  - BUG-25 P2 → **P1**: tổng tiền hiển thị sai ở luồng chính của `standard_user`.
+  - BUG-24 P3 → **P2**: đơn rỗng là dữ liệu đơn sai, không phải lỗi giao diện.
+  - 17 bug report còn lại giữ priority; 3/21 khác cặp mặc định theo severity (BUG-35 và BUG-25 Medium / P1, BUG-24 Low / P2).

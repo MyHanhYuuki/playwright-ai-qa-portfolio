@@ -3,7 +3,7 @@
 Bug report các defect RB-101 đã duyệt ở HITL #3: bước tái hiện bằng `curl`, mong đợi / thực tế, bằng chứng.
 
 - **Bug**: 4 Open (BUG-37 → BUG-40) · không có bug mới
-- **Severity**: 2 Medium · 2 Low (Priority đề xuất: 2 P2 · 2 P3)
+- **Severity**: 2 Medium · 2 Low (Priority đề xuất: 1 P2 · 3 P3)
 - **Người báo**: MyHanhYuuki (QC) · 2026-11-29
 - **Bằng chứng**: [`run-20261128-051405`](run-results/run-20261128-051405.json) · tái hiện độc lập 4/4 bug (request đăng nhập sai 1/1, request khác 2/2)
 - **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
@@ -14,10 +14,10 @@ Bug report các defect RB-101 đã duyệt ở HITL #3: bước tái hiện bằ
 | [BUG-37](#bug-37) | `POST /auth` | `[id_bug_37]` | TC-004 → TC-011, TC-016 | Đăng nhập thất bại trả `200 OK` thay vì `401` / `400` | Medium | P2 | Open |
 | [BUG-38](#bug-38) | `POST /auth` | `[id_bug_38]` | TC-012, TC-013 | Phản hồi lỗi `400` / `413` là `text/plain`, không phải JSON | Low | P3 | Open |
 | [BUG-39](#bug-39) | `POST /auth` | `[id_bug_39]` | TC-014 | Tài khoản đúng gửi định dạng body không hỗ trợ bị báo `200 Bad credentials` thay vì `415` | Low | P3 | Open |
-| [BUG-40](#bug-40) | `GET /ping` + `POST /auth` (+ `GET /booking` 🆕) | `[id_bug_40]` | TC-030 | API phục vụ trên HTTP thường: không chuyển hướng sang HTTPS, không HSTS | Medium | P2 | Open |
+| [BUG-40](#bug-40) | `GET /ping` + `POST /auth` (+ `GET /booking` 🆕) | `[id_bug_40]` | TC-030 | API phục vụ trên HTTP thường: không chuyển hướng sang HTTPS, không HSTS | Medium | P3 | Open |
 
 > **Severity** (mức nghiêm trọng): theo `known-issues.md`, người duyệt chốt ở HITL #1 và giữ nguyên ở HITL #3. **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện.
-> **Cách chọn priority** ở đây: P2 = client / công cụ giám sát hiểu **sai kết quả đăng nhập**, hoặc tài khoản / token có thể đi dạng rõ; P3 = mã đúng hoặc không cấp token, chỉ sai định dạng / thông báo, chỉ gặp khi client gửi sai định dạng.
+> **Cách chọn priority**: theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) chung của dự án (chấm lại 2026-12-03, xem "Lịch sử thay đổi"). Priority không suy từ severity.
 
 ## Môi trường và chuẩn bị chung
 **Môi trường chung**:
@@ -69,7 +69,7 @@ OK="{\"username\":\"$RB_ADMIN_USERNAME\",\"password\":\"$RB_ADMIN_PASSWORD\"}"  
 |---|---|
 | **Ticket** | `[id_bug_40]` |
 | **Severity** | **Medium** (HITL #1; `known-issues.md` ghi High nếu là hệ thống thật): tài khoản quản trị gửi lên và token trả về có thể bị đọc / sửa trên đường truyền khi client lỡ dùng `http://`; không có HSTS nên client không được ép về HTTPS |
-| **Priority** | **P2**: không chặn chức năng, nhưng là rủi ro lộ thông tin đăng nhập trên mọi endpoint; nên sửa trong đợt này (P1 nếu đưa lên môi trường thật) |
+| **Priority** | **P3** (2026-12-03, trước là P2): HTTPS đã chạy đúng, thiếu chuyển hướng và HSTS là gợi ý HTTP / HTTPS (vệ sinh API); client gọi `https://` không bị ảnh hưởng. Severity Medium giữ nguyên vì rủi ro lộ tài khoản khi client lỡ dùng `http://` |
 | **Liên quan** | AC-1, AC-4 · Q11 · TVP-036 · TC-030 · O-17, O-24 · RB-102 (endpoint `/booking` dùng chung cấu hình máy chủ) |
 | **Dữ liệu** | TD-24 (chỉ tài khoản sai qua HTTP), TD-01 (chỉ qua HTTPS) |
 
@@ -103,7 +103,7 @@ OK="{\"username\":\"$RB_ADMIN_USERNAME\",\"password\":\"$RB_ADMIN_PASSWORD\"}"  
 
 **Test tự động**:
 - TC-030, `test.fail()`, tag `@BUG-40`.
-- Biến thể `GET /booking` 🆕 chưa có TC (đề xuất ghi vào `known-issues.md`, TC ở Bài 11).
+- Biến thể `GET /booking` 🆕 chưa có TC (đề xuất ghi vào `known-issues.md`, TC ở Bài 11; chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7).
 - Khi sửa: chạy lại TC-030 + TC-001, TC-025 (đăng nhập đúng, `GET /ping` qua HTTPS: hồi quy).
 
 ---
@@ -278,7 +278,7 @@ Không gian định dạng nhỏ (5 định dạng đã biết, L13): lần ch�
 |---|---|---|
 | 1 | Tần suất tái hiện độc lập của request đăng nhập sai chỉ **1/1** (ngân sách TD-27) | Chấp nhận: 2 lần chạy tự động có `error_details` + phân tích 2/2 đủ chứng minh "luôn xảy ra"; không gửi thêm đăng nhập sai |
 
-Đã quyết (orchestrator, 2026-11-29): (1) biến thể 🆕 `GET http://…/booking` của BUG-40 đã ghi vào `known-issues.md` RB-101 (dòng BUG-40) và RB-102 (mục "Quy tắc biến thể và cấp số"), severity Medium không đổi, TC ở Bài 11; (2) `triage.md` mục "Kết quả HITL #3" đã sửa tên script thành `tests/repro/restful-booker-auth-api.repro.ts`.
+Đã quyết (orchestrator, 2026-11-29): (1) biến thể 🆕 `GET http://…/booking` của BUG-40 đã ghi vào `known-issues.md` RB-101 (dòng BUG-40) và RB-102 (mục "Quy tắc biến thể và cấp số"), severity Medium không đổi, TC ở Bài 11 (chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7); (2) `triage.md` mục "Kết quả HITL #3" đã sửa tên script thành `tests/repro/restful-booker-auth-api.repro.ts`.
 
 ## Không đưa vào bug report
 | Mã / điểm | Lý do |
@@ -314,3 +314,8 @@ Không gian định dạng nhỏ (5 định dạng đã biết, L13): lần ch�
 ## Ghi chú
 - **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-29 · **Trạng thái duyệt**: HITL #3 (2026-11-28, [`triage.md`](triage.md) mục "Kết quả HITL #3") chuyển **4 bug BUG-37 → BUG-40** sang bước bug report với mức đã chốt ở HITL #1 trong [`known-issues.md`](known-issues.md) (không có bug mới).
 - Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`). Không bug nào là biến thể của bug feature khác (BUG-01 → BUG-36 là web SauceDemo; BUG-41 → BUG-60 là endpoint `/booking`, chỗ sửa khác), xem `known-issues.md` mục "Quy tắc biến thể và cấp số".
+
+## Lịch sử thay đổi
+- 2026-12-03: chấm lại priority theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) (review QC lead, quyết định B1 của chủ dự án). Severity không đổi.
+  - BUG-40 P2 → **P3**: HTTPS chạy đúng, thiếu chuyển hướng / HSTS là vệ sinh API (tiêu chí P3 "gợi ý HTTP / HTTPS").
+  - BUG-37 giữ **P2** (mã trạng thái sai mà client dựa vào), BUG-38 và BUG-39 giữ **P3** (chỉ gặp khi client gửi sai định dạng, không cấp token).

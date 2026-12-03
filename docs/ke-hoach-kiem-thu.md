@@ -43,18 +43,41 @@ Kế hoạch kiểm thử: test cái gì, bằng cách nào, tiêu chí bắt đ
 
 ## 3. Phân tích rủi ro và chiến lược theo tính năng
 
-- Rủi ro = khả năng xảy ra × mức ảnh hưởng.
-- Với SauceDemo và Restful Booker, mức rủi ro dưới đây được **đánh giá lại khi viết tài liệu này** (Bài 11), căn cứ là tỉ lệ test case `priority = high` trong `test-cases.csv` của từng feature và các bug đã gặp.
-- Quy tắc: **Cao** nếu ≥ 40 % TC là high, **hoặc** tính năng chạm tới bảo mật / tiền (xác thực, kiểm soát truy cập, số tiền); còn lại **Trung bình**.
-- Lúc test, dự án chưa ghi mức rủi ro riêng cho từng tính năng; đây là thiếu sót của quy trình, The Internet sẽ ghi mức rủi ro trước khi thiết kế test (phụ lục).
+- Rủi ro = **khả năng xảy ra (K, 1 – 3) × mức ảnh hưởng (A, 1 – 3)**, chấm riêng cho từng tính năng, có ghi lý do (bảng "Chấm rủi ro" dưới đây).
+- Với SauceDemo và Restful Booker, mức rủi ro được **đánh giá hồi cứu khi viết tài liệu này** (Bài 11). Lúc test, dự án chưa ghi mức rủi ro riêng cho từng tính năng; đây là thiếu sót của quy trình, The Internet sẽ chấm rủi ro trước khi thiết kế test (phụ lục).
+- Mức rủi ro **không** suy từ tỉ lệ TC `priority = high` hay từ số bug đã tìm được: cả hai là kết quả của việc test, dùng để suy ra rủi ro là suy ngược. Cột "TC high / tổng" chỉ để tham khảo.
 
-| Tính năng | Rủi ro chính | Mức (TC high / tổng) | Loại test | Kỹ thuật thiết kế | Dữ liệu | Môi trường | Tự động / tay |
+**Thang chấm**
+- **Khả năng (K)**: độ phức tạp của luồng và số trạng thái; số biến thể dữ liệu / tài khoản / định dạng; điểm yếu đã biết của loại hệ thống (phiên lưu phía trình duyệt, máy chủ dùng chung).
+- **Ảnh hưởng (A)**: 3 = tiền, xác thực / kiểm soát truy cập, ghi sai hoặc mất dữ liệu; 2 = hiển thị sai làm người dùng quyết định sai, còn cách tránh; 1 = giao diện, câu chữ.
+- **Mức**: K × A = 1 – 2 **Thấp**, 3 – 4 **Trung bình**, 6 – 9 **Cao**.
+
+**Chấm rủi ro**
+
+| Tính năng | K | A | Mức | Lý do |
+|---|---|---|---|---|
+| Đăng nhập (SD-101) | 2 | 3 | 6 Cao | K: 1 form 2 ô, ít trạng thái, nhưng 6 tài khoản hành xử khác nhau và phiên là cookie `session-username` đặt phía trình duyệt. A: cửa vào mọi chức năng; vượt đăng nhập là lỗi bảo mật |
+| Sản phẩm, chi tiết, giỏ (SD-102) | 3 | 3 | 9 Cao | K: 6 tài khoản × 3 trang, giỏ lưu ở `localStorage` qua tải lại / đổi trang / đổi tài khoản, sắp xếp, bố cục. A: kiểm soát truy cập và dữ liệu (cookie tự tạo vào được trang trong, giỏ của người đăng nhập trước lọt sang người sau); sai giá / sai sản phẩm làm người mua chọn sai |
+| Thanh toán (SD-103) | 3 | 3 | 9 Cao | K: luồng 3 bước với nhiều trạng thái (2 tab, Back, bấm 2 lần, mở thẳng URL), tính tiền trên 63 tổ hợp giỏ, PDF theo múi giờ. A: tiền và đơn hàng |
+| Xác thực API (RB-101) | 2 | 3 | 6 Cao | K: 2 endpoint, ít trạng thái, nhiều định dạng body / header. A: token cấp ra mở quyền mọi thao tác ghi của RB-102 |
+| Đặt phòng API (RB-102) | 3 | 3 | 9 Cao | K: 5 method, nhiều kiểu dữ liệu và định dạng (JSON, XML, urlencoded), máy chủ dùng chung bị đặt lại. A: ghi sai / mất dữ liệu mà vẫn trả 200; sửa / xóa khi không có quyền |
+
+**Mức rủi ro quyết định gì**
+- **Độ sâu test**:
+  - Mức 9: phủ đủ tổ hợp khi không gian nhỏ, đủ chuyển trạng thái hợp lệ / không hợp lệ, đọc lại dữ liệu sau mọi lần ghi (SD-103 quét 63 tổ hợp giỏ; RB-102 `GET` lại sau mỗi lần ghi, ma trận 24 kiểu xác thực × 3 method).
+  - Mức 6: phủ mọi phân vùng và biên của AC, ma trận tài khoản / định dạng ở phần có A = 3.
+- **Priority của TC suy từ rủi ro**: TC kiểm phần có A = 3 của tính năng mức Cao là `high`; A = 2 là `medium`; còn lại `low`. Áp dụng từ The Internet.
+- Với 5 feature đã test, priority do test-impl đặt cho từng TC và được duyệt ở HITL #2, chưa theo quy tắc viết sẵn; chưa rà lại theo quy tắc trên.
+
+**Chiến lược theo tính năng**
+
+| Tính năng | Rủi ro chính | Mức (TC high / tổng, tham khảo) | Loại test | Kỹ thuật thiết kế | Dữ liệu | Môi trường | Tự động / tay |
 |---|---|---|---|---|---|---|---|
-| Đăng nhập (SD-101) | Vượt đăng nhập (cookie tự tạo); tài khoản bị khóa vẫn vào; thông báo lỗi sai hoặc thiếu; đăng xuất không hết phiên | Cao (14 / 33) | Chức năng, âm tính, kiểm soát truy cập, phiên | Phân vùng tương đương (EP), bảng quyết định, chuyển trạng thái, đoán lỗi | 6 tài khoản; ô trống, khoảng trắng, sai tên / mật khẩu | Chromium, site công khai | Tự động 33 / 33 |
-| Sản phẩm, chi tiết, giỏ (SD-102) | Sai giá, sai sản phẩm ở trang chi tiết; giỏ mất khi tải lại / đổi trang / đổi tài khoản; hành vi khác nhau theo tài khoản; lệch bố cục | Cao (21 / 46) | Chức năng, âm tính, ma trận tài khoản × trang, giao diện (đo bố cục) | EP, chuyển trạng thái, giá trị biên (BVA), bảng quyết định, đoán lỗi | Ma trận 6 tài khoản × 3 trang; giá chuẩn trong [products.ts](../tests/data/products.ts) | Chromium, site công khai | Tự động 46 / 46 |
-| Thanh toán (SD-103) | Sai tiền (Item total, Tax, Total); đặt đơn 2 lần (2 tab, Back, bấm 2 lần); đặt giỏ của người dùng trước; vào thẳng URL bước thanh toán | Cao (24 / 53) | Chức năng, luồng end-to-end, trạng thái, kiểm soát truy cập | Quét đủ 63 tổ hợp giỏ (bài học L13), chuyển trạng thái (2 tab / Back / bấm 2 lần, bài học L14), bảng quyết định, đoán lỗi | 5 tài khoản đăng nhập được; giỏ 1 và nhiều sản phẩm; múi giờ khác UTC cho biên nhận | Chromium, site công khai | Tự động 52, bán tự động 1 (biên nhận PDF: bước đọc bằng mắt làm tay) |
-| Xác thực API (RB-101) | Sai tài khoản vẫn trả 200; token cấp ra không dùng được; định dạng phản hồi sai; truyền qua HTTP thường | Cao (11 / 30 = 37 %, nhưng là xác thực: bảo mật) | Chức năng, âm tính, header, giao thức | EP, BVA, chuyển trạng thái, đoán lỗi | Tài khoản quản trị công khai qua biến môi trường; nhóm `@bad-login` theo ngân sách | Máy chủ công khai (lần chạy chính thức); Docker cục bộ (smoke của PR) | Tự động 30 / 30 |
-| Đặt phòng API (RB-102) | Ghi dữ liệu sai mà vẫn trả 200; sửa / xóa khi không có quyền; mã HTTP sai; dữ liệu dùng chung bị người khác sửa hoặc bị đặt lại | Cao (31 / 69) | Chức năng, dữ liệu, âm tính, kiểm soát truy cập (24 kiểu xác thực × 3 method), header / định dạng | EP, BVA (giá, ngày), bảng quyết định, chuyển trạng thái, đoán lỗi; luôn `GET` lại sau khi ghi; mẫu 5 bước cho bug đã biết (bài học L18) | Booking tự tạo mỗi lần chạy, `firstname` theo lần chạy, dọn dẹp + teardown | Máy chủ công khai; Docker cục bộ | Tự động 69 / 69 (2 TC `@full` tốn nhiều request) |
+| Đăng nhập (SD-101) | Vượt đăng nhập (cookie tự tạo); tài khoản bị khóa vẫn vào; thông báo lỗi sai hoặc thiếu; đăng xuất không hết phiên | Cao, 6 (14 / 33) | Chức năng, âm tính, kiểm soát truy cập, phiên | Phân vùng tương đương (EP), bảng quyết định, chuyển trạng thái, đoán lỗi | 6 tài khoản; ô trống, khoảng trắng, sai tên / mật khẩu | Chromium, site công khai | Tự động 33 / 33 |
+| Sản phẩm, chi tiết, giỏ (SD-102) | Sai giá, sai sản phẩm ở trang chi tiết; giỏ mất khi tải lại / đổi trang / đổi tài khoản; hành vi khác nhau theo tài khoản; lệch bố cục | Cao, 6 (21 / 46) | Chức năng, âm tính, ma trận tài khoản × trang, giao diện (đo bố cục) | EP, chuyển trạng thái, giá trị biên (BVA), bảng quyết định, đoán lỗi | Ma trận 6 tài khoản × 3 trang; giá chuẩn trong [products.ts](../tests/data/products.ts) | Chromium, site công khai | Tự động 46 / 46 |
+| Thanh toán (SD-103) | Sai tiền (Item total, Tax, Total); đặt đơn 2 lần (2 tab, Back, bấm 2 lần); đặt giỏ của người dùng trước; vào thẳng URL bước thanh toán | Cao, 9 (24 / 53) | Chức năng, luồng end-to-end, trạng thái, kiểm soát truy cập | Quét đủ 63 tổ hợp giỏ (bài học L13), chuyển trạng thái (2 tab / Back / bấm 2 lần, bài học L14), bảng quyết định, đoán lỗi | 5 tài khoản đăng nhập được; giỏ 1 và nhiều sản phẩm; múi giờ khác UTC cho biên nhận | Chromium, site công khai | Tự động 52, bán tự động 1 (biên nhận PDF: bước đọc bằng mắt làm tay) |
+| Xác thực API (RB-101) | Sai tài khoản vẫn trả 200; token cấp ra không dùng được; định dạng phản hồi sai; truyền qua HTTP thường | Cao, 6 (11 / 30) | Chức năng, âm tính, header, giao thức | EP, BVA, chuyển trạng thái, đoán lỗi | Tài khoản quản trị công khai qua biến môi trường; nhóm `@bad-login` theo ngân sách | Máy chủ công khai (lần chạy chính thức); Docker cục bộ (smoke của PR) | Tự động 30 / 30 |
+| Đặt phòng API (RB-102) | Ghi dữ liệu sai mà vẫn trả 200; sửa / xóa khi không có quyền; mã HTTP sai; dữ liệu dùng chung bị người khác sửa hoặc bị đặt lại | Cao, 9 (31 / 69) | Chức năng, dữ liệu, âm tính, kiểm soát truy cập (24 kiểu xác thực × 3 method), header / định dạng | EP, BVA (giá, ngày), bảng quyết định, chuyển trạng thái, đoán lỗi; luôn `GET` lại sau khi ghi; mẫu 5 bước cho bug đã biết (bài học L18) | Booking tự tạo mỗi lần chạy, `firstname` theo lần chạy, dọn dẹp + teardown | Máy chủ công khai; Docker cục bộ | Tự động 69 / 69 (2 TC `@full` tốn nhiều request) |
 | The Internet (dự kiến) | Locator không vào được iframe; hộp thoại chặn luồng; file tải lên sai; nội dung động gây test chập chờn | Chưa đánh giá (chốt ở buổi khởi động) | Chức năng, âm tính | EP, đoán lỗi; chạy lặp với CPU giả lập chậm (`--cpu 4`) cho nội dung động | Chưa xác định | Chromium, site công khai | Dự kiến tự động |
 
 Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_feasibility`) và `spec-review.md` mục "Phạm vi test" của từng feature, vd [SD-103](../qa-runs/saucedemo-checkout-screen/spec-review.md), [RB-102](../qa-runs/restful-booker-booking-api/spec-review.md).
@@ -78,6 +101,25 @@ Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_fe
 - **Tự động hóa**: Page Object Model, locator theo vai trò trước, không chờ cứng, mỗi test độc lập; `npm run typecheck` + `npm run lint` trước khi chạy.
 - **Chiến lược hồi quy theo CI**: PR chạy typecheck + ESLint + `@smoke` (web và API cục bộ); push vào `main` chạy đủ bộ web; API đầy đủ chạy hằng tuần trên máy chủ công khai ([workflow](../.github/workflows/playwright.yml)).
 
+### 5.1 Quản lý bug: severity và priority
+Severity và priority chấm riêng, trả lời 2 câu hỏi khác nhau (áp dụng từ 2026-12-03 sau review QC lead, chủ dự án duyệt quyết định B1).
+
+- **Severity** (mức nghiêm trọng, QA chốt ở HITL #3): bug ảnh hưởng nặng tới đâu. Severity đã duyệt ở HITL #3 giữ nguyên; chỉ BUG-29 (sai tổng tiền) được nâng lên **Critical** để cùng mức với BUG-14 (sai giá). Các report có ghi "với hệ thống thật là Critical / High" (BUG-02, BUG-40) chưa đổi, chờ chủ dự án quyết ([backlog](audit-test-fail-l18.md#backlog-sau-đồ-án)).
+- **Priority** (mức ưu tiên sửa, QA đề xuất, PO chốt): cần sửa gấp tới đâu. Chọn theo bảng dưới, không suy từ severity.
+
+| Priority | Khi nào | Ví dụ |
+|---|---|---|
+| **P1**: sửa trước release | Sai tiền / tổng tiền / đơn hàng; lỗi bảo mật hoặc lộ dữ liệu (vượt đăng nhập, thấy dữ liệu người khác, mất dữ liệu); chặn luồng chính (đăng nhập, thêm vào giỏ, thanh toán, tạo / sửa booking) mà không có cách khác | BUG-02, BUG-29, BUG-35, BUG-51, BUG-57 |
+| **P2**: nên sửa trong đợt này | Chức năng sai nhưng có cách khác; mã trạng thái / hợp đồng API sai mà client dựa vào; dữ liệu sai không liên quan tới tiền | BUG-37, BUG-46, BUG-52, BUG-55 |
+| **P3**: sửa khi tiện | Giao diện, câu chữ, bố cục; vệ sinh API nhỏ (header, gợi ý HTTP / HTTPS) ít ảnh hưởng tới người dùng | BUG-01, BUG-18, BUG-40, BUG-50 |
+
+Yếu tố điều chỉnh: bug chỉ xảy ra khi người dùng làm thao tác bất thường (mở thẳng URL, sửa dữ liệu hay đường dẫn bằng tay) được hạ 1 bậc so với bảng, vd BUG-06 (Medium, P3: giỏ chứa id sửa tay), BUG-54 (Low, P3: id sai định dạng). BUG-24, BUG-26 giữ P2 vì kết quả là một đơn hàng sai được ghi nhận (dữ liệu đơn hàng), dù chỉ gặp qua URL.
+
+Cách dùng:
+- Chỉ đổi priority khi bảng trên nói rõ; mỗi lần đổi ghi một lý do ngắn ở bug report và ở mục "Lịch sử thay đổi" của `defects.md`.
+- Biến thể bug cũ giữ priority của ticket gốc, trừ khi ghi rõ khác.
+- Chấm lại 2026-12-03: **10/64** bug report đổi priority; **13/64** có priority khác cặp mặc định theo severity (Critical / High → P1, Medium → P2, Low → P3). Chi tiết: [ai-log #24](ai-log.md).
+
 ## 6. Môi trường và dữ liệu test
 | Môi trường | Địa chỉ / cách chạy | Dùng cho | Lưu ý |
 |---|---|---|---|
@@ -100,7 +142,9 @@ Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_fe
 - Môi trường sống: test seed ([tests/seed.spec.ts](../tests/seed.spec.ts)) pass cho web; `GET /ping` trả mã thành công cho API.
 - Câu hỏi chặn (blocking) đã được trả lời ở HITL #1; test case đã duyệt ở HITL #2 trước khi viết code.
 
-**Tiêu chí kết thúc (exit)**
+**Tiêu chí kết thúc (exit)**: 2 nhóm, báo trạng thái riêng từng nhóm trong [báo cáo tổng kết](test-summary-report.md) (mục 6).
+
+**Nhóm 1: tiêu chí hoàn tất kiểm thử (quy trình)**
 - 100 % AC có ít nhất 1 test case. Mỗi test case truy vết được về AC.
 - Mọi test case `automatable` đã có code, và hoặc **pass**, hoặc **fail kèm bug report đã duyệt**.
 - Không còn test chập chờn chưa rõ nguyên nhân.
@@ -110,6 +154,15 @@ Nguồn: `test-cases.csv` (cột `priority`, `type`, `technique`, `automation_fe
   - Trạng thái: **đạt** ở PR #4 (Bài 11), cả lần chạy 65 giây ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46367364169))
   - Bộ web đầy đủ trên `main` sau PR #7: 133/133 đúng dự kiến trong 15,4 phút ([run](https://github.com/MyHanhYuuki/playwright-ai-qa-portfolio/actions/runs/46436833169)).
 - Phát hiện của qa-reviewer ở review cuối đã xử lý; RTM sinh lại từ kết quả chạy chính thức.
+- Trạng thái nhóm 1: **đạt** (SauceDemo, Restful Booker).
+
+**Nhóm 2: tiêu chí sẵn sàng phát hành (chất lượng sản phẩm)**
+- Không còn bug **Critical / High** đang Open, trừ bug có quyết định chấp nhận rủi ro ghi rõ (ai chốt, ngày, lý do).
+- Mọi bug P1 đã biết có test bắt được (`test.fail()` + tag `@BUG-xx`), kể cả các biến thể đã tái hiện.
+- Báo cáo tổng kết ghi rõ khuyến nghị phát hành (phát hành / không phát hành, điều kiện kèm theo).
+- Trạng thái nhóm 2: **không đạt**, khuyến nghị **chưa sẵn sàng phát hành**.
+  - Còn 2 Critical + 17 High (bug riêng; 23 bug report Critical / High) đang Open, chưa có quyết định chấp nhận rủi ro.
+  - Biến thể `PUT` / `PATCH` của 8 bug RB-102 đã tái hiện nhưng chưa có TC ([backlog](audit-test-fail-l18.md#backlog-sau-đồ-án)).
 
 **Tiêu chí tạm dừng (suspension)**
 - Máy chủ trả 503, đang ngủ hoặc không trả `/ping`: lỗi môi trường, dừng chạy, không tính là bug.
@@ -195,7 +248,7 @@ Quy tắc giao tiếp (chi tiết: [qa-orchestrator.md](../.claude/commands/qa-o
 | Máy chủ API công khai không ổn định (đặt lại dữ liệu, ngủ, 503, người khác sửa dữ liệu) | Dữ liệu riêng mỗi lần chạy, kiểm đặt lại bằng 3 dấu hiệu, `retries: 0`, smoke của PR chạy trên Docker cục bộ |
 | Bản Docker cục bộ khác bản công khai | Chưa đối chiếu; bug tìm trên bản công khai cần xác nhận lại trên bản cục bộ trước khi kết luận; `api-full` hằng tuần vẫn chạy trên bản công khai |
 | Phụ thuộc gói (chuỗi cung ứng phần mềm) | Lockfile + `npm ci`; chọn bản đã phát hành ít nhất 2 tuần, ngoại lệ ghi lý do ([ai-log](ai-log.md) #23); GitHub Actions dùng tag chính, chưa ghim SHA |
-| `test.fail()` che lỗi của chính code test | Typecheck + lint; cảnh báo trong `test:run`; mẫu 5 bước; [rà soát 41 lời gọi](audit-test-fail-l18.md), top 3 đã sửa (2026-11-30, `gateThenFail`), 7 mục còn lại ở backlog |
+| `test.fail()` che lỗi của chính code test | Typecheck + lint; cảnh báo trong `test:run`; mẫu 5 bước; [rà soát 41 lời gọi](audit-test-fail-l18.md): 22 rủi ro cao lúc soát, còn 18 sau khi sửa top 3 (2026-11-30, `gateThenFail`); 7 mục còn lại của top 10 ở [backlog](audit-test-fail-l18.md#backlog-sau-đồ-án) |
 | PR chỉ chạy smoke: lỗi ở test ngoài smoke chỉ lộ sau khi gộp | Lint + typecheck phủ mọi file test trên PR; bộ web đủ chạy trên `main`; có thể chạy tay `workflow_dispatch` trên nhánh trước khi gộp PR lớn |
 
 ## 12. Câu hỏi mở và giả định

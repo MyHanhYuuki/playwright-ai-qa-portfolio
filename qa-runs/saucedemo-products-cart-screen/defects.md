@@ -3,7 +3,7 @@
 Bug report các defect SD-102 đã duyệt ở HITL #3: bước tái hiện bằng tay, mong đợi / thực tế, bằng chứng.
 
 - **Bug**: 17 Open (BUG-05 → BUG-16, BUG-18 → BUG-21, biến thể BUG-02)
-- **Severity**: 1 Critical · 7 High · 5 Medium · 4 Low (Priority đề xuất: 6 P1 · 6 P2 · 5 P3)
+- **Severity**: 1 Critical · 7 High · 5 Medium · 4 Low (Priority đề xuất: 6 P1 · 5 P2 · 6 P3)
 - **Người báo**: MyHanhYuuki (QC) · 2026-11-25
 - **Bằng chứng**: [`run-20261125-150817`](run-results/run-20261125-150817.json) · tái hiện độc lập 2/2 lần
 - **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
@@ -26,11 +26,11 @@ Bug report các defect SD-102 đã duyệt ở HITL #3: bước tái hiện bằ
 | [BUG-15](#bug-15) | Danh sách | `[id_bug_15]` | TC-005 | `visual_user`: ảnh Backpack là ảnh lỗi | Low | P3 | Open |
 | [BUG-20](#bug-20) | Chi tiết | `[id_bug_20]` | TC-026 | id sai định dạng vẫn mở sản phẩm | Low | P3 | Open |
 | [BUG-21](#bug-21) | Chi tiết | `[id_bug_21]` | TC-046 | `error_user`: trang chi tiết mất mô tả sản phẩm, có lỗi render | Medium | P2 | Open |
-| [BUG-18](#bug-18) | Giỏ | `[id_bug_18]` | TC-036 | `visual_user`: nút Checkout bị đẩy lên vùng tiêu đề | Medium | P2 | Open |
+| [BUG-18](#bug-18) | Giỏ | `[id_bug_18]` | TC-036 | `visual_user`: nút Checkout bị đẩy lên vùng tiêu đề | Medium | P3 | Open |
 | [BUG-19](#bug-19) | Giỏ | `[id_bug_19]` | TC-030 | Giỏ trống vẫn sang được bước thanh toán | Low | P3 | Open |
 
 > **Severity** (mức nghiêm trọng): QC đánh giá theo ảnh hưởng. **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện. Mỗi bug ghi lý do cho cả hai.
-> **Cách chọn priority** ở đây: P1 = chặn mua hàng, sai tiền, hoặc lỗ hổng bảo mật; P2 = chức năng sai nhưng vẫn mua được (có cách khác); P3 = giao diện, lỗi ngầm, hoặc phải thao tác bất thường (sửa URL, dữ liệu) mới gặp.
+> **Cách chọn priority**: theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) chung của dự án (chấm lại 2026-12-03, xem "Lịch sử thay đổi"). Priority không suy từ severity.
 
 ## Môi trường và chuẩn bị chung
 **Môi trường chung**: https://www.saucedemo.com · Chromium (Playwright 1.65.1, Desktop Chrome, 1280×720) · Windows 11 · 2026-11-25.
@@ -489,7 +489,7 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 |---|---|
 | **Ticket** | `[id_bug_18]` |
 | **Severity** | **Medium**: nút chính của trang nằm sai chỗ, khó thấy |
-| **Priority** | **P2**: vẫn bấm được nhưng nằm ở nút chính của luồng mua hàng |
+| **Priority** | **P3** (2026-12-03, trước là P2): lỗi bố cục, nút vẫn bấm được, luồng mua hàng không bị chặn |
 | **Liên quan** | AC-6 · Q1, Q11 · TVP-025 · TC-036 · O-29 |
 
 **Các bước**:
@@ -548,3 +548,8 @@ Mỗi biến thể từ một phiên trình duyệt mới.
 - **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-25 · **Trạng thái duyệt**: HITL #3 (2026-11-25) duyệt 16 bug, giữ mức đề xuất, riêng BUG-06 nâng Medium; **BUG-21** phát hiện sau đó (review-defects A3), người duyệt chốt là bug Low, sau review cuối (phần mô tả bị mất) **nâng lên Medium**.
 - Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`).
 - **Tài khoản đặc biệt**: trên SauceDemo, `problem_user`, `error_user`, `visual_user` được làm lỗi **cố ý** để luyện test. Theo Q1, mọi tài khoản đăng nhập được phải hoạt động như `standard_user`, nên các lỗi này được báo như bug thật.
+
+## Lịch sử thay đổi
+- 2026-12-03: chấm lại priority theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) (review QC lead, quyết định B1 của chủ dự án). Severity không đổi.
+  - BUG-18 P2 → **P3**: lỗi bố cục, nút Checkout vẫn bấm được.
+  - 16 bug report còn lại giữ priority; 4/17 khác cặp mặc định theo severity (BUG-06 Medium / P3, BUG-09 và BUG-12 High / P2, BUG-18 Medium / P3).

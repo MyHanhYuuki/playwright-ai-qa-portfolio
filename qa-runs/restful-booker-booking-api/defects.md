@@ -3,7 +3,7 @@
 Bug report các defect RB-102 đã duyệt ở HITL #3: bước tái hiện bằng `curl`, mong đợi / thực tế, bằng chứng.
 
 - **Bug**: 20 Open (BUG-41 → BUG-60)
-- **Severity**: 6 High · 7 Medium · 7 Low (Priority đề xuất: 6 P1 · 7 P2 · 7 P3)
+- **Severity**: 6 High · 7 Medium · 7 Low (Priority đề xuất: 6 P1 · 11 P2 · 3 P3)
 - **Người báo**: MyHanhYuuki (QC) · 2026-11-28 (chạy lại BUG-55, BUG-59: 2026-11-29)
 - **Bằng chứng**: [`run-20261128-052139`](run-results/run-20261128-052139.json) · tái hiện độc lập 2/2 lần, 20/20 bug
 - **Liên quan**: [`known-issues.md`](known-issues.md) · [`triage.md`](triage.md) · [`rtm.md`](rtm.md)
@@ -16,27 +16,24 @@ Bug report các defect RB-102 đã duyệt ở HITL #3: bước tái hiện bằ
 | [BUG-43](#bug-43) | `POST` + `PUT` + `PATCH` | `[id_bug_43]` | TC-008, TC-009, TC-044, TC-050 | `totalprice` bị cắt phần lẻ, giá trị không phải số được nhận và lưu `null` | High | P1 | Open |
 | [BUG-44](#bug-44) | `POST` + `PATCH` (+ `PUT` 🆕) | `[id_bug_44]` | TC-013, TC-014, TC-052 | Ngày không hợp lệ được nhận và lưu sai (`0NaN-aN-aN`, ngày bị cuộn, lệch ngày) | High | P1 | Open |
 | [BUG-45](#bug-45) | `PATCH /booking/:id` | `[id_bug_45]` | TC-048 | Sửa một trường con của `bookingdates` làm trường con còn lại thành `0NaN-aN-aN` | High | P1 | Open |
-| [BUG-46](#bug-46) | `GET /booking` | `[id_bug_46]` | TC-035 | Lọc `checkout` bị đảo chiều (trả `checkout ≤` ngày lọc thay vì `≥`) | High | P1 | Open |
+| [BUG-46](#bug-46) | `GET /booking` | `[id_bug_46]` | TC-035 | Lọc `checkout` bị đảo chiều (trả `checkout ≤` ngày lọc thay vì `≥`) | High | P2 | Open |
 | [BUG-47](#bug-47) | `GET /booking` | `[id_bug_47]` | TC-033 | Lọc `checkin` bỏ sót booking có `checkin` bằng đúng ngày lọc | Medium | P2 | Open |
 | [BUG-48](#bug-48) | `GET /booking` | `[id_bug_48]` | TC-037, TC-038 | Tham số lọc không hợp lệ trả 500 hoặc bị bỏ qua, trả toàn bộ danh sách | Medium | P2 | Open |
 | [BUG-49](#bug-49) | `POST` + `GET /:id` (+ `PUT`, `PATCH` 🆕) | `[id_bug_49]` | TC-062 | `Accept` không hỗ trợ trả 418 / lỗi nội bộ nhưng vẫn tạo (và sửa) booking | Medium | P2 | Open |
 | [BUG-50](#bug-50) | `POST` + `GET /:id` + `PUT` (+ `PATCH` 🆕) | `[id_bug_50]` | TC-061 | Phản hồi XML mang `Content-Type: text/html` | Low | P3 | Open |
 | [BUG-51](#bug-51) | `PUT` + `PATCH /booking/:id` | `[id_bug_51]` | TC-064 | `bookingid` trong body chuyển booking sang id khác: 405, booking gốc mất, id đích có 2 bản ghi | High | P1 | Open |
-| [BUG-52](#bug-52) | `PUT` + `PATCH` + `DELETE /booking/:id` | `[id_bug_52]` | TC-055, TC-065 | Id không tồn tại / đã xóa trả 405 thay vì 404 | Low | P3 | Open |
-| [BUG-53](#bug-53) | `PUT /booking/:id` | `[id_bug_53]` | TC-042 | `PUT` bỏ `additionalneeds` thì giá trị cũ vẫn giữ | Low | P3 | Open |
+| [BUG-52](#bug-52) | `PUT` + `PATCH` + `DELETE /booking/:id` | `[id_bug_52]` | TC-055, TC-065 | Id không tồn tại / đã xóa trả 405 thay vì 404 | Low | P2 | Open |
+| [BUG-53](#bug-53) | `PUT /booking/:id` | `[id_bug_53]` | TC-042 | `PUT` bỏ `additionalneeds` thì giá trị cũ vẫn giữ | Low | P2 | Open |
 | [BUG-54](#bug-54) | `GET` + `PUT` + `PATCH` + `DELETE /booking/:id` | `[id_bug_54]` | TC-063 | Id sai định dạng hiểu theo phần số đầu: đọc, sửa, xóa được booking | Low | P3 | Open |
-| [BUG-55](#bug-55) | `POST` + `PATCH` (+ `PUT` 🆕) | `[id_bug_55]` | TC-003, TC-017, TC-053 | Trường chuỗi nhận rỗng, chỉ khoảng trắng, `null` hoặc sai kiểu | Low | P3 | Open |
+| [BUG-55](#bug-55) | `POST` + `PATCH` (+ `PUT` 🆕) | `[id_bug_55]` | TC-003, TC-017, TC-053 | Trường chuỗi nhận rỗng, chỉ khoảng trắng, `null` hoặc sai kiểu | Low | P2 | Open |
 | [BUG-56](#bug-56) | `POST` + `PUT` (+ `PATCH` 🆕) | `[id_bug_56]` | TC-016, TC-046 | `checkout` trước hoặc bằng `checkin` vẫn được nhận | Medium | P2 | Open |
-| [BUG-57](#bug-57) | `POST` (+ `PUT`, `PATCH` 🆕) | `[id_bug_57]` | TC-011 | Giá âm được nhận và lưu | Low | P3 | Open |
+| [BUG-57](#bug-57) | `POST` (+ `PUT`, `PATCH` 🆕) | `[id_bug_57]` | TC-011 | Giá âm được nhận và lưu | Low | P1 | Open |
 | [BUG-58](#bug-58) | `POST /booking` (+ `PUT`, `PATCH` 🆕) | `[id_bug_58]` | TC-023 | Thiếu / sai `Content-Type`, body rỗng trả 500 thay vì 415 / 400 | Medium | P2 | Open |
 | [BUG-59](#bug-59) | `POST` (+ `PUT` 🆕) | `[id_bug_59]` | TC-019 | Server cắt khoảng trắng đầu cuối của `firstname` / `lastname` khi lưu | Low | P3 | Open |
 | [BUG-60](#bug-60) | `GET /:id` + `POST` + `PUT` + `PATCH` | `[id_bug_60]` | TC-026 | Không gửi `Accept` trả 418 / 500 thay vì 200 JSON, mà vẫn ghi dữ liệu | Medium | P2 | Open |
 
 > **Severity** (mức nghiêm trọng): theo `known-issues.md`, người duyệt chốt ở HITL #1 và giữ nguyên ở HITL #3 (BUG-60: chốt ở HITL #3, Q13). **Priority** (mức ưu tiên sửa): PO/PM chốt, QC chỉ đề xuất. P1 sửa trước release · P2 nên sửa trong đợt này · P3 sửa khi tiện.
-> **Cách chọn priority** ở đây:
-> - P1 = dữ liệu booking bị **lưu sai / hỏng / mất âm thầm** (tiền, cọc, ngày, mất booking) trong khi client đúng hoặc gần đúng, hoặc chức năng chính trả kết quả sai gần hết
-> - P2 = 5xx, bỏ sót ở biên, dữ liệu vô lý về nghiệp vụ được lưu, hoặc tạo / sửa dữ liệu mà báo lỗi khi client thiếu / sai header
-> - P3 = header / mã lỗi sai mà dữ liệu không đổi, hoặc nhận giá trị sai chỉ khi client gửi sai (không hỏng dữ liệu khác).
+> **Cách chọn priority**: theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) chung của dự án (chấm lại 2026-12-03, xem "Lịch sử thay đổi"). Priority không suy từ severity.
 
 ## Môi trường và chuẩn bị chung
 **Môi trường chung**:
@@ -298,7 +295,7 @@ body() { echo "{\"firstname\":\"$FN\",\"lastname\":\"$1\",\"totalprice\":150,\"d
 
 **Test tự động**:
 - TC-013 (`@full`), TC-014, TC-052, `test.fail()`, tag `@BUG-44`.
-- Biến thể `PUT` 🆕 chưa có TC (ghi trong `known-issues.md`, TC ở Bài 11).
+- Biến thể `PUT` 🆕 chưa có TC (ghi trong `known-issues.md`; hẹn TC ở Bài 11 nhưng chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7).
 - Khi sửa: chạy lại 3 TC + TC-015 (ngày biên `0001-01-01`, `9999-12-31`, năm nhuận: hồi quy).
 
 ---
@@ -321,7 +318,7 @@ body() { echo "{\"firstname\":\"$FN\",\"lastname\":\"$1\",\"totalprice\":150,\"d
 |---|---|
 | **Ticket** | `[id_bug_55]` |
 | **Severity** | **Low**: chỉ gặp khi client gửi giá trị sai; không mất tiền / ngày, nhưng booking không tên hoặc trường sai kiểu làm client đọc dữ liệu dễ lỗi |
-| **Priority** | **P3**: client có kiểm dữ liệu trước khi gửi thì không gặp; nên sửa cùng đợt kiểm trường của BUG-41 (cùng lớp kiểm trường) |
+| **Priority** | **P2** (2026-12-03, trước là P3): booking không tên / sai kiểu là dữ liệu sai không liên quan tiền, không phải vệ sinh API; client kiểm dữ liệu trước khi gửi thì tránh được. Nên sửa cùng đợt kiểm trường của BUG-41 (cùng lớp kiểm trường) |
 | **Liên quan** | AC-1, AC-4, AC-5 · Q1 (c, d, f) · knowledge-base SD-103 Q4 · TVP-018, TVP-064 · TC-003, TC-017, TC-053 · O-09, O-14, O-24, O-40 · BUG-41 (cùng lớp kiểm trường, khác điểm kiểm: ở đây nhận 200 chứ không 5xx), BUG-59 (cắt khoảng trắng) |
 | **Dữ liệu** | TD-03, TD-12, TD-14 |
 
@@ -356,7 +353,7 @@ body() { echo "{\"firstname\":\"$FN\",\"lastname\":\"$1\",\"totalprice\":150,\"d
 
 **Test tự động**:
 - TC-003, TC-017, TC-053, `test.fail()`, tag `@BUG-55`.
-- Biến thể `PATCH additionalneeds` và `PUT lastname ""` 🆕 chưa có TC (ghi trong `known-issues.md`, TC ở Bài 11).
+- Biến thể `PATCH additionalneeds` và `PUT lastname ""` 🆕 chưa có TC (ghi trong `known-issues.md`; hẹn TC ở Bài 11 nhưng chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7).
 - Khi sửa: chạy lại 3 TC + TC-018 (chuỗi hợp lệ đa dạng, hồi quy).
 
 ---
@@ -412,7 +409,7 @@ body() { echo "{\"firstname\":\"$FN\",\"lastname\":\"$1\",\"totalprice\":150,\"d
 
 **Test tự động**:
 - TC-016, TC-046, `test.fail()`, tag `@BUG-56`.
-- Biến thể `PATCH` 🆕 chưa có TC (ghi trong `known-issues.md`, TC ở Bài 11).
+- Biến thể `PATCH` 🆕 chưa có TC (ghi trong `known-issues.md`; hẹn TC ở Bài 11 nhưng chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7).
 - Khi sửa: chạy lại 2 TC + TC-015 (ngày biên hợp lệ, hồi quy).
 
 ---
@@ -434,7 +431,7 @@ body() { echo "{\"firstname\":\"$FN\",\"lastname\":\"$1\",\"totalprice\":150,\"d
 |---|---|
 | **Ticket** | `[id_bug_57]` |
 | **Severity** | **Low**: chỉ gặp khi client gửi giá âm; giá trị lưu đúng như đã gửi (không bị đổi), dễ phát hiện khi đọc |
-| **Priority** | **P3**: sửa khi tiện, nên sửa cùng BUG-43 (cùng trường `totalprice`, cùng chỗ kiểm giá) |
+| **Priority** | **P1** (2026-12-03, trước là P3): giá âm là số tiền sai được lưu (tiêu chí P1: sai tiền; P2 chỉ dành cho dữ liệu sai không liên quan tiền). Severity Low giữ nguyên vì chỉ gặp khi client gửi giá âm. Nên sửa cùng BUG-43 (cùng trường `totalprice`, cùng chỗ kiểm giá) |
 | **Liên quan** | AC-1, AC-4, AC-5 · Q2 c · TVP-012 · TC-011 · O-10 · BUG-43 (cùng trường, khác điểm kiểm: ép kiểu / số lẻ) |
 | **Dữ liệu** | TD-03, TD-08 |
 
@@ -458,7 +455,7 @@ Lần chạy chính thức: TC-011 (4 lỗi) `-1`, `-100`: `HTTP 400` → Receiv
 
 **Test tự động**:
 - TC-011, `test.fail()`, tag `@BUG-57`.
-- Biến thể `PUT` / `PATCH` 🆕 chưa có TC (ghi trong `known-issues.md`, TC ở Bài 11).
+- Biến thể `PUT` / `PATCH` 🆕 chưa có TC (ghi trong `known-issues.md`; hẹn TC ở Bài 11 nhưng chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7).
 - Khi sửa: chạy lại TC-011 + TC-010 (giá `0`, nguyên, lớn: hồi quy).
 
 ---
@@ -518,7 +515,7 @@ Lần chạy chính thức: TC-023 (8 lỗi) 4 biến thể: `HTTP 415` / `400` 
 
 **Test tự động**:
 - TC-023, `test.fail()`, tag `@BUG-58`.
-- Biến thể `PUT` / `PATCH` 🆕 chưa có TC (ghi trong `known-issues.md`, TC ở Bài 11).
+- Biến thể `PUT` / `PATCH` 🆕 chưa có TC (ghi trong `known-issues.md`; hẹn TC ở Bài 11 nhưng chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7).
 - Khi sửa: chạy lại TC-023 + TC-006, TC-024 (JSON hỏng, `Content-Type` không khớp body: hồi quy).
 
 ---
@@ -571,7 +568,7 @@ Lần chạy chính thức: TC-023 (8 lỗi) 4 biến thể: `HTTP 415` / `400` 
 
 **Test tự động**:
 - TC-019, `test.fail()`, tag `@BUG-59`.
-- Biến thể `PUT` 🆕 chưa có TC (ghi trong `known-issues.md`, TC ở Bài 11).
+- Biến thể `PUT` 🆕 chưa có TC (ghi trong `known-issues.md`; hẹn TC ở Bài 11 nhưng chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7).
 - Khi sửa: chạy lại TC-019 + TC-017 (BUG-55: tên chỉ khoảng trắng phải 400), TC-018 (hồi quy).
 
 ---
@@ -668,7 +665,7 @@ Lần chạy chính thức: TC-023 (8 lỗi) 4 biến thể: `HTTP 415` / `400` 
 |---|---|
 | **Ticket** | `[id_bug_52]` |
 | **Severity** | **Low**: chỉ sai mã lỗi, dữ liệu không đổi, không tạo / sống lại booking |
-| **Priority** | **P3**: client xử lý theo mã sẽ hiểu sai (405 thường là lỗi lập trình phía client); sửa khi tiện, nên sửa cùng BUG-51 (cùng nhánh "không tìm thấy id" trả 405) |
+| **Priority** | **P2** (2026-12-03, trước là P3): mã trạng thái sai mà client dựa vào (404 = booking không còn; 405 bị hiểu là lỗi lập trình phía client). Nên sửa cùng BUG-51 (cùng nhánh "không tìm thấy id" trả 405) |
 | **Liên quan** | AC-2, AC-4, AC-5, AC-6 · Q5 · TVP-032, TVP-033 · TC-055, TC-065 · O-25, O-26 · IMP-13 (method không hỗ trợ nên là 405) |
 | **Dữ liệu** | Booking `X` (`body 52-x`) do mình tạo rồi xóa |
 
@@ -816,7 +813,7 @@ Lần chạy chính thức: TC-023 (8 lỗi) 4 biến thể: `HTTP 415` / `400` 
 
 **Test tự động**:
 - TC-026 (`GET` + `POST`), `test.fail()`, tag `@BUG-60`.
-- Biến thể `PUT` / `PATCH` chưa có TC (HITL #3: chỉ ghi trong bug report, test ở Bài 11).
+- Biến thể `PUT` / `PATCH` chưa có TC (HITL #3: chỉ ghi trong bug report, test ở Bài 11; chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7).
 - Khi sửa: chạy lại TC-026 + TC-062 (BUG-49), TC-060 (`Accept: application/xml`, hồi quy).
 
 ---
@@ -875,7 +872,7 @@ Lần chạy chính thức: TC-023 (8 lỗi) 4 biến thể: `HTTP 415` / `400` 
 
 **Test tự động**:
 - TC-062 (`POST` + `GET`), `test.fail()`, tag `@BUG-49`.
-- Biến thể `PUT` / `PATCH` 🆕 chưa có TC (cùng đề xuất với biến thể `PUT` / `PATCH` của BUG-60: thêm ở Bài 11).
+- Biến thể `PUT` / `PATCH` 🆕 chưa có TC (cùng đề xuất với biến thể `PUT` / `PATCH` của BUG-60: thêm ở Bài 11; chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7).
 - Khi sửa: chạy lại TC-062 + TC-026 (BUG-60) + TC-060 (`Accept: application/xml`, hồi quy).
 
 ---
@@ -921,7 +918,7 @@ Lần chạy chính thức: TC-061 (3 lỗi) `Bước 1: POST`, `Bước 2: GET`
 
 **Test tự động**:
 - TC-061 (`POST`, `GET`, `PUT`), `test.fail()`, tag `@BUG-50`.
-- Biến thể `PATCH` 🆕 chưa có TC.
+- Biến thể `PATCH` 🆕 chưa có TC ([backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7).
 - Khi sửa: chạy lại TC-061 + TC-028, TC-060 (nội dung XML, hồi quy).
 
 ---
@@ -944,7 +941,7 @@ Lần chạy chính thức: TC-061 (3 lỗi) `Bước 1: POST`, `Bước 2: GET`
 |---|---|
 | **Ticket** | `[id_bug_46]` |
 | **Severity** | **High**: kết quả tìm kiếm sai gần hết (trả phần bù của tập đúng, trừ đúng ngày D) |
-| **Priority** | **P1**: lọc theo ngày trả phòng là chức năng chính của AC-3; client không phát hiện được vì vẫn 200 với danh sách hợp lệ |
+| **Priority** | **P2** (2026-12-03, trước là P1): chức năng đọc trả sai nhưng không sai tiền, không hỏng / mất dữ liệu, không chặn tạo / sửa booking; có cách khác (lấy danh sách rồi tự lọc theo `checkout`). Severity High giữ nguyên vì client không phát hiện được (vẫn 200) |
 | **Liên quan** | AC-3 · TVP-043 · TC-035 · O-32 · BUG-47 (cùng hàm lọc, điều kiện khác) |
 | **Dữ liệu** | Booking `F`: `body 46-f` với `"checkin":"2048-07-10","checkout":"2048-07-15"` (D = `2048-07-15`) |
 
@@ -1081,7 +1078,7 @@ Lần chạy chính thức: TC-033 (1 lỗi) `có P (checkin = D thỏa ≥)` �
 |---|---|
 | **Ticket** | `[id_bug_53]` |
 | **Severity** | **Low**: chỉ trường tùy chọn; có cách khác (gửi `"additionalneeds": null` hoặc `""`) |
-| **Priority** | **P3**: sửa khi tiện; client làm theo nghĩa "thay toàn bộ" của `PUT` sẽ thấy dữ liệu cũ sót lại |
+| **Priority** | **P2** (2026-12-03, trước là P3): dữ liệu cũ sót lại sau `PUT` là dữ liệu sai không liên quan tiền; có cách khác (gửi `null` hoặc `""`) |
 | **Liên quan** | AC-4 · Q8 · TVP-026 · TC-042 · O-21 · TC-002 (`additionalneeds` tùy chọn khi tạo) |
 | **Dữ liệu** | Booking `X` (`body 53-x`, `additionalneeds` `Breakfast`) |
 
@@ -1112,7 +1109,7 @@ Lần chạy chính thức: TC-042 (2 lỗi) bước 3 (body trả về) và bư
 
 **Test tự động**:
 - TC-042, `test.fail()`, tag `@BUG-53`.
-- Biến thể urlencoded 🆕 chưa có TC (ghi trong `known-issues.md`, TC ở Bài 11).
+- Biến thể urlencoded 🆕 chưa có TC (ghi trong `known-issues.md`; hẹn TC ở Bài 11 nhưng chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7).
 - Khi sửa: chạy lại TC-042 + TC-040 (`PUT` hợp lệ), TC-047 (`PATCH` giữ trường không gửi: hồi quy).
 
 ---
@@ -1172,12 +1169,12 @@ Lần chạy chính thức: TC-042 (2 lỗi) bước 3 (body trả về) và bư
 |---|---|---|
 | 1 | BUG-58 biến thể 🆕 `PATCH` không có `Content-Type` trả **200** với booking cũ mà **không ghi gì** (client tưởng đã sửa). Cùng lớp đọc body nên ghi là biến thể của BUG-58 (Medium); nhưng triệu chứng "báo thành công mà không ghi" nặng hơn 500 | Giữ trong BUG-58 (cùng chỗ sửa), severity Medium theo HITL; **Đã chốt (người dùng, 2026-11-29, theo đề xuất)**: giữ **Medium / P2**, không nâng priority |
 
-Đã quyết (orchestrator, 2026-11-28): (1) mọi biến thể 🆕 ghi vào `known-issues.md` là biến thể của bug cũ, TC ở Bài 11; (2) tên file tái hiện theo feature `tests/repro/restful-booker-booking-api.repro.ts`, đã sửa câu trong `triage.md` (RB-101 dùng file riêng theo tên feature).
+Đã quyết (orchestrator, 2026-11-28): (1) mọi biến thể 🆕 ghi vào `known-issues.md` là biến thể của bug cũ, TC ở Bài 11 (chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7); (2) tên file tái hiện theo feature `tests/repro/restful-booker-booking-api.repro.ts`, đã sửa câu trong `triage.md` (RB-101 dùng file riêng theo tên feature).
 
 ## Không đưa vào bug report
 | Mã / điểm | Lý do |
 |---|---|
-| `GET http://…/booking` trả dữ liệu qua HTTP thường (không chuyển hướng, không HSTS) | Không cấp số mới: là **biến thể của BUG-40** (RB-101, cùng chỗ sửa: hạ tầng / cấu hình máy chủ), phát hiện ở bước bug report RB-101 (2026-11-29, 2/2); ghi ở `known-issues.md` RB-101 và mục "Quy tắc biến thể và cấp số" của `known-issues.md` RB-102, TC ở Bài 11 |
+| `GET http://…/booking` trả dữ liệu qua HTTP thường (không chuyển hướng, không HSTS) | Không cấp số mới: là **biến thể của BUG-40** (RB-101, cùng chỗ sửa: hạ tầng / cấu hình máy chủ), phát hiện ở bước bug report RB-101 (2026-11-29, 2/2); ghi ở `known-issues.md` RB-101 và mục "Quy tắc biến thể và cấp số" của `known-issues.md` RB-102, TC ở Bài 11 (chưa làm: [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7) |
 | `DELETE` trả 201 | Hợp đồng tài liệu (quy tắc chung RB-101 / RB-102, Q6); tiêu đề "Success 200" là lỗi tài liệu IMP-10 |
 | `GET /booking` bỏ qua `Accept: application/xml` | Đúng (Q9 c): danh sách chỉ JSON; XML là cải tiến IMP-12 |
 | JSON hỏng / `null` ở `POST` trả 400 | Đúng (O-08); lỗi lớp đọc body khác (thiếu / sai `Content-Type`, body rỗng) là BUG-58 |
@@ -1205,10 +1202,19 @@ Lần chạy chính thức: TC-042 (2 lỗi) bước 3 (body trả về) và bư
 
 - **Biến thể mới thấy khi tái hiện độc lập** (thử cùng thao tác ở endpoint / định dạng khác, bài học L10; đánh dấu 🆕, mỗi biến thể 2/2 lần):
    - Đợt A: BUG-44 ở `PUT`, BUG-49 ở `PUT` / `PATCH` (báo lỗi mà **vẫn ghi**), BUG-50 ở `PATCH`; đợt B: BUG-53 urlencoded, BUG-55 `PATCH additionalneeds` + `PUT lastname ""`, BUG-56 `PATCH`, BUG-57 `PUT` / `PATCH`, BUG-58 `PUT` (400) / `PATCH` (200 mà không ghi), BUG-59 `PUT`.
-   - Theo quyết định của orchestrator (2026-11-28) đã ghi vào `known-issues.md` là **biến thể của bug cũ** (giữ số, severity không đổi), TC ở Bài 11, như biến thể `PUT` / `PATCH` của BUG-60 (HITL #3 mục 2).
+   - Theo quyết định của orchestrator (2026-11-28) đã ghi vào `known-issues.md` là **biến thể của bug cũ** (giữ số, severity không đổi), TC ở Bài 11 (chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7), như biến thể `PUT` / `PATCH` của BUG-60 (HITL #3 mục 2).
 
 ## Ghi chú
 - **Người báo**: MyHanhYuuki (QC) · **Ngày**: 2026-11-28 (BUG-55, BUG-59 chạy lại 2026-11-29) · **Trạng thái duyệt**: HITL #3 (2026-11-28, [`triage.md`](triage.md) mục "Kết quả HITL #3") chuyển **20 bug BUG-41 → BUG-60** sang bước bug report với mức đã chốt trong [`known-issues.md`](known-issues.md); BUG-60 xác nhận là bug, Medium ([`q-and-a.md`](q-and-a.md) Q13).
 - Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]` (xem `tests/data/bugs.ts`).
   - Không bug nào của RB-102 là biến thể của BUG-01 → BUG-36 (web SauceDemo, hệ thống khác).
   - Một biến thể đi theo hướng ngược lại: `GET http://…/booking` trả dữ liệu qua HTTP thường là **biến thể của BUG-40** (RB-101, chỗ sửa hạ tầng; xem mục "Không đưa vào bug report" và `known-issues.md` mục "Quy tắc biến thể và cấp số").
+
+## Lịch sử thay đổi
+- 2026-12-03: chấm lại priority theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) (review QC lead, quyết định B1 của chủ dự án). Severity không đổi.
+  - BUG-46 P1 → **P2**: lọc sai nhưng không sai tiền, không hỏng dữ liệu; có cách khác (tự lọc phía client).
+  - BUG-57 P3 → **P1**: giá âm được lưu là sai tiền.
+  - BUG-52 P3 → **P2**: mã trạng thái sai (405 thay vì 404) mà client dựa vào.
+  - BUG-53 P3 → **P2**: dữ liệu cũ sót lại sau `PUT` là dữ liệu sai, không phải vệ sinh API.
+  - BUG-55 P3 → **P2**: booking không tên / sai kiểu là dữ liệu sai (cùng mức SD-103 BUG-34).
+  - 15 bug report còn lại giữ priority; 5/20 khác cặp mặc định theo severity (BUG-46 High / P2, BUG-52, BUG-53, BUG-55 Low / P2, BUG-57 Low / P1).

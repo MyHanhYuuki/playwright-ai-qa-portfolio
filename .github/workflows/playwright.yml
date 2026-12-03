@@ -17,6 +17,10 @@ on:
     # which withResetGuard handles (TD-26).
     - cron: '20 3 * * 1'
 
+# Least privilege: the jobs only read the code (artifacts and cache use their own runtime token)
+permissions:
+  contents: read
+
 # Cancel an older run of the same branch when a newer commit is pushed
 concurrency:
   # event_name in the group: a push to main must not cancel a running api-full (schedule / manual), review D1
@@ -36,10 +40,10 @@ jobs:
     timeout-minutes: 30     # SD-103 thêm ~12 phút (1 worker); người dùng chọn phương án B 2026-11-26
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
-        node-version: lts/*
+        node-version: 24      # pinned major (review CI2); bump on purpose
         cache: npm                       # reuse downloaded npm packages
 
     - name: Install dependencies
@@ -51,7 +55,7 @@ jobs:
       run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
     - name: Cache Playwright browsers
       id: pw-cache
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ~/.cache/ms-playwright
         key: playwright-chromium-${{ runner.os }}-${{ steps.pw.outputs.version }}
@@ -87,7 +91,7 @@ jobs:
       if: github.event_name != 'pull_request'
       run: npx playwright test --project=chromium
 
-    - uses: actions/upload-artifact@v7
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       if: ${{ !cancelled() }}
       with:
         name: playwright-report
@@ -111,10 +115,10 @@ jobs:
       RB_ADMIN_PASSWORD: ${{ inputs.rb_target != 'local' && secrets.RB_ADMIN_PASSWORD || '' }}
       RB_BASE_URL: ${{ inputs.rb_target == 'local' && 'http://localhost:3001' || vars.RB_BASE_URL }}
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
-        node-version: lts/*
+        node-version: 24      # pinned major (review CI2); bump on purpose
         cache: npm
     - name: Install dependencies
       run: npm ci
@@ -128,7 +132,7 @@ jobs:
         docker logs restful-booker; exit 1
     - name: Run API tests (project api, once)
       run: npx playwright test --project=api
-    - uses: actions/upload-artifact@v7
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       if: ${{ !cancelled() }}
       with:
         name: playwright-report-api
@@ -146,10 +150,10 @@ jobs:
     env:
       RB_BASE_URL: http://localhost:3001
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
-        node-version: lts/*
+        node-version: 24      # pinned major (review CI2); bump on purpose
         cache: npm
     - name: Install dependencies
       run: npm ci
@@ -160,7 +164,7 @@ jobs:
         docker logs restful-booker; exit 1
     - name: Run API smoke tests
       run: npx playwright test --project=api --grep @smoke
-    - uses: actions/upload-artifact@v7
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       if: ${{ !cancelled() }}
       with:
         name: playwright-report-api-smoke
