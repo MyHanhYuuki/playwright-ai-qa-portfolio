@@ -14,7 +14,7 @@ Bug report 2 defect của SD-101 đã duyệt ở HITL #3, mỗi bug có bước
 | [BUG-01](#bug-01-login-báo-thiếu-một-ô-nhưng-cả-hai-ô-đều-bị-đánh-dấu-lỗi) | `[id_bug_1]` | TC-028 | Báo thiếu một ô nhưng cả hai ô đều bị đánh dấu lỗi | Low | P3 | Open |
 | [BUG-02](#bug-02-login-tự-tạo-cookie-là-vào-được-trang-bên-trong-không-cần-đăng-nhập) | `[id_bug_2]` | TC-033 | Tự tạo cookie là vào được trang bên trong, không cần đăng nhập | High | P1 | Open |
 
-> **Severity** (mức nghiêm trọng) do QC đánh giá theo ảnh hưởng. **Priority** (mức ưu tiên sửa) do PO/PM chốt theo kế hoạch, ở đây QC chỉ đề xuất.
+> **Severity** (mức nghiêm trọng) do QC đánh giá theo ảnh hưởng. **Priority** (mức ưu tiên sửa) do PO/PM chốt theo kế hoạch, ở đây QC chỉ đề xuất, chọn theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) (chấm lại 2026-12-03: không đổi).
 
 ---
 
@@ -100,3 +100,6 @@ Ticket chưa log lên hệ thống quản lý bug nên tạm ghi `[id_bug_n]`. C
 2. Đổi tên thư mục `evidence/bugs/[id_bug_n]_BUG-xx/` (dùng `git mv`), hoặc chạy lại `npm run test:evidence` rồi chuyển thư mục `manual/` sang.
 3. Sửa link trong `triage.md`, chạy lại `npm run rtm`.
 4. Kiểm tra: tìm `[id_bug_` trong cả repo phải ra **0 kết quả**.
+
+## Lịch sử thay đổi
+- 2026-12-03: chấm lại priority theo [tiêu chí P1 / P2 / P3](../../docs/ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority) (review QC lead, quyết định B1 của chủ dự án): BUG-01 giữ **P3** (giao diện), BUG-02 giữ **P1** (vượt đăng nhập); severity không đổi.

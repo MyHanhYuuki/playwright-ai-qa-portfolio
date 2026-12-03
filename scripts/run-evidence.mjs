@@ -1,5 +1,5 @@
 // Run ONE feature's tests in evidence mode, then rebuild that feature's evidence index.
-// Usage: npm run test:evidence -- <feature> [-g "TC-028|TC-033"] [other playwright args]
+// Usage: npm run test:evidence -- <feature> --official [-g "TC-028|TC-033"] [other playwright args]
 //        npm run test:evidence -- <feature> --index-only     (only rebuild evidence/README.md, no test run)
 // API features (*-api): `api` project, README per TC with request / response summaries (masked), no screenshot.
 //   The @bad-login group is EXCLUDED by default (--grep-invert @bad-login, RB-101 TD-27: it runs once per session
@@ -16,7 +16,7 @@ import { csv } from './lib/csv.mjs';
 const [feature, ...args] = process.argv.slice(2);
 const spec = `tests/specs/${feature}.spec.ts`;
 if (!feature || feature.startsWith('-') || !fs.existsSync(spec)) {
-  console.error(`Usage: npm run test:evidence -- <feature> [-g "TC-001|TC-004"] [--index-only]\nKhông thấy ${spec}`);
+  console.error(`Usage: npm run test:evidence -- <feature> --official [-g "TC-001|TC-004"] [--index-only]\nKhông thấy ${spec}`);
   process.exit(2);
 }
 
@@ -25,8 +25,15 @@ const isApi = feature.endsWith('-api');
 const indexOnly = args.includes('--index-only');
 const includeBadLogin = args.includes('--include-bad-login');
 const includeFull = args.includes('--include-full');
-const explicitGrep = args.some((a) => a === '-g' || a === '--grep');
-for (const flag of ['--index-only', '--include-bad-login', '--include-full']) if (args.includes(flag)) args.splice(args.indexOf(flag), 1);
+const explicitGrep = args.some((a) => a === '-g' || a === '--grep' || a.startsWith('--grep=')); // --grep=X counts too (review C4)
+const official = args.includes('--official') || process.env.QA_OFFICIAL_RUN === '1';
+for (const flag of ['--index-only', '--include-bad-login', '--include-full', '--official']) if (args.includes(flag)) args.splice(args.indexOf(flag), 1);
+// L19 / review A2: running tests here overwrites qa-runs/<feature>/evidence/ → official runs only (--index-only rebuilds the
+// index from existing files and runs no test, so it stays allowed).
+if (!indexOnly && !official) {
+  console.error(`⛔ test:evidence ghi đè qa-runs/${feature}/evidence/: chỉ dùng cho lần chạy CHÍNH THỨC, thêm --official.\n   Chạy thử: npx playwright test ${spec} -g "TC-xxx" (không đặt EVIDENCE=1).`);
+  process.exit(2);
+}
 if (!args.some((a) => a === '--project' || a.startsWith('--project='))) args.unshift(`--project=${isApi ? 'api' : 'chromium'}`);
 if (isApi && !indexOnly) {
   const skip = [!includeBadLogin && '@bad-login', !includeFull && !explicitGrep && '@full'].filter(Boolean);

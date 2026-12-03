@@ -1,5 +1,12 @@
 import { defineConfig } from '@playwright/test';
 
+// Same .env handling as playwright.config.ts: only a missing file is ignored
+try {
+  process.loadEnvFile();
+} catch (e) {
+  if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+}
+
 /**
  * Independent bug reproduction (bug-reporter step), separate from the test suite.
  *   npm run repro -- <feature>              → only tests/repro/<feature>.repro.ts (always pass the feature)

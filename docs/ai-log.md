@@ -3,8 +3,8 @@
 Nhật ký dùng AI: AI đã làm gì, sai ở đâu, người kiểm soát thế nào.
 
 - **Công cụ**: Claude Code (AI trợ lý chính, kèm subagent) · Playwright MCP (AI điều khiển trình duyệt)
-- **Số mục**: 23 (#1 → #23)
-- **Cách ghi**: mỗi mục một dòng ở "Tổng hợp" (việc, AI đóng góp, sai sót, kiểm soát của người); 22 mục có thêm phần "Chi tiết"
+- **Số mục**: 24 (#1 → #24)
+- **Cách ghi**: mỗi mục một dòng ở "Tổng hợp" (việc, AI đóng góp, sai sót, kiểm soát của người); 23 mục có thêm phần "Chi tiết"
 
 ## Tổng hợp
 | # | Ngày | Việc | AI đóng góp | Sai sót / rủi ro phát hiện | Kiểm soát của người |
@@ -32,6 +32,7 @@ Nhật ký dùng AI: AI đã làm gì, sai ở đâu, người kiểm soát th�
 | 21 | 2026-11-26 → 27 | Điều phối agent Bài 10 | Chạy 2 feature song song, tự tóm tắt phiếu HITL | Agent RB-102 **ghi đè script nháp** của RB-101; Bài 10 chạm hạn mức chi tiêu giữa chừng; phiếu HITL do orchestrator tóm tắt có thể sót câu / ý con hoặc lệch đề xuất so với `q-and-a.md` | Người dùng chốt: mặc định chạy tuần tự, song song thì mỗi agent một thư mục nháp + số bug tạm riêng; phiếu HITL tóm tắt phải qua qa-reviewer (`qa-orchestrator.md`) |
 | 22 | 2026-11-29 | Ghi tài liệu bằng script Node (xử lý review cuối Bài 10, Bài 11) | Sửa hàng loạt chỗ trong tài liệu, điền bảng "Xử lý sau review" | Ký hiệu `\n` / `\r` thành xuống dòng thật (dòng bảng ai-log #19 bị cắt); regex trong chuỗi mất `\` nên chèn chữ lên **đầu** file `review-final.md`; tên bước có dấu `:` làm hỏng YAML của workflow | qa-reviewer bắt lỗi #19; orchestrator đọc lại sau khi ghi, gỡ phần chèn, điền lại bằng Edit; kiểm YAML bằng thư viện trước khi push; bài học L21 (`qa-reviewer.md`) |
 | 23 | 2026-11-29 | Cài ESLint (Bài 11) | Chọn gói, viết `eslint.config.mjs` 13 luật kèm lý do | Lệnh cài đầu tiên lấy bản **mới nhất** (chưa đủ 2 tuần); hạ xuống bản cũ hơn thì `npm audit` báo lỗ hổng mức trung bình (minimatch, qua `typescript-eslint` 8.72.2) | Orchestrator so 2 rủi ro, chọn `typescript-eslint` 8.74.0 (ngoại lệ có ghi lý do, `npm audit` 0 lỗ hổng); `eslint` 10.15.0 và plugin 2.12.2 giữ quy tắc ≥ 2 tuần ([bài 11](learning/11-eslint-ci-va-hoan-thien.md)) |
+| 24 | 2026-12-03 | Chấm severity / priority của 64 bug report | Đề xuất severity / priority cho từng bug (bug-reporter, Bài 4 → 10) | **Priority gần như chép từ severity** (61/64 report theo cặp High → P1, Medium → P2, Low → P3); mỗi feature một quy tắc priority riêng; BUG-29 sai tổng tiền chỉ High trong khi BUG-14 sai giá là Critical; BUG-35 có đơn trùng có tiền mà P2 | Review QC lead phát hiện; chủ dự án duyệt quyết định B1: BUG-29 → Critical, BUG-35 → P1, một bộ tiêu chí P1 / P2 / P3 chung; 10 report đổi priority, nay 13/64 khác cặp mặc định |
 
 ---
 
@@ -196,6 +197,20 @@ Nhật ký dùng AI: AI đã làm gì, sai ở đâu, người kiểm soát th�
 - **Chuyện xảy ra**: lệnh `npm install` đầu tiên ghi khoảng phiên bản `^` nên npm lấy bản mới nhất (`eslint` 10.16.0, `typescript-eslint` 8.74.0), trái quy tắc "chỉ dùng bản phát hành ít nhất 2 tuần" (giảm rủi ro gói độc vừa phát hành). Hạ về bản đủ 2 tuần thì `npm audit` báo 7 lỗ hổng mức trung bình (minimatch, tấn công từ chối dịch vụ) đi qua `typescript-eslint` 8.72.2.
 - **Xử lý**: `eslint` 10.15.0 và `eslint-plugin-playwright` 2.12.2 giữ quy tắc 2 tuần; riêng `typescript-eslint` dùng 8.74.0 (phát hành 2026-11-23) vì bản này đã vá lỗ hổng, `npm audit` còn 0. Gói chỉ dùng khi phát triển (không chạy trong sản phẩm).
 - **Bài học**: quy tắc an toàn chuỗi cung ứng có thể xung đột nhau ("đủ cũ" và "đã vá"). Khi đó so rủi ro cụ thể, chọn một phía và **ghi lý do ngoại lệ**, không im lặng bỏ quy tắc.
+
+### #24: Priority chép từ severity, severity bị hạ vì "web demo"
+- **Chuyện xảy ra**: severity và priority do bug-reporter đề xuất, người duyệt chốt ở HITL #3. Hai nhãn tách về tên nhưng không tách về nội dung:
+   - **61/64** report theo đúng cặp High → P1, Medium → P2, Low → P3 (chỉ BUG-06, BUG-09, BUG-12 khác)
+   - mỗi `defects.md` có quy tắc priority riêng, viết khác nhau
+   - severity bị hạ vì là web demo: BUG-29 (tổng tiền gấp đôi, in cả biên nhận) chỉ High, ghi "Critical nếu là hệ thống thật", trong khi BUG-14 (sai giá) là Critical
+   - BUG-35 có đơn trùng có tiền nhưng P2, trái chính quy tắc "sai tiền = P1" của file.
+- **Phát hiện**: review QC lead (2026-12-03, phát hiện W4, X1, X2), đếm lại cặp severity / priority của 64 report bằng script.
+- **Quyết định của chủ dự án** (B1, 2026-12-03):
+   1. BUG-29 High → **Critical** (cùng mức BUG-14); các severity khác giữ như HITL #3.
+   2. BUG-35 priority → **P1** (sai tiền = P1).
+   3. Một bộ tiêu chí P1 / P2 / P3 chung, ghi ở [kế hoạch kiểm thử §5.1](ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority); chấm lại cả 64 report, chỉ đổi khi tiêu chí nói rõ, mỗi lần đổi ghi một lý do.
+- **Kết quả**: 10 report đổi priority (BUG-35, BUG-25, BUG-57 lên P1; BUG-24, BUG-52, BUG-53, BUG-55 lên P2; BUG-46 xuống P2; BUG-18, BUG-40 xuống P3); nay **13/64** khác cặp mặc định. Tổng: 2 Critical · 21 High · 21 Medium · 20 Low; 23 P1 · 23 P2 · 18 P3. Mỗi `defects.md` có mục "Lịch sử thay đổi".
+- **Bài học**: severity trả lời "nặng tới đâu" và chấm như hệ thống thật; priority trả lời "sửa gấp tới đâu" theo tiêu chí viết sẵn. Hai cột luôn trùng nhau là dấu hiệu chỉ có một quyết định được chép hai lần.
 
 ## Ghi chú
 - Mục đích: AI được dùng có kiểm soát. Mọi kết quả AI đều được kiểm chứng trước khi chấp nhận.

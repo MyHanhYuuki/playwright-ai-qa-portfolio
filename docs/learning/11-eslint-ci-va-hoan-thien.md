@@ -47,7 +47,7 @@ File kết quả: [`eslint.config.mjs`](../../eslint.config.mjs) · [workflow CI
 #### 1.2. Vì sao cài, vì sao là bây giờ
 - Code do AI sinh (agent script-gen) ngày càng nhiều: 5 spec, 231 test case. Review của người và của agent đều đắt; lỗi máy tìm được thì không nên để người tìm.
 - **Lý do chính**: từ bài này PR chỉ chạy **16 test web `@smoke`** thay vì cả 133 test (mục 2). Một lỗi quên `await` ở test **không thuộc smoke** sẽ không còn bị lần chạy của PR bắt. Cần một cổng tĩnh phủ **mọi** file test trên PR: đó là lint (cùng typecheck).
-- Nguyên tắc "máy kiểm trước, người soát sau" (qa-reviewer quy tắc 13) đã áp cho tài liệu bằng `npm run check:docs` ở Bài 10. Lint là bản tương đương cho code.
+- Nguyên tắc "máy kiểm trước, người soát sau" (qa-reviewer quy tắc 13) đã áp cho tài liệu bằng `npm run check:docs` ở Bài 10 (lúc đó 8 kiểm tra, nay 11: [`check-docs.mjs`](../../scripts/check-docs.mjs)). Lint là bản tương đương cho code.
 
 #### 1.3. Dự án dùng thế nào
 Nguồn: [`eslint.config.mjs`](../../eslint.config.mjs), `package.json`, `package-lock.json`, [workflow](../../.github/workflows/playwright.yml), `CLAUDE.md`, `.claude/agents/script-gen.md` bước 6.
@@ -193,9 +193,9 @@ Nguồn: [`docs/audit-test-fail-l18.md`](../audit-test-fail-l18.md).
    - 41 lời gọi `test.fail()` thật.
    - Lưu ý: `grep "test.fail("` ra 51 dòng, trong đó 10 dòng là chú thích.
    - Đây là ví dụ đẹp cho thói quen **tự đếm lại**, đừng tin con số grep đầu tiên.
-   - Phân loại: **A an toàn 9 · B rủi ro che lỗi 10 · C rủi ro cao 22**.
+   - Phân loại lúc soát: **A an toàn 9 · B rủi ro che lỗi 10 · C rủi ro cao 22**; sau khi sửa top 3 còn **18** C.
    - Lần chạy dùng cho RTM hiện tại: 0 lỗi đang bị che.
-   - Top 10 việc sửa: 3 việc quan trọng nhất đã làm ngày 2026-11-30 (`gateThenFail`, PR #7), 7 việc còn lại ở backlog.
+   - Top 10 việc sửa: 3 việc quan trọng nhất đã làm ngày 2026-11-30 (`gateThenFail`, PR #7), 7 việc còn lại ở [backlog sau đồ án](../audit-test-fail-l18.md#backlog-sau-đồ-án).
 
 - **Việc rẻ đã làm ngay**: thêm bộ dò `MASKED_CORRECT` vào [`scripts/run-tests.mjs`](../../scripts/run-tests.mjs). Sau mỗi lần `npm run test:run`, với mỗi test bug đã biết, script đọc lỗi; nếu **dòng đầu** của một lỗi (dòng đầu = tên assertion) chứa `dự kiến đúng`, `dương tính` hoặc `Điều kiện trước` thì cảnh báo "phần ĐANG ĐÚNG bị lỗi … xem như regression mới".
   - Vì sao chỉ đọc **dòng đầu**: phần dưới của lỗi trích các dòng code xung quanh, nên đọc cả đoạn thì bắt nhầm (đã xảy ra với SD-103 TC-052).
@@ -245,7 +245,7 @@ Thực hành khác của dự án:
 | Thời gian job web của PR | Trước: 16 phút 9 giây. Sau: **65 giây** cả lần chạy của PR #4 (job `test` 1 phút 0 giây), mục tiêu dưới 3 phút | `tong-quan-du-an.md` §10, §12 |
 | Test web trên PR / trên `main` | 16 `@smoke` / 133 | `npx playwright test --list`, 2026-11-30 |
 | Request lên server Restful Booker dùng chung trên PR | 0 (chạy trên bản cục bộ) | Workflow, job `api-smoke` |
-| Audit `test.fail()` | 41 lời gọi: A 9 · B 10 · C 22 | `docs/audit-test-fail-l18.md` §4 |
+| Audit `test.fail()` | 41 lời gọi: A 9 · B 10 · C 22 lúc soát; còn 18 C sau khi sửa top 3 | `docs/audit-test-fail-l18.md` §4 |
 | Bộ dò `MASKED_CORRECT` | 0 cảnh báo trên 15 file `run-*.json` đã lưu (210 lượt test bug đã biết) | `scripts/run-tests.mjs`, kiểm 2026-11-30 |
 | Lỗ hổng theo `npm audit` | 0 | `npm audit`, 2026-11-30 |
 

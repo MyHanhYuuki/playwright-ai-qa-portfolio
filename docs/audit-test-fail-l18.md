@@ -103,17 +103,7 @@ Xếp theo: phần đang đúng bị che quan trọng tới đâu (tiền, đơn
 - Chạy thử 2026-11-30 (không ghi `qa-runs/`): 4 test vẫn "fail như dự kiến" với đúng số lỗi cũ (TC-020: 11, TC-052: 4, TC-018: 24, TC-019: 24), 0 lỗi `(dự kiến đúng)`.
 - Kiểm đột biến (sửa tạm rồi hoàn lại, không commit): đổi Total mong đợi của TC-052 sang `$41.03`, và coi mọi biến thể Add của TC-018 là "đang đúng": cả 2 test chuyển **đỏ thật** ở cổng L18. Trước khi sửa, đột biến kiểu này bị `test.fail()` che.
 
-Còn lại 7 mục (2, 5–10): sửa cùng cách khi có dịp. Evidence của 4 test chưa chạy lại (tên assertion trong README evidence là tên cũ, kết quả không đổi), làm mới ở lần chạy chính thức kế tiếp.
-
-### Backlog sau đồ án
-Đồ án kết thúc 2026-11-30 (PR #4 → #8). Mọi việc còn lại gom ở đây, không chặn kết quả hiện tại:
-1. Sửa 7 mục còn lại của top 10 ở trên (2, 5–10).
-2. Chốt hướng cổng trước khi làm mục 1: **A** (đang dùng: chỉ lỗi `CORRECT` mới đỏ; quên gắn tên thì vẫn bị che) hay **B** (mọi lỗi không mang `(BUG-xx)` là đỏ; chặt hơn). Orchestrator đề xuất B ([review-test-fail-top3](../reviews/review-test-fail-top3.md) Q1).
-3. SD-103 TC-020 biến thể 10 (quét 120 giỏ): tách kiểm định dạng Tax / Total khỏi Item total để Tax / Total sai định dạng không bị che (review-test-fail-top3 C2).
-4. 15 cảnh báo lint `no-nth-methods` (`.first()` / `.last()`), chủ yếu ở script tái hiện ([bài 11](learning/11-eslint-ci-va-hoan-thien.md)).
-5. Đối chiếu Restful Booker cục bộ (Docker) với bản công khai trước khi kết luận bug trên bản cục bộ.
-6. Ghim phiên bản GitHub Actions theo SHA; hook lint trước commit (tùy chọn).
-7. GitHub Pages cho báo cáo HTML: quyết định không làm trong đồ án (tùy chọn).
+Còn lại 7 mục (2, 5–10): sửa cùng cách khi có dịp ([backlog sau đồ án](#backlog-sau-đồ-án) mục 1). Evidence của 4 test chưa chạy lại (tên assertion trong README evidence là tên cũ, kết quả không đổi), làm mới ở lần chạy chính thức kế tiếp.
 
 1. **co TC-052** (BUG-36): 9 kiểm tra "dương tính (dự kiến đúng)" của luồng đặt hàng (Total, PDF, giỏ trống) nằm sau `test.fail()`. Đặt hàng hỏng thật vẫn xanh.
 2. **co TC-027** (BUG-05): code tự đặt tên `Thông tin (dự kiến đúng)` nhưng vẫn đứng sau `test.fail()`; thêm `số giỏ`, `cart-contents` ở Tổng quan.
@@ -133,6 +123,32 @@ Còn lại 7 mục (2, 5–10): sửa cùng cách khi có dịp. Evidence của 
 - Thêm khối `MASKED_CORRECT` riêng (không gộp vào `SCRIPT_ERROR`) với 3 từ `dự kiến đúng`, `dương tính`, `Điều kiện trước`, chỉ so **dòng đầu** của lỗi (tên assertion): so cả đoạn thì khung code trích dòng lân cận và báo nhầm SD-103 TC-052.
 - Chưa thêm `Blocked`, `mốc`, `đã quét đủ`, `Timed out … waiting for expect`: chữ `Timed out` cũng xuất hiện ở lỗi **của chính bug** (vd chờ phần tử bug làm ẩn), thêm vào sẽ báo nhầm hàng loạt; 3 từ còn lại để làm cùng lúc sửa top 10.
 - Đã chạy thử trên mọi lần chạy đã lưu: 0 cảnh báo.
+
+### Backlog sau đồ án
+Đồ án kết thúc 2026-11-30 (PR #4 → #8). Mọi việc còn lại gom ở đây, không chặn kết quả hiện tại. Các chỗ trong tài liệu ghi "TC ở Bài 11" / "test ở Bài 11" mà chưa làm đều chuyển về mục này.
+
+1. **Cổng `test.fail()` và khoảng 28 test còn rủi ro**: chốt hướng cổng, rồi sửa **28** lời gọi còn rủi ro (B 10 + C 18 còn lại sau khi sửa top 3), bắt đầu từ 7 mục còn lại của top 10 ở trên (2, 5–10).
+   - Hướng **A** (đang dùng): chỉ lỗi `CORRECT` mới đỏ; quên gắn tên thì vẫn bị che.
+   - Hướng **B**: mọi lỗi không mang `(BUG-xx)` là đỏ; chặt hơn. Orchestrator đề xuất B ([review-test-fail-top3](../reviews/review-test-fail-top3.md) Q1).
+2. SD-103 TC-020 biến thể 10 (quét 120 giỏ): tách kiểm định dạng Tax / Total khỏi Item total để Tax / Total sai định dạng không bị che (review-test-fail-top3 C2).
+3. 15 cảnh báo lint `no-nth-methods` (`.first()` / `.last()`), chủ yếu ở script tái hiện ([bài 11](learning/11-eslint-ci-va-hoan-thien.md)).
+4. Đối chiếu Restful Booker cục bộ (Docker) với bản công khai trước khi kết luận bug trên bản cục bộ.
+5. Hook lint trước commit (tùy chọn). Ghim GitHub Actions theo SHA: đã làm 2026-12-03.
+6. GitHub Pages cho báo cáo HTML: quyết định không làm trong đồ án (tùy chọn).
+7. **Biến thể đã tái hiện nhưng chưa có TC** (bug report hẹn "TC ở Bài 11"; Bài 11 đã đóng, `test-cases.csv` RB-102 vẫn 69 TC): thêm TC hoặc thêm biến thể vào TC sẵn có, và cho RTM / `defects.md` ghi "biến thể chưa phủ TC".
+   - RB-102, biến thể `PUT` / `PATCH` của 8 bug: BUG-44 (`PUT`), BUG-49 (`PUT` / `PATCH`), BUG-50 (`PATCH`), BUG-55 (`PATCH additionalneeds`, `PUT lastname ""`), BUG-56 (`PATCH`), BUG-57 (`PUT` / `PATCH`), BUG-58 (`PUT` / `PATCH`), BUG-59 (`PUT`) ([defects.md](../qa-runs/restful-booker-booking-api/defects.md)).
+   - Cùng loại: RB-102 BUG-60 (`PUT` / `PATCH`, HITL #3), RB-102 BUG-53 (`PUT` urlencoded), RB-101 BUG-40 (`GET http://…/booking`).
+8. **Độ mịn test case và code**:
+   - Tách TC gom nhiều kịch bản khác rủi ro thành TC riêng hoặc sub-id, vd SD-103 TC-051 (5 biến thể của BUG-35), TC-003 (7 tổ hợp ô trống).
+   - Thêm `test.step` cho các bước chính để báo cáo chỉ ra bước hỏng (5 spec hiện không có lời gọi `test.step` nào).
+   - Tách spec quá dài: `restful-booker-booking-api.spec.ts` 2400 dòng, `saucedemo-checkout-screen.spec.ts` 1670 dòng (đếm 2026-12-03).
+9. **Video evidence chép trùng vào `bugs/` và độ nặng repo**:
+   - 41 video trong `qa-runs/*/evidence/bugs/` trùng từng byte với video của test (`tests/utils/evidence.ts` chép bằng `copyFileSync`); gói git khoảng 200 MiB (đo 2026-12-03).
+   - Việc cần làm: thôi chép, `bugs/` trỏ link tới video gốc. Không định viết lại lịch sử git để gỡ video cũ.
+10. **Hiệu chỉnh severity / priority: đã xong 2026-12-03** (chủ dự án duyệt quyết định B1, [ai-log #24](ai-log.md)).
+    - BUG-29 High → **Critical** (priority giữ P1); BUG-35 giữ Medium, priority P2 → **P1**.
+    - Priority chấm lại theo [tiêu chí P1 / P2 / P3](ke-hoach-kiem-thu.md#51-quản-lý-bug-severity-và-priority): 10 report đổi; nay 13/64 khác cặp mặc định (trước: 3/64).
+11. **Severity theo hệ thống thật, chờ chủ dự án quyết**: BUG-02 (3 report ghi "với hệ thống thật là Critical") và BUG-40 (ghi "High nếu là hệ thống thật") đang giữ mức đã duyệt ở HITL #3. Nếu nâng thì cập nhật mọi bảng số (README, báo cáo tổng kết, tổng quan §12, `defects.md`).
 
 ## 7. Cách sửa (theo mẫu spec RB)
 Mẫu gốc: [`restful-booker-auth-api.spec.ts`](../tests/specs/restful-booker-auth-api.spec.ts) (`hardGate()`, TC-004) và [`restful-booker-booking-api.spec.ts`](../tests/specs/restful-booker-booking-api.spec.ts) (`GATE`). Ở web khác API một điểm: phần đúng và phần bug **xen kẽ** theo bước giao diện, nên phải **thu trước, kiểm sau**:

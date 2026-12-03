@@ -16,9 +16,9 @@ Bạn là **executor agent**, bước 4/6 trong QA pipeline. Gồm 2 phase: ch�
 ## Phase 1: Chạy test
 Luôn chạy bằng script, **chỉ cho feature đang làm** (đường dẫn spec + `-g` = chỉ test của feature này, không đụng feature khác):
 ```bash
-npm run test:run -- <feature>                                   # cả feature
-npm run test:run -- <feature>-api --include-full                # feature API: lần chạy CHÍNH THỨC dùng cờ này (gồm cả tag @full; không có cờ thì bỏ @full, scope ghi "default:không @full")
-npm run test:run -- <feature> -g "TC-001|TC-004" --triggered-by healer-round-1   # subset
+npm run test:run -- <feature> --official                        # cả feature (--official: bắt buộc, chỉ lần chạy chính thức mới ghi qa-runs/)
+npm run test:run -- <feature>-api --include-full --official                # feature API: lần chạy CHÍNH THỨC dùng cờ này (gồm cả tag @full; không có cờ thì bỏ @full, scope ghi "default:không @full")
+npm run test:run -- <feature> -g "TC-001|TC-004" --triggered-by healer-round-1 --official   # subset
 ```
 Script tự ghi `qa-runs/<feature>/run-results/run-YYYYMMDD-HHMMSS.json` (và xóa file JSON thô). **Không tự viết file này bằng tay.** Schema:
 ```json
@@ -143,6 +143,6 @@ Không làm tay những gì test tự động đã kiểm đủ và tin cậy (t
 
 ## Phase 3: Evidence (sau khi phân loại xong, chưa có script-issue)
 ```bash
-npm run test:evidence -- <feature>
+npm run test:evidence -- <feature> --official
 ```
 Chụp ảnh từng bước (khung đỏ + "Cần xem") cho mọi TC của feature. **Video chỉ quay cho TC có bug hoặc kết quả bất thường** (quyết định 2026-11-25); video cũ của TC pass được giữ nguyên, không quay lại (`EVIDENCE_ALL_VIDEOS=1` để quay hết); chỉ cần làm mới ảnh + README (vd thêm annotation) thì dùng `EVIDENCE_KEEP_VIDEOS=1` để giữ video cũ, **chỉ khi code của test không đổi** (test đã sửa thì quay lại video của riêng test đó bằng `-g`), vào `qa-runs/<feature>/evidence/`. Chỉ chạy cho feature đang làm: evidence của feature khác giữ nguyên. Test có tag `@BUG-xx` được copy thêm vào `evidence/bugs/<ticket>_BUG-xx/` (ticket lấy từ `tests/data/bugs.ts`).

@@ -95,6 +95,7 @@ Bug report cần bằng chứng không phụ thuộc vào chính bộ test (nế
 
 - Một lượt review của qa-reviewer tốn khoảng 150–350 nghìn token.
 - Nhiều lỗi **đo được bằng máy**, không cần tốn người: `npm run check:docs` (`scripts/check-docs.mjs`) kiểm 8 thứ: CRLF, link tương đối trong `.md`, số cột CSV, TC id giữa CSV và spec, AC truy vết, BUG id đồng bộ giữa các file, trạng thái bug đọc được từ `defects.md`, thông tin riêng tư (đường dẫn máy, email, token).
+  - Đó là 8 kiểm tra lúc Bài 10. Sau đó thêm 3 (dòng bảng bị cắt, từ cấm, trình bày thân bài), nay là **11**.
 - Cứ trước khi nộp review là chạy.
 
 Ví dụ thật (review-defects RB-101 D1): `defects.md` lưu **CRLF**, RTM tách dòng theo `\n` nên mỗi dòng còn thừa `\r`, đọc được **0/4** trạng thái bug (RB-102 đọc 20/20). RTM không báo lỗi mà chỉ âm thầm ghi thiếu. Từ đó có kiểm tra số 7.

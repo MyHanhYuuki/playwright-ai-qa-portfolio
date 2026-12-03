@@ -3,7 +3,7 @@
  * These are PUBLIC demo credentials shown on https://www.saucedemo.com.
  * The password can still be overridden with the SAUCE_PASSWORD env var (e.g. in CI secrets).
  */
-const password = process.env.SAUCE_PASSWORD ?? 'secret_sauce';
+const password = process.env.SAUCE_PASSWORD || 'secret_sauce'; // || not ??: an unset CI secret expands to '' (same as RB_ADMIN_*)
 
 export const users = {
   standard: { username: 'standard_user', password },

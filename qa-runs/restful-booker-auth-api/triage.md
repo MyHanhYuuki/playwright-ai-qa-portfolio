@@ -91,7 +91,7 @@ Không cần: 30/30 TC `automatable`, API không có phần cần mắt người
 ## Kết quả HITL #3 (2026-11-28)
 Người duyệt trả lời **"theo đề xuất"**:
 - (1) chuyển BUG-37 → BUG-60 (24 bug) sang bước bug report
-- (2) BUG-60 là bug, mong đợi như `Accept: */*`, Medium, biến thể `PUT` / `PATCH` chỉ ghi trong bug report (test ở Bài 11)
+- (2) BUG-60 là bug, mong đợi như `Accept: */*`, Medium, biến thể `PUT` / `PATCH` chỉ ghi trong bug report (test ở Bài 11; chưa làm, chuyển sang [backlog sau đồ án](../../docs/audit-test-fail-l18.md#backlog-sau-đồ-án) mục 7)
 - (3) chấp nhận tải ~889 request mặc định / 977 có `@full`
 - (4) tái hiện độc lập bằng script Node riêng `tests/repro/restful-booker-auth-api.repro.ts` (mỗi feature một file theo tên feature; RB-102: `restful-booker-booking-api.repro.ts`)
 - BUG-37 → BUG-40 (8 lần đăng nhập sai) tái hiện ở ngày UTC kế tiếp.

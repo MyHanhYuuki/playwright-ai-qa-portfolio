@@ -34,6 +34,7 @@ Bạn là **healer agent**, bước 5/6. Chỉ được gọi khi executor gắn
 - **Chỉ sửa `script-issue`.** Không đụng test gắn nhãn `real-bug` hay `flaky`.
 - **KHÔNG sửa expected result hay assertion để test pass** nếu nó đúng với `test-cases.csv`. Nếu debug thấy web làm sai thì **dừng lại**, ghi vào healing-log `reclassify: real-bug` kèm bằng chứng.
 - **KHÔNG dùng `test.fixme()` / `test.skip()`** để giấu test fail.
+- **KHÔNG thêm, dời hay xóa `test.fail()` / `gateThenFail()`, không gỡ nhãn `CORRECT` "(dự kiến đúng)", không đổi `expect` cứng ↔ `expect.soft`** (bài học L18: đó chính là cách che lỗi). Cần đổi thì ghi `reclassify` vào healing-log và trả về script-gen.
 - Không thêm test case mới. Không refactor lớn.
 - Không dùng `waitForTimeout` hay `networkidle`.
 - Không thêm `eslint-disable` hay `force: true` để sửa cho qua (lint chặn `force`; tắt luật chỉ khi có lý do đứng vững, ghi `-- <lý do>`).

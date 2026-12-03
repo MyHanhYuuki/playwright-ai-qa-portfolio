@@ -24,7 +24,7 @@ Kết quả: **33 passed (15,8 giây)**, 9 test chạy song song.
 
 Từ Bài 7 có lệnh gọn hơn, tự lưu kết quả vào `run-results/` (chỉ chạy test của feature này):
 ```bash
-npm run test:run -- saucedemo-login-screen
+npm run test:run -- saucedemo-login-screen --official
 ```
 
 ### 2. Đừng vội tin "33 passed"
@@ -63,7 +63,7 @@ Mở từng test để xem các bước, thời gian, lỗi, ảnh chụp lúc f
 
 ### 6. Evidence (bằng chứng test)
 ```bash
-npm run test:evidence -- saucedemo-login-screen
+npm run test:evidence -- saucedemo-login-screen --official
 ```
 Tự động tạo trong `qa-runs/saucedemo-login-screen/evidence/`:
 ```
