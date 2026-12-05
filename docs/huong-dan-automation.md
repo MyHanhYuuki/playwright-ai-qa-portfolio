@@ -172,6 +172,8 @@ SauceDemo đổi trang phía client: URL đổi trước, trang cũ còn trên m
 
 ### Thứ tự ưu tiên locator
 
+**Locator** là cách code chỉ ra một phần tử trên trang (nút, ô nhập, dòng chữ) để thao tác hoặc kiểm tra. Playwright không tìm phần tử lúc khai báo mà lúc dùng (`click`, `expect`), và **tự chờ** tới khi phần tử xuất hiện, bấm được; locator khớp nhiều phần tử thì báo lỗi "strict mode violation" để không bấm nhầm.
+
 | Ưu tiên | Locator | Ví dụ trong dự án |
 |---|---|---|
 | 1 | `getByRole` | `getByRole('button', { name: 'Login' })` |
@@ -246,6 +248,28 @@ Cơ chế giữ an toàn trên máy chủ dùng chung (chi tiết: [Bài 10](lea
 - **Lỗi môi trường tách khỏi bug**: HTTP 503 hoặc lỗi mạng ném `EnvError`; máy chủ reset giữa chừng được `withResetGuard` kiểm 3 dấu hiệu rồi làm lại 1 lần.
 - **Không retry**: project `api` đặt `retries: 0`, 1 worker, chạy tuần tự.
 
+### Công cụ test API
+
+Dự án **không dùng Postman hay REST Assured**: test API viết bằng **chính Playwright**, cùng bộ công cụ với test web.
+
+| Công cụ | Dùng để làm gì | Ở đâu |
+|---|---|---|
+| Playwright `APIRequestContext` | Gửi request HTTP (GET, POST, PUT, PATCH, DELETE), đọc mã trả về, header, body; không mở trình duyệt | `playwright.request.newContext({ baseURL })` trong `tests/fixtures/api.ts` |
+| Client tự viết `RbApi` | Bọc `APIRequestContext`: đếm request, che token / mật khẩu khi ghi evidence, hàm sẵn `createBooking`, `getBooking`, `freshToken`… | `tests/api/rb-client.ts` |
+| Sổ lần chạy + teardown | Ghi mọi booking mình tạo; cuối lần chạy chỉ xóa đúng booking của mình (kiểm chủ trước khi xóa) | `tests/api/rb-run.ts`, `tests/api/restful-booker.teardown.ts` |
+| Project `api` riêng | Tách khỏi web: không trình duyệt, 1 worker, `retries: 0` để không gửi lặp request lên máy chủ chung | `playwright.config.ts` |
+| Socket TLS của Node | Gửi request **thô** khi cần thử "thiếu header": mọi thư viện HTTP tự thêm `Accept` / `Content-Type` (BUG-58, BUG-60) | `tests/repro/restful-booker-booking-api.repro.ts` |
+| `curl` | Bước tái hiện **bằng tay** trong bug report, dev chạy lại được mà không cần dự án | `qa-runs/restful-booker-*-api/defects.md` |
+| Docker | Restful Booker cục bộ cho smoke API trên CI, 0 request lên máy chủ công khai | `.github/workflows/playwright.yml` |
+
+**Vì sao dùng Playwright mà không dùng Postman:**
+
+- **Một bộ công cụ cho cả web và API**: cùng ngôn ngữ TypeScript, cùng cách viết `expect`, cùng báo cáo, cùng CI.
+- **Code nằm trong repo**: review được, chạy tự động trên CI, gắn với test case và RTM như phần web.
+- **Kiểm sâu hơn "trả đúng mã"**: sau mỗi lần ghi (POST / PUT…), test gọi GET **đọc lại** để chắc dữ liệu thật sự được lưu đúng. Kiểu kiểm "trả 200 mà lưu sai" này bắt được nhiều bug, vd BUG-42: `depositpaid = false` mà lưu thành `true`.
+
+**Ngoài thực tế**: Postman thường dùng để **khám phá API bằng tay**; test tự động chạy trên CI hay viết bằng code (Playwright, REST Assured cho Java, pytest + requests cho Python). Dự án này đi theo hướng viết bằng code.
+
 ## 5. Các lớp gọi nhau thế nào
 
 ### Web
@@ -311,6 +335,60 @@ flowchart TD
     J --> K["executor: triage.md → HITL #3 → defects.md"]
     K --> L["npm run rtm -- feature<br/>rtm.md + rtm-report.html"]
 ```
+
+### Spec, script và ai chạy test
+
+| | File spec (`tests/specs/`) | Script (`scripts/*.mjs`) |
+|---|---|---|
+| Trả lời | **Kiểm cái gì**: web có đúng như test case không | **Chạy và tổng hợp thế nào**: chạy, lưu kết quả, dựng RTM, kiểm tài liệu |
+| Nội dung | Mỗi dòng `test-cases.csv` thành một `test()`: bước → thao tác qua Page Object, kết quả mong đợi → `expect` | Gọi Playwright, đọc JSON kết quả, ghi `qa-runs/` |
+| Ai viết | Agent **script-gen** (kèm Page Object); **healer** chỉ sửa khi code test sai | Dựng dần qua các bài (orchestrator), qa-reviewer soát; không phải việc của agent nào trong pipeline |
+| Phạm vi | 1 file / feature | Dùng chung mọi feature |
+
+Tên agent "script-gen" theo nghĩa "test script" = code test, tức là nó viết **file spec**, không viết thư mục `scripts/`. Script tái hiện bug `tests/repro/*.repro.ts` do agent **bug-reporter** viết.
+
+Một test case thành một `test()` như thế nào (ví dụ SD-101 TC-003):
+
+| Cột trong `test-cases.csv` | Trong spec |
+|---|---|
+| `tc_id` + `title` | Tên test, **bắt đầu bằng TC id** (`TC-003 standard_user đăng nhập thành công`) để RTM nối kết quả về đúng TC |
+| `linked_ac`, `tags` | Tag `@AC-2`, `@smoke`: lọc test cần chạy, truy vết về AC |
+| `preconditions` | Fixture: `loginPage` tự mở sẵn trang đăng nhập |
+| `steps` | Thao tác qua Page Object: `loginPage.fill(...)`, `loginPage.loginButton.click()` |
+| `expected_result` | `expect(page).toHaveURL(/inventory/)`, `expect(title).toHaveText('Products')` |
+| `test_data_ref` | Dữ liệu từ `tests/data/` (`const { standard } = users`), không gõ cứng trong test |
+| `notes` "Bug đã biết BUG-xx" | Tag `@BUG-xx` + mẫu bug đã biết (`gateThenFail`, mục 8) |
+
+Phần code phải tự lo mà test case viết tay không cần:
+
+- chờ đúng lúc (chờ phần tử của trang đích, không chờ cứng);
+- locator nằm trong Page Object, không rải trong test;
+- test độc lập, tự chuẩn bị dữ liệu;
+- oracle phải fail được khi web sai;
+- `evidence.shot()` ở bước quan trọng;
+- gộp biến thể của một TC bằng `expect.soft`.
+
+Test case `manual` / `semi-auto` (vd SD-103 TC-035 đọc PDF bằng mắt) chỉ tự động hóa phần làm được. Tóm lại: **test case là "cần kiểm cái gì", spec là "kiểm bằng máy như thế nào"**.
+
+Ví von để nhớ vai trò:
+
+| Vai | Trong dự án |
+|---|---|
+| Đề thi | File spec: các câu hỏi "web có làm đúng việc này không" |
+| Thí sinh | Trang web (SauceDemo) hoặc API (Restful Booker): bên bị kiểm tra |
+| Giám khảo hỏi và chấm từng câu | **Playwright Test Runner**: mở trình duyệt / gửi request, làm từng bước, so `expect` ra đạt / không đạt |
+| Ban tổ chức | Script trong `scripts/`: xếp lịch, gọi giám khảo, thu kết quả, ghi sổ, lập RTM |
+
+Người **trực tiếp chạy** test luôn là **Playwright Test Runner**. Nó đọc `playwright.config.ts` (project nào, chờ bao lâu, chạy lại mấy lần, bao nhiêu worker), chạy từng `test()` trong spec, gọi Page Object để thao tác, rồi trả kết quả. Script và executor chỉ **đứng ngoài**: chuẩn bị, ra lệnh, nhận kết quả, ghi sổ. Người **ra lệnh** chạy thì tùy lúc:
+
+| Ra lệnh | Khi nào | Lệnh |
+|---|---|---|
+| Agent executor | Lần chạy chính thức một feature, rồi phân loại kết quả | `npm run test:run -- <feature> --official` |
+| CI (GitHub Actions) | Mỗi PR (smoke), push vào `main` (đủ bộ web), hằng tuần (API) | `npx playwright test --project=…` |
+| Người | Xem / gỡ lỗi trên máy | `npm test`, `npx playwright test -g "TC-003"`, `npm run test:ui` |
+| Agent healer | Chạy lại đúng test vừa sửa | Công cụ MCP `test_run` |
+
+**File seed** `tests/seed.spec.ts` có 2 vai: (1) điểm xuất phát cho agent dùng MCP (`planner_setup_page` / `generator_setup_page` mở trình duyệt đúng trang, đúng cấu hình); (2) smoke "web còn sống": mở trang, thấy form đăng nhập. Seed đỏ nghĩa là lỗi **môi trường**, không phải bug sản phẩm: xem test này đầu tiên khi cả loạt test đỏ.
 
 ### Các loại lần chạy
 
